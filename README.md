@@ -4,4 +4,4 @@
 - `view.html`: read-only live view for team owners and the public.
 - `data/snapshot.json`: written by the admin app (Data, Publish to GitHub).
 
-Enable GitHub Pages: Settings, Pages, deploy from branch `main`, folder `/ (root)`.
+The site is served from the `gh-pages` branch. Keep `main` and `gh-pages` the same; the admin app publishes `data/snapshot.json` to `gh-pages`.
