@@ -1,6 +1,6 @@
 {
  "format": 1,
- "updatedAt": "2026-12-19T09:04:17.367Z",
+ "updatedAt": "2026-12-19T09:23:37.389Z",
  "status": "SETUP",
  "season": {
   "name": "KPL Season 3",
@@ -13,32 +13,38 @@
   {
    "name": "Owner",
    "base": 0,
-   "quota": 1
+   "quota": 1,
+   "method": "AUCTION"
   },
   {
    "name": "Icon",
    "base": 0,
-   "quota": 1
+   "quota": 1,
+   "method": "CHIT"
   },
   {
    "name": "Set A",
    "base": 500,
-   "quota": 1
+   "quota": 1,
+   "method": "AUCTION"
   },
   {
    "name": "Set B",
    "base": 400,
-   "quota": 3
+   "quota": 3,
+   "method": "AUCTION"
   },
   {
    "name": "Set C",
    "base": 300,
-   "quota": 4
+   "quota": 4,
+   "method": "AUCTION"
   },
   {
    "name": "Set D",
    "base": 200,
-   "quota": 5
+   "quota": 5,
+   "method": "AUCTION"
   }
  ],
  "teams": [
