@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPL Live View</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;background:#f4f6fb;color:#15203b}
+header{background:#1f3a8a;color:#fff;padding:14px 16px}header h1{margin:0;font-size:18px}header small{opacity:.85}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;position:sticky;top:0;border-bottom:1px solid #dde3f0;z-index:5}
+nav button{border:1px solid #cbd5e8;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;white-space:nowrap;cursor:pointer}
+nav button.on{background:#1f3a8a;color:#fff;border-color:#1f3a8a}
+main{padding:12px;max-width:1000px;margin:0 auto}.card{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:12px;margin-bottom:12px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;text-align:left;border-bottom:1px solid #eef1f8;white-space:nowrap}
+th{background:#f1f4fb;position:sticky;top:0}.n{text-align:right}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.live{background:#fff7e0;border-color:#f5d36b}.big{font-size:26px;font-weight:700}.muted{color:#64708a;font-size:13px}.err{background:#fde8e8;border-color:#f3b5b5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}input[type=search]{width:100%;padding:9px;border:1px solid #cbd5e8;border-radius:8px;font:inherit;margin-bottom:10px}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:#e8edf8}.SOLD,.ASSIGNED{background:#dff5e6}.PASSED{background:#fde8e8}
+</style></head><body>
+<header><h1 id="title">KPL</h1><small id="upd">Loading...</small></header>
+<nav id="nav"></nav><main id="app"><div class="card">Loading...</div></main>
+<script>
+var TABS=[['live','Live'],['points','Points table'],['squads','Squads'],['players','Players'],['fixtures','Fixtures']],tab='live',D=null,q='',fail='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return n==null?'':Number(n).toLocaleString('en-IN')}
+function T(id){return(D.teams.filter(function(t){return t.id===id})[0])||{id:id,name:id,color:'#999'}}
+function tag(id){var t=T(id);return'<span class="dot" style="background:'+esc(t.color)+'"></span>'+esc(t.name)}
+function load(){fetch('data/snapshot.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){D=d;fail='';draw()}).catch(function(e){fail=D?'Could not refresh ('+e.message+'). Showing the last data.':'Nothing has been published yet. Please check back soon. ('+e.message+')';draw()})}
+function nav(){document.getElementById('nav').innerHTML=TABS.map(function(t){return'<button class="'+(t[0]===tab?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')}
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}});
+document.getElementById('app').addEventListener('input',function(e){if(e.target.id==='q'){q=e.target.value;var p=e.target.selectionStart;draw();var el=document.getElementById('q');el.focus();el.setSelectionRange(p,p)}});
+function draw(){nav();var a=document.getElementById('app');if(!D){a.innerHTML='<div class="card err">'+esc(fail||'Loading...')+'</div>';return}
+document.getElementById('title').textContent=(D.season&&D.season.name)||'KPL';
+document.getElementById('upd').textContent='Auction '+D.status+' | updated '+new Date(D.updatedAt).toLocaleString()+' (refreshes every 30s)';
+var h=fail?'<div class="card err">'+esc(fail)+'</div>':'';a.innerHTML=h+V[tab]()}
+var V={
+live:function(){var h='';if(D.live){var p=D.players.filter(function(x){return x.lot===D.live.lot})[0]||{};h+='<div class="card live"><div class="muted">On the block now</div><div class="big">'+esc(p.name)+'</div><div>'+esc(p.skill)+' | '+esc(p.set)+' | Lot '+esc(p.lot)+'</div><div class="big">'+fmt(D.live.bid)+'</div><div>'+(D.live.leadingTeam?'Leading: '+tag(D.live.leadingTeam):'Bidding open')+'</div></div>'}
+else h+='<div class="card">No player is on the block right now.</div>';
+var rs=D.sales.slice().sort(function(a,b){return b.no-a.no}).slice(0,10),P={};D.players.forEach(function(x){P[x.lot]=x});
+h+='<div class="card"><b>Latest sales</b><div class="wrap"><table><tr><th>#</th><th>Player</th><th>Team</th><th class="n">Points</th></tr>'+rs.map(function(s){return'<tr><td>'+s.no+'</td><td>'+esc((P[s.lot]||{}).name)+'</td><td>'+tag(s.team)+'</td><td class="n">'+fmt(s.amount)+'</td></tr>'}).join('')+'</table></div></div>';
+h+='<div class="grid">'+D.teams.map(function(t){return'<div class="card"><b>'+tag(t.id)+'</b><div class="muted">'+t.players+' / '+(D.season?D.season.squadSize:'')+' players</div><div>Spent '+fmt(t.spent)+' | Left <b>'+fmt(t.remaining)+'</b></div></div>'}).join('')+'</div>';return h},
+points:function(){var played=D.standings.some(function(r){return r.P>0});return'<div class="card"><div class="wrap"><table><tr><th>#</th><th>Team</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n">T</th><th class="n">NR</th><th class="n">Pts</th><th class="n">NRR</th></tr>'+D.standings.map(function(r){return'<tr><td>'+(played?r.rank:'-')+'</td><td>'+tag(r.team)+'</td><td class="n">'+r.P+'</td><td class="n">'+r.W+'</td><td class="n">'+r.L+'</td><td class="n">'+r.T+'</td><td class="n">'+r.NR+'</td><td class="n"><b>'+r.Pts+'</b></td><td class="n">'+Number(r.NRR).toFixed(3)+'</td></tr>'}).join('')+'</table></div></div>'+(played?'':'<div class="muted">No matches played yet.</div>')},
+squads:function(){return'<div class="grid">'+D.teams.map(function(t){var m=D.players.filter(function(p){return p.team===t.id}).sort(function(a,b){return(b.amount||0)-(a.amount||0)});return'<div class="card"><b>'+tag(t.id)+'</b> <span class="muted">Left '+fmt(t.remaining)+'</span><div class="wrap"><table>'+m.map(function(p){return'<tr><td>'+esc(p.name)+(p.nickname?' <span class="muted">('+esc(p.nickname)+')</span>':'')+(p.role?' <b>'+p.role+'</b>':'')+'</td><td>'+esc(p.skill)+'</td><td class="n">'+fmt(p.amount)+'</td></tr>'}).join('')+'</table></div></div>'}).join('')+'</div>'},
+players:function(){var s=q.trim().toLowerCase(),l=D.players.filter(function(p){return!s||(p.lot+' '+p.name+' '+p.nickname).toLowerCase().indexOf(s)>=0});return'<input id="q" type="search" placeholder="Search lot, name or nickname" value="'+esc(q)+'"><div class="card"><div class="wrap"><table><tr><th>Lot</th><th>Name</th><th>Skill</th><th>Set</th><th>Status</th><th>Team</th><th class="n">Points</th></tr>'+l.map(function(p){return'<tr><td>'+esc(p.lot)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.skill)+'</td><td>'+esc(p.set)+'</td><td><span class="chip '+p.status+'">'+p.status+'</span></td><td>'+(p.team?tag(p.team):'')+'</td><td class="n">'+fmt(p.amount)+'</td></tr>'}).join('')+'</table></div></div>'},
+fixtures:function(){return'<div class="card"><div class="wrap"><table><tr><th>#</th><th>Round</th><th>Match</th><th>Result</th></tr>'+D.fixtures.map(function(f){var r=f.result,t='Not played';if(r){t=r.type==='WIN'?esc(T(r.winner).name)+' won ('+r.t1Runs+'/'+r.t1Wkts+' v '+r.t2Runs+'/'+r.t2Wkts+')'+(r.superOver?' super over':''):esc(r.type.replace('_',' ').toLowerCase())+(r.winner?': '+esc(T(r.winner).name):'')}return'<tr><td>'+f.no+'</td><td>'+f.round+'</td><td>'+tag(f.t1)+' v '+tag(f.t2)+'</td><td>'+t+'</td></tr>'}).join('')+'</table></div></div>'}};
+load();setInterval(load,30000);
+</script></body></html>
