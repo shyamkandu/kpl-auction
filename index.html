@@ -2396,7 +2396,8 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   // ------------------------------------------------------------------ publish read-only snapshot to GitHub
   var GH_KEY = 'kplapp.github';
   var gh = { busy: false, last: null, lastLen: -1, timer: null, msg: '' };
-  function ghCfg() { try { return Object.assign({ repo: '', branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: false }, JSON.parse(localStorage.getItem(GH_KEY) || '{}')); } catch (e) { return { repo: '', branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: false }; } }
+  function ghRepoGuess() { var h = location.hostname, seg = location.pathname.split('/')[1]; return /\.github\.io$/.test(h) && seg ? h.split('.')[0] + '/' + seg : ''; }
+  function ghCfg() { try { return Object.assign({ repo: ghRepoGuess(), branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: true }, JSON.parse(localStorage.getItem(GH_KEY) || '{}')); } catch (e) { return { repo: ghRepoGuess(), branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: true }; } }
   function ghSave(c) { try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } }
   function buildSnapshot() {
     var s = S(), standings = s.season ? K.computeStandings(s) : [];
