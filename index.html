@@ -557,7 +557,7 @@ tbody tr:nth-child(even) td { background: rgba(235, 228, 211, .28); }
 @media (max-width: 760px) { .toasts { right: 10px; left: 10px; top: 64px; width: auto; align-items: stretch; } }
 
 /* projector board: welcome screen before the auction starts */
-.bw { height: 100vh; position: relative; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 3vh 3vw 3.4vh; color: #fff;
+.bw { height: 100vh; height: 100dvh; position: relative; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: max(3vh, env(safe-area-inset-top)) 3vw max(3.4vh, calc(env(safe-area-inset-bottom) + 1.6vh)); color: #fff;
   background: radial-gradient(ellipse at 50% 30%, #1d2d63 0%, #0b1433 55%, #050a1e 100%); }
 .bw::before { content: ""; position: absolute; inset: 1.6vh; border: 2px dashed rgba(255, 255, 255, .14); border-radius: 1vh; pointer-events: none; }
 .bw::after { content: ""; position: absolute; left: 50%; top: 32%; width: 120vh; height: 120vh; transform: translate(-50%, -50%); border-radius: 50%;
@@ -589,6 +589,11 @@ tbody tr:nth-child(even) td { background: rgba(235, 228, 211, .28); }
 .bw-team span { font-weight: 700; font-size: clamp(11px, 1.3vw, 24px); line-height: 1.15; color: #e8ecf8; }
 .bw .pill.practice { position: absolute; top: 3vh; right: 3vw; z-index: 2; }
 @media (max-width: 760px) {
+  .bw { padding: max(2.4vh, env(safe-area-inset-top)) 3vw calc(env(safe-area-inset-bottom) + 4vh); grid-template-rows: auto auto; align-content: space-evenly; }
+  .bw::before { inset: max(1vh, env(safe-area-inset-top)) 1.6vw calc(env(safe-area-inset-bottom) + 1vh); }
+  .bw-hero { gap: 1vh; padding-bottom: 1vh; justify-content: center; }
+  .bw-kpl { width: min(15vh, 34vw); height: min(15vh, 34vw); }
+  .bw-cd-wrap { margin-top: 1.2vh; gap: 1vh; }
   .bw-teams { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; row-gap: 2.2vh; column-gap: 0; }
   .bw-team { flex: 0 0 25%; padding: 0 1vw .8vh; border-bottom: 0; }
   .bw-team .logo, .bw-team .mono-logo { width: min(17vw, 9vh); height: min(17vw, 9vh); border-bottom: 0; }
