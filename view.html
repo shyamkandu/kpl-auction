@@ -160,6 +160,8 @@ tbody tr:nth-child(even) td.sticky{background:#faf6ec}
 
 footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);font-size:12px;text-align:center}
 .empty{padding:28px;text-align:center;color:var(--ink-3)}
+.champ{text-align:center;margin-bottom:14px;background:linear-gradient(90deg,#fff6d6,#fffdf7);border:2px solid #d8b23a}.champ .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink-3)}.champ-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}.champ-row .disp{font-size:clamp(22px,5vw,34px)}
+.fx.final{border:2px solid #d8b23a}.qchip{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;background:#e0efdf;color:var(--good);font-size:11px;font-weight:800;margin-left:6px}
 .testbar{background:#ffe37a;color:#5a4300;text-align:center;font-weight:700;padding:8px 12px;font-size:14px;letter-spacing:.02em;border-bottom:2px solid #c9a400}
 .testbar a{color:#5a4300}
 
@@ -244,7 +246,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
 
   var V = {};
   V.live = function () {
-    var h = '<div class="grid g-live"><div>';
+    var h = champHtml() + '<div class="grid g-live"><div>';
     if (D.live) {
       var p = player(D.live.lot), si = setInfo(p.set), chit = si.method === 'CHIT', lead = D.live.leadingTeam;
       h += '<div class="lot' + (chit ? ' chit' : '') + '"><div class="lot-top"><span class="lot-code">LOT ' + esc(p.lot) + '</span>' + setChip(p.set) + (D.status === 'PAUSED' ? '<span class="pill PAUSED">PAUSED</span>' : '') + '</div>' +
@@ -274,8 +276,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
   V.teams = function () { return '<div class="grid g-teams">' + D.teams.map(tcard).join('') + '</div>'; };
   V.points = function () {
     var played = D.fixtures.filter(function (f) { return f.result; }).length;
-    return '<p class="muted" style="margin-top:0">' + played + ' of ' + D.fixtures.length + ' matches played. Ranked by points, then net run rate.</p><div class="tablewrap"><table><thead><tr><th class="sticky">Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num hide-s">T</th><th class="num hide-s">NR</th><th class="num">Pts</th><th class="num">NRR</th></tr></thead><tbody>' +
-      D.standings.map(function (r, i) { var n = Number(r.NRR) || 0; return '<tr><td class="sticky"><span style="display:flex;align-items:center;gap:10px"><span class="rank' + (played && i === 0 ? ' r1' : played && i < 4 ? ' rtop' : '') + '">' + (r.rank || i + 1) + '</span>' + tm(r.team, 'sm') + '</span></td><td class="num">' + r.P + '</td><td class="num">' + r.W + '</td><td class="num">' + r.L + '</td><td class="num hide-s">' + r.T + '</td><td class="num hide-s">' + r.NR + '</td><td class="num"><span class="pts">' + r.Pts + '</span></td><td class="num"><span class="nrr ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '') + '">' + (n > 0 ? '+' : '') + n.toFixed(3) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+    var Q = {}; ((D.playoffs && D.playoffs.top) || []).forEach(function (id) { Q[id] = 1; });
+    return champHtml() + '<p class="muted" style="margin-top:0">' + played + ' of ' + D.fixtures.length + ' league matches played. Ranked by points, then net run rate. Top 4 go to the playoffs.</p><div class="tablewrap"><table><thead><tr><th class="sticky">Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num hide-s">T</th><th class="num hide-s">NR</th><th class="num">Pts</th><th class="num">NRR</th></tr></thead><tbody>' +
+      D.standings.map(function (r, i) { var n = Number(r.NRR) || 0; return '<tr><td class="sticky"><span style="display:flex;align-items:center;gap:10px"><span class="rank' + (played && i === 0 ? ' r1' : played && i < 4 ? ' rtop' : '') + '">' + (r.rank || i + 1) + '</span>' + tm(r.team, 'sm') + (Q[r.team] ? '<span class="qchip" title="Qualified for the playoffs">Q</span>' : '') + '</span></td><td class="num">' + r.P + '</td><td class="num">' + r.W + '</td><td class="num">' + r.L + '</td><td class="num hide-s">' + r.T + '</td><td class="num hide-s">' + r.NR + '</td><td class="num"><span class="pts">' + r.Pts + '</span></td><td class="num"><span class="nrr ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '') + '">' + (n > 0 ? '+' : '') + n.toFixed(3) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
   };
   V.squads = function () {
     var size = D.season ? D.season.squadSize : 0, order = D.sets.map(function (s) { return s.name; });
@@ -308,8 +311,24 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
         var res = !x ? 'Not played yet' : x.type === 'WIN' ? esc(team(w).name) + ' won' + (x.superOver ? ' (super over)' : '') : x.type === 'TIE' ? 'Match tied' : x.type === 'WALKOVER' ? esc(team(w).name) + ' won by walkover' : x.type === 'ABANDONED' ? 'Abandoned' : 'No result';
         return '<div class="card fx"><div class="fx-top"><span>Match ' + f.no + '</span><span>' + (x ? 'Result' : 'Upcoming') + '</span></div><div class="fx-vs">' + side(f.t1, 1) + '<span class="fx-v">VS</span>' + side(f.t2, 2) + '</div><div class="fx-res' + (x ? '' : ' pending') + '">' + res + '</div></div>';
       }).join('') + '</div>';
-    }).join('') || '<div class="card empty">No fixtures yet.</div>';
+    }).join('') + playoffsHtml() || '<div class="card empty">No fixtures yet.</div>';
   };
+  function champHtml() {
+    var po = D.playoffs; if (!po || !po.champion) return '';
+    return '<div class="card champ"><div class="lbl">' + esc(D.season ? D.season.name : '') + ' champions</div><div class="champ-row">' + logo(po.champion, 'lg') + '<span class="disp">' + esc(team(po.champion).name) + '</span></div><div class="muted small">Runners-up: ' + esc(team(po.runnerUp).name) + '</div></div>';
+  }
+  function playoffsHtml() {
+    var po = D.playoffs; if (!po || !po.matches || !po.matches.length) return '';
+    return '<div class="sec">Playoffs</div>' + champHtml() + (po.seeded ? '' : '<p class="muted" style="margin-top:0">Teams are filled in when the league finishes. Top 4 qualify.</p>') + '<div class="grid g-fx">' + po.matches.map(function (m) {
+      var x = m.result, w = x && x.winner, scores = x && (x.type === 'WIN' || x.type === 'TIE');
+      var side = function (id, k) {
+        if (!id) return '<div class="fx-t"><span class="mono" style="width:44px;height:44px;background:#cbc1a9;font-size:18px">?</span><span class="muted small">' + esc(m.from[k - 1]) + '</span></div>';
+        return '<div class="fx-t' + (x ? (w === id ? ' win' : w ? ' lose' : '') : '') + '">' + logo(id, 'md') + '<span>' + esc(team(id).name) + '</span>' + (scores ? '<span class="sc">' + x['t' + k + 'Runs'] + '/' + x['t' + k + 'Wkts'] + '</span><span class="ov">' + x['t' + k + 'Overs'] + ' ov</span>' : '') + '</div>';
+      };
+      var res = !x ? esc(m.note) : x.type === 'WIN' ? esc(team(w).name) + ' won' + (x.superOver ? ' (super over)' : '') : x.type === 'WALKOVER' ? esc(team(w).name) + ' won by walkover' : (x.type === 'ABANDONED' ? 'Abandoned' : 'No result') + ': higher league team goes through';
+      return '<div class="card fx' + (m.stage === 'F' ? ' final' : '') + '"><div class="fx-top"><span>' + esc(m.label) + '</span><span>Match ' + m.no + '</span></div><div class="fx-vs">' + side(m.t1, 1) + '<span class="fx-v">VS</span>' + side(m.t2, 2) + '</div><div class="fx-res' + (x ? '' : ' pending') + '">' + res + '</div></div>';
+    }).join('') + '</div>';
+  }
 
   document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; ui.tab = b.getAttribute('data-t'); history.replaceState(null, '', '#' + ui.tab); window.scrollTo(0, 0); draw(); });
   document.getElementById('app').addEventListener('click', function (e) {

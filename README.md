@@ -32,7 +32,7 @@ Repository: https://github.com/shyamkandu/kpl-auction (the site runs from the `g
 - 7 teams, purse 10,000 points each, squad of 15 including the owner.
 - Bid steps: 50 up to 1,000 points, then 100.
 - Sets and slots per team: Owner 1 (fixed), Icon 1 (chit draw, base 0), Set A 1 (base 500), Set B 3 (base 400), Set C 4 (base 300), Set D 5 (base 200).
-- League: 21 matches, 10 overs per innings. Win 2 points; tie, no result or abandoned 1 point each; walkover 2 points to the winner. Ranked by points, then net run rate, then wins, then head-to-head.
+- League: 21 matches, 4 overs per innings (playoffs too). Win 2 points; tie, no result or abandoned 1 point each; walkover 2 points to the winner. Ranked by points, then net run rate, then wins, then head-to-head.
 
 Icon chits drawn before the auction:
 
@@ -91,8 +91,9 @@ Round 2 players nobody buys are allotted by a draw (Admin PIN). When only one te
 ### After the auction
 
 - Squads page: set Captain, Vice-Captain and jersey numbers.
-- Fixtures page: Enter result for each match. Overs are written as overs.balls (9.3 means 9 overs and 3 balls). All out (10 wickets) counts as the full 10 overs.
+- Fixtures page: Enter result for each match. Overs are written as overs.balls (3.4 means 3 overs and 4 balls). All out (10 wickets) counts as the full 4 overs.
 - Points table updates by itself, on the admin app and the owners' page.
+- Playoffs (IPL style) are set automatically from the final league table: Qualifier 1 (1st v 2nd) and Eliminator (3rd v 4th) once all 21 league results are in; Qualifier 2 (loser of Qualifier 1 v winner of the Eliminator) and the Final (winner of Qualifier 1 v winner of Qualifier 2) as those results come in. A playoff tie needs a super over; a no result or abandoned playoff sends the team higher in the league table through. If teams are level on everything for a playoff place, the Points table page asks you to record a draw.
 
 ## Final exports (Excel and PDF)
 
