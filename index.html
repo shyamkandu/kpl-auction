@@ -2405,7 +2405,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
       format: 1, updatedAt: new Date().toISOString(), status: s.status,
       season: s.season ? { name: s.season.name, purse: s.season.purse, squadSize: s.season.squadSize, overs: s.season.oversPerInnings } : null,
       live: s.openLot ? { lot: s.openLot, bid: s.currentBid, leadingTeam: s.leadingTeam } : null,
-      sets: s.setOrder.map(function (n) { return { name: n, base: s.sets[n].base, quota: s.sets[n].quota }; }),
+      sets: s.setOrder.map(function (n) { return { name: n, base: s.sets[n].base, quota: s.sets[n].quota, method: s.sets[n].method || 'AUCTION' }; }),
       teams: s.teams.map(function (t) { var st = K.allStats(s)[t.id]; return { id: t.id, name: t.name, color: t.color, owner: t.owner, players: st.players, spent: st.spent, remaining: st.remaining }; }),
       players: s.lots.map(function (l) { var p = s.players[l]; return { lot: p.lot, name: p.name, nickname: p.nickname || '', skill: p.skill, age: p.age, set: p.set, status: p.status, team: p.team || null, amount: p.amount === undefined ? null : p.amount, role: p.role || null, jersey: p.jersey === undefined ? null : p.jersey, saleNo: p.saleNo || null }; }),
       sales: s.sales.filter(function (x) { return x.status === 'ACTIVE'; }).map(function (x) { return { no: x.saleNo, lot: x.lot, team: x.team, amount: x.amount, at: x.at }; }),
