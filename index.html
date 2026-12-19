@@ -2417,6 +2417,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   function ghPublish(why) {
     var c = ghCfg();
     if (gh.busy) return Promise.resolve();
+    if (NS === 'practice' && why !== 'manual') return Promise.resolve();
     if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo) || !c.token) { gh.msg = 'Fill in the repository and token first.'; render(); return Promise.resolve(); }
     gh.busy = true; gh.msg = 'Publishing...'; if (ui.view === 'data') render();
     var base = 'https://api.github.com/repos/' + c.repo + '/contents/' + c.path.split('/').map(encodeURIComponent).join('/');
@@ -2432,13 +2433,13 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
       .then(function () { gh.busy = false; if (ui.view === 'data') render(); });
   }
   setInterval(function () {
-    var c = ghCfg(); if (!c.auto || !c.token || !c.repo || gh.busy || !store.ledger) return;
+    var c = ghCfg(); if (NS === 'practice' || !c.auto || !c.token || !c.repo || gh.busy || !store.ledger) return;
     if (store.ledger.length !== gh.lastLen && S().season) ghPublish('auto');
   }, 20000);
   function publishCard() {
     var c = ghCfg();
     return '<div class="card" style="margin-top:18px"><div class="card-h">' + ic('data') + '<h2>Publish to GitHub (read-only public page)</h2></div>' +
-      '<p class="muted" style="margin-top:0">Pushes a read-only snapshot (no PIN, no ledger) to your repository so team owners can open view.html on their phones. Anyone with the link can read it.</p>' +
+      (NS === 'practice' ? '<div class="banner info">' + ic('info') + '<span><b>Practice mode:</b> automatic publishing is off here, so practice data never reaches the owners page. Do not click Publish now in Practice mode.</span></div>' : '') + '<p class="muted" style="margin-top:0">Pushes a read-only snapshot (no PIN, no ledger) to your repository so team owners can open view.html on their phones. Anyone with the link can read it.</p>' +
       '<div class="formgrid"><div><label class="f" for="gh-repo">Repository (owner/name)</label><input id="gh-repo" value="' + esc(c.repo) + '" placeholder="shyamkandu/kpl-auction" style="width:100%"></div>' +
       '<div><label class="f" for="gh-branch">Branch</label><input id="gh-branch" value="' + esc(c.branch) + '" style="width:100%"></div>' +
       '<div><label class="f" for="gh-path">File path</label><input id="gh-path" value="' + esc(c.path) + '" style="width:100%"></div>' +
