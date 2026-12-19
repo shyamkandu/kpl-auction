@@ -2396,7 +2396,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   // ------------------------------------------------------------------ publish read-only snapshot to GitHub
   var GH_KEY = 'kplapp.github';
   var gh = { busy: false, last: null, lastLen: -1, timer: null, msg: '' };
-  function ghCfg() { try { return Object.assign({ repo: '', branch: 'main', path: 'data/snapshot.json', token: '', auto: false }, JSON.parse(localStorage.getItem(GH_KEY) || '{}')); } catch (e) { return { repo: '', branch: 'main', path: 'data/snapshot.json', token: '', auto: false }; } }
+  function ghCfg() { try { return Object.assign({ repo: '', branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: false }, JSON.parse(localStorage.getItem(GH_KEY) || '{}')); } catch (e) { return { repo: '', branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: false }; } }
   function ghSave(c) { try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } }
   function buildSnapshot() {
     var s = S(), standings = s.season ? K.computeStandings(s) : [];
@@ -3141,7 +3141,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
     },
     ghPublish: function () {
       var v = function (id) { return document.getElementById(id).value.trim(); };
-      ghSave({ repo: v('gh-repo'), branch: v('gh-branch') || 'main', path: v('gh-path') || 'data/snapshot.json', token: document.getElementById('gh-token').value.trim(), auto: document.getElementById('gh-auto').checked });
+      ghSave({ repo: v('gh-repo'), branch: v('gh-branch') || 'gh-pages', path: v('gh-path') || 'data/snapshot.json', token: document.getElementById('gh-token').value.trim(), auto: document.getElementById('gh-auto').checked });
       gh.lastLen = -1; ghPublish('manual');
     },
     ghForget: function () { var c = ghCfg(); c.token = ''; c.auto = false; ghSave(c); gh.msg = 'Token removed from this browser.'; render(); },
