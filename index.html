@@ -387,9 +387,11 @@ body.board { background: #050a24; color: #fff; overflow: hidden; }
 @media (max-width: 1280px) { .console { grid-template-columns: minmax(0, 1fr); } .console-side { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 @media (max-width: 1000px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
-  .side { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; z-index: 90; transform: translateX(-102%); transition: transform .22s ease, box-shadow .22s; box-shadow: none; visibility: hidden; }
+  .side { position: fixed; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); height: auto; max-height: 100%; z-index: 90; transform: translateX(-102%); transition: transform .22s ease, box-shadow .22s; box-shadow: none; visibility: hidden;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+  body.menu-open { overflow: hidden; }
   .side.open { transform: none; box-shadow: 10px 0 40px rgba(0, 0, 0, .35); visibility: visible; }
-  .scrim.open { display: block; position: fixed; inset: 0; background: rgba(8, 14, 40, .5); z-index: 80; }
+  .scrim.open { display: block; position: fixed; inset: 0; background: rgba(8, 14, 40, .5); z-index: 80; overscroll-behavior: contain; }
   .menu-btn { display: inline-flex; }
   .head { padding: 8px 14px; } .page { padding: 16px 14px 110px; } .banners { padding: 10px 14px 0; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
@@ -2305,6 +2307,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
     var body;
     try { body = ({ console: viewConsole, teams: viewTeams, squads: viewSquads, players: viewPlayers, sales: viewSales, league: viewLeague, points: viewPoints, records: viewRecords, data: viewData, setup: viewSetup, report: viewReport, help: viewHelp })[ui.view](); }
     catch (e) { body = '<div class="card"><h2>Something went wrong showing this page</h2><p class="mono">' + esc(e && e.stack || e) + '</p></div>'; if (window.console) console.error(e); }
+    document.body.classList.toggle('menu-open', !!ui.menuOpen);
     root.innerHTML = '<div class="shell">' + sidebar() + '<div class="main">' + header() + banners() + '<main class="page">' + body + '</main></div></div>' + bottomnav();
     if (!wasRouted) { window.scrollTo(0, y); var ns = $('#side'); if (ns) ns.scrollTop = sy; } else window.scrollTo(0, 0);
     if (keep) {
