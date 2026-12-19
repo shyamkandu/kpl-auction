@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#101a33">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#050816">
+<script>try{if(localStorage.getItem('kplview.theme')!=='classic')document.documentElement.className+=' neon'}catch(e){document.documentElement.className+=' neon'}</script>
 <title>KPL Live</title>
 <link rel="icon" href="assets/logos/KPL.webp">
 <style>
@@ -172,6 +173,72 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
  .g-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tcard{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}.tcard .mini{width:100%}
  .hide-s{display:none}th,td{padding:8px 9px}
 }
+/* theme: neon (floodlit night match). html.neon only, screen only; Classic stays above. */
+@media screen{
+html.neon{--bg:#070b1d;--surface:#0d1430;--surface-2:#121b3c;--ink:#eef3ff;--ink-2:#b6c1e3;--ink-3:#8190bb;--line:rgba(130,165,255,.15);--line-2:rgba(130,165,255,.28);
+--navy:#0a1029;--side:#050816;--red:#ff2f7d;--gold:#ffd23d;--good:#3dffa2;--bad:#ff5370;--blue:#2ee6ff;--cyan:#2ee6ff;--pink:#ff2f7d;color-scheme:dark}
+html.neon body{background:radial-gradient(70vw 40vh at 6% -8%,rgba(46,230,255,.10),transparent 70%),radial-gradient(60vw 36vh at 98% -6%,rgba(255,47,125,.08),transparent 70%),var(--bg);background-attachment:fixed}
+html.neon a{color:var(--cyan)}
+html.neon .top{background:linear-gradient(180deg,#060a1a,#040716);border-bottom:0;box-shadow:0 2px 0 0 var(--cyan),0 0 22px rgba(46,230,255,.35);position:relative}
+html.neon .top::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
+html.neon .top .sub,html.neon .upd{color:#8190bb}
+html.neon .pill{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+html.neon .pill.LIVE{color:var(--good);box-shadow:inset 0 0 0 1px rgba(61,255,162,.45)}
+html.neon .pill.LIVE::before{background:var(--good);box-shadow:0 0 8px var(--good)}
+html.neon .pill.PAUSED{background:#ffb547;color:#1d1100}html.neon .pill.CLOSED{background:var(--surface-2);color:var(--ink-2)}
+html.neon .tabs{background:rgba(6,10,26,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-2)}
+html.neon .tab{color:var(--ink-3)}
+html.neon .tab.on{color:#fff;border-bottom-color:var(--cyan);text-shadow:0 0 12px rgba(46,230,255,.6)}
+html.neon .card{background:var(--surface);border-color:var(--line);box-shadow:none}
+html.neon .sec{border-bottom:1px solid var(--line-2);position:relative}
+html.neon .sec::after{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+html.neon .banner.bad{background:rgba(255,83,112,.12);color:#ff9aac}html.neon .banner.info{background:rgba(46,230,255,.1);color:#9ff4ff}
+html.neon .setchip{background:color-mix(in srgb,var(--sc) 24%,#0d1430);border-color:color-mix(in srgb,var(--sc) 60%,#0d1430);color:color-mix(in srgb,var(--sc) 40%,#fff)}
+html.neon .setchip::before{background:color-mix(in srgb,var(--sc) 60%,#fff);box-shadow:0 0 6px var(--sc)}
+html.neon .chip{background:rgba(255,255,255,.06);color:var(--ink-2)}
+html.neon .chip.SOLD,html.neon .chip.ASSIGNED{background:rgba(61,255,162,.12);color:var(--good)}html.neon .chip.PASSED{background:rgba(255,83,112,.12);color:var(--bad)}html.neon .chip.OPEN{background:var(--cyan);color:#03121a}
+html.neon .role.VC{background:#2b3766}
+html.neon .lot{background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 14px,transparent 14px 44px),linear-gradient(135deg,#0f1a44,#080d24 70%);border:1px solid rgba(46,230,255,.35);box-shadow:0 0 36px rgba(46,230,255,.12)}
+html.neon .lot::after{inset:0 auto auto 0;width:100%;height:3px;border:0;border-radius:0;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 14px rgba(46,230,255,.7)}
+html.neon .lot.chit{background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 14px,transparent 14px 44px),linear-gradient(135deg,#3a0c2a,#14061a 75%);border-color:rgba(255,47,125,.5)}
+html.neon .lot-code{background:var(--cyan);color:#03121a;transform:skewX(-10deg)}
+html.neon .lot.chit .lot-code{background:var(--pink);color:#fff}
+html.neon .avatar{box-shadow:0 0 22px color-mix(in srgb,var(--sc) 70%,transparent)}
+html.neon .facts span{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+html.neon .bidbox{background:rgba(0,0,0,.35);border-color:rgba(255,47,125,.45);box-shadow:inset 0 0 30px rgba(255,47,125,.08)}
+html.neon .bidbox .lbl{color:var(--pink)}
+html.neon .bidamt{color:var(--gold);text-shadow:0 0 22px rgba(255,210,61,.45)}
+html.neon .leader{background:rgba(255,255,255,.06);box-shadow:0 0 18px color-mix(in srgb,var(--tc) 35%,transparent)}
+html.neon .kpi{background:var(--surface-2);border-color:var(--line)}html.neon .kpi b{color:#fff}
+html.neon .sale .amt{color:var(--gold)}
+@keyframes nflashin{from{background:rgba(46,230,255,.22)}to{background:transparent}}
+html.neon .sale.new{animation-name:nflashin}
+html.neon .pbar,html.neon .tcard .mini{background:rgba(255,255,255,.08)}
+html.neon .pbar i,html.neon .tcard .mini i{box-shadow:0 0 8px var(--tc)}
+html.neon .tcard{background:var(--surface);border-color:var(--line-2);border-left-color:var(--tc);box-shadow:none}
+html.neon .tcard .rem{color:var(--gold)}
+html.neon .tablewrap{background:var(--surface);border-color:var(--line)}
+html.neon th,html.neon th.sticky{background:#0b1230;color:var(--ink-3);border-bottom:1px solid rgba(46,230,255,.35)}
+html.neon tbody tr:nth-child(even) td{background:rgba(255,255,255,.022)}
+html.neon tbody tr:nth-child(even) td.sticky{background:#101836}
+html.neon .rank{background:var(--surface-2);border-color:var(--line-2)}
+html.neon .rank.r1{background:var(--gold);border-color:var(--gold);color:#1d1500;box-shadow:0 0 12px rgba(255,210,61,.5)}
+html.neon .rank.rtop{background:rgba(61,255,162,.14);border-color:rgba(61,255,162,.5);color:var(--good)}
+html.neon .pts{color:#fff}
+html.neon .sq-h{background:linear-gradient(110deg,color-mix(in srgb,var(--tc) 32%,#0d1430),#0d1430 75%);border-bottom-color:var(--line);box-shadow:inset 0 2px 0 var(--tc)}
+html.neon .jump a{background:var(--surface);border:1px solid var(--line-2);color:var(--ink)}
+html.neon .search input{background:#0a1029;border-color:var(--line-2);color:var(--ink)}
+html.neon .search input:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(46,230,255,.18)}
+html.neon .seg button{background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2)}
+html.neon .seg button.on{background:var(--cyan);color:#03121a;border-color:var(--cyan)}
+html.neon .fx-t .sc{color:#fff}
+html.neon .fx-res{border-top-color:var(--line-2)}
+html.neon .champ{background:linear-gradient(90deg,rgba(255,210,61,.16),var(--surface));border-color:var(--gold);box-shadow:0 0 26px rgba(255,210,61,.2)}
+html.neon .fx.final{border-color:var(--gold);box-shadow:0 0 18px rgba(255,210,61,.18)}
+html.neon .qchip{background:rgba(61,255,162,.14);color:var(--good)}
+html.neon .themebtn{background:var(--surface);border-color:var(--line-2);color:var(--ink-2)}
+}
+.themebtn{margin-top:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600}
 </style></head>
 <body>
 <header class="top"><div class="top-in">
@@ -183,7 +250,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
 <div class="testbar" id="testbar" hidden>TEST PAGE: practice data only, not the real auction. <a href="view.html">Open the real page</a></div>
 <nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
 <main id="app"><div class="card empty">Loading...</div></main>
-<footer>Read-only view. Refreshes by itself every 30 seconds.</footer>
+<footer>Read-only view. Refreshes by itself every 30 seconds.<br><button class="themebtn" id="themebtn" type="button"></button></footer>
+<script>(function(){var b=document.getElementById('themebtn'),h=document.documentElement;function lab(){b.textContent=h.classList.contains('neon')?'Switch to Classic look':'Switch to Neon look'}lab();b.onclick=function(){var on=!h.classList.contains('neon');h.classList.toggle('neon',on);try{localStorage.setItem('kplview.theme',on?'neon':'classic')}catch(e){}lab()}})();</script>
 <script>
 (function () {
   var TABS = [['live', 'Live'], ['points', 'Points table'], ['squads', 'Squads'], ['teams', 'Teams'], ['players', 'Players'], ['fixtures', 'Fixtures']];
@@ -322,7 +390,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
     return '<div class="sec">Playoffs</div>' + champHtml() + (po.seeded ? '' : '<p class="muted" style="margin-top:0">Teams are filled in when the league finishes. Top 4 qualify.</p>') + '<div class="grid g-fx">' + po.matches.map(function (m) {
       var x = m.result, w = x && x.winner, scores = x && (x.type === 'WIN' || x.type === 'TIE');
       var side = function (id, k) {
-        if (!id) return '<div class="fx-t"><span class="mono" style="width:44px;height:44px;background:#cbc1a9;font-size:18px">?</span><span class="muted small">' + esc(m.from[k - 1]) + '</span></div>';
+        if (!id) return '<div class="fx-t"><span class="mono" style="width:44px;height:44px;background:var(--line-2);font-size:18px">?</span><span class="muted small">' + esc(m.from[k - 1]) + '</span></div>';
         return '<div class="fx-t' + (x ? (w === id ? ' win' : w ? ' lose' : '') : '') + '">' + logo(id, 'md') + '<span>' + esc(team(id).name) + '</span>' + (scores ? '<span class="sc">' + x['t' + k + 'Runs'] + '/' + x['t' + k + 'Wkts'] + '</span><span class="ov">' + x['t' + k + 'Overs'] + ' ov</span>' : '') + '</div>';
       };
       var res = !x ? esc(m.note) : x.type === 'WIN' ? esc(team(w).name) + ' won' + (x.superOver ? ' (super over)' : '') : x.type === 'WALKOVER' ? esc(team(w).name) + ' won by walkover' : (x.type === 'ABANDONED' ? 'Abandoned' : 'No result') + ': higher league team goes through';
