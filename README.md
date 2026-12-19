@@ -21,6 +21,7 @@ Repository: https://github.com/shyamkandu/kpl-auction (the site runs from the `g
 | `view.html` | Read-only owners' page: Live, Points table, Squads, Teams, Players and Fixtures tabs. Refreshes every 30 seconds. |
 | `assets/logos/` | KPL and team logos used by the owners' page. |
 | `assets/fonts/` | Fonts used by the owners' page (Fira Sans, Anton). |
+| `assets/vendor/` | PDF tools used by the final exports (jsPDF, jsPDF-AutoTable) with their licences. |
 | `data/snapshot.json` | The latest data published by the admin app for the owners' page. Written automatically; do not edit by hand. |
 | `data/practice.json` | Practice data for the test page (appears after you publish from Practice mode). |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
@@ -92,6 +93,20 @@ Round 2 players nobody buys are allotted by a draw (Admin PIN). When only one te
 - Squads page: set Captain, Vice-Captain and jersey numbers.
 - Fixtures page: Enter result for each match. Overs are written as overs.balls (9.3 means 9 overs and 3 balls). All out (10 wickets) counts as the full 10 overs.
 - Points table updates by itself, on the admin app and the owners' page.
+
+## Final exports (Excel and PDF)
+
+On the Squads page and the Records page, the Final exports box has:
+
+| Button | What you get |
+|---|---|
+| Excel: all squads | One workbook: Summary (owner, icon, captain, vice-captain, spent, remaining per team), Captains, All Squads, one sheet per team, Sales, Points. |
+| PDF: team-wise | One A4 page per team: logo, owner, captain, vice-captain, purse, and the full squad with set, points, role, jersey and how each player was acquired. |
+| PDF: all squads | Landscape: a summary of all teams, then every squad in one list. |
+| PDF: captains | Landscape: every team's captain and vice-captain, with owner, icon, players and purse left. |
+| PDF (on each team card) | That one team's page, to send to its owner. |
+
+Set captains, vice-captains and jersey numbers on the Squads page first. Files made before the auction is closed are marked provisional. The PDF tools are in `assets/vendor` (jsPDF and jsPDF-AutoTable, MIT licence) and work offline; if they cannot load, the printable report opens instead (choose Save as PDF).
 
 ## Correcting mistakes
 

@@ -2477,6 +2477,147 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   }
   function lastBackupText() { var l = readPref(NS + '.lastBackupSeq', 0); return l ? 'at event #' + l : 'never'; }
 
+  // ------------------------------------------------------------------ final exports: Excel and PDF, team-wise, all squads, captains
+  var HOW = { CHIT: 'Chit draw', DRAW: 'Draw', LAST_TEAM: 'Last team at base', OVERRIDE: 'Admin override' };
+  function finalData() {
+    var s = S(), stats = K.allStats(s), order = s.setOrder;
+    var saleOf = {}; s.sales.forEach(function (x) { if (x.status === 'ACTIVE') saleOf[x.lot] = x; });
+    var teams = s.teams.map(function (t) {
+      var st = stats[t.id];
+      var list = st.list.slice().sort(function (a, b) { return order.indexOf(a.set) - order.indexOf(b.set) || (b.amount || 0) - (a.amount || 0) || (a.name < b.name ? -1 : 1); }).map(function (p) {
+        var x = saleOf[p.lot];
+        return { lot: p.lot, name: p.name, nickname: p.nickname || '', skill: p.skill, age: p.age, set: p.set, amount: p.amount || 0, role: p.role || '', jersey: p.jersey === null || p.jersey === undefined ? '' : p.jersey,
+          saleNo: x ? x.saleNo : '', how: p.set === 'Owner' ? 'Team owner' : x ? (x.method ? HOW[x.method] || x.method : x.type === 'AUCTION' ? 'Auction' : HOW[x.type] || 'Auction') : '' };
+      });
+      var pick = function (r) { return list.filter(function (p) { return p.role === r; })[0] || null; };
+      var owner = s.players[t.owner], icon = list.filter(function (p) { return p.set === 'Icon'; })[0];
+      return { id: t.id, name: t.name, color: teamColor(t.id), owner: owner ? owner.name : '', icon: icon ? icon.name : '', captain: pick('C'), vice: pick('VC'), list: list,
+        players: st.players, spent: st.spent, remaining: st.remaining, bat: st.bat, bowl: st.bowl, ar: st.ar };
+    });
+    return { s: s, season: s.season.name, status: s.status, size: s.season.squadSize, purse: s.season.purse, teams: teams, when: new Date() };
+  }
+  function exportName(kind, ext) { var d = finalData(); return d.season + ' ' + kind + (d.status === 'CLOSED' ? '' : ' (provisional)') + ' ' + stamp() + '.' + ext; }
+  function squadHeader() { return ['#', 'Lot', 'Player', 'Nickname', 'Skill', 'Age', 'Set', 'Points', 'Role', 'Jersey', 'How acquired', 'Sale #']; }
+  function squadRow(p, i) { return [i + 1, p.lot, p.name, p.nickname, p.skill, p.age, p.set, p.amount, p.role === 'C' ? 'Captain' : p.role === 'VC' ? 'Vice-Captain' : '', p.jersey, p.how, p.saleNo]; }
+  function sheetName(n, used) { var b = String(n).replace(/[\[\]:*?\/\\']/g, '').slice(0, 31) || 'Team', x = b, i = 2; while (used[x]) x = b.slice(0, 28) + ' ' + i++; used[x] = 1; return x; }
+  function finalXlsx() {
+    var d = finalData(), t = K.exportTables(d.s, store.ledger), used = { 'Summary': 1, 'Captains': 1, 'All Squads': 1, 'Sales': 1, 'Points': 1, 'Info': 1 };
+    var who = function (p) { return p ? p.name : 'Not set'; };
+    var sheets = [
+      { name: 'Summary', rows: [['Team', 'Owner', 'Icon', 'Captain', 'Vice-Captain', 'Players', 'Squad size', 'Spent', 'Remaining', 'Batsmen', 'Bowlers', 'All Rounders']].concat(d.teams.map(function (x) { return [x.name, x.owner, x.icon, who(x.captain), who(x.vice), x.players, d.size, x.spent, x.remaining, x.bat, x.bowl, x.ar]; })) },
+      { name: 'Captains', rows: [['Team', 'Captain', 'Captain skill', 'Captain set', 'Vice-Captain', 'Vice-Captain skill', 'Vice-Captain set', 'Owner', 'Icon']].concat(d.teams.map(function (x) { return [x.name, who(x.captain), x.captain ? x.captain.skill : '', x.captain ? x.captain.set : '', who(x.vice), x.vice ? x.vice.skill : '', x.vice ? x.vice.set : '', x.owner, x.icon]; })) },
+      { name: 'All Squads', rows: [['Team'].concat(squadHeader())].concat([].concat.apply([], d.teams.map(function (x) { return x.list.map(function (p, i) { return [x.name].concat(squadRow(p, i)); }); }))) }
+    ];
+    d.teams.forEach(function (x) {
+      sheets.push({ name: sheetName(x.name, used), rows: [squadHeader()].concat(x.list.map(squadRow)).concat([[], ['', '', 'Owner', x.owner], ['', '', 'Captain', who(x.captain)], ['', '', 'Vice-Captain', who(x.vice)], ['', '', 'Players', x.players + ' of ' + d.size], ['', '', 'Spent', x.spent], ['', '', 'Remaining', x.remaining]]) });
+    });
+    sheets.push({ name: 'Sales', rows: t.sales }, { name: 'Points', rows: t.points }, { name: 'Info', rows: t.info.concat([['Export status', d.status === 'CLOSED' ? 'Final (auction closed)' : 'Provisional (auction not closed)']]) });
+    download(exportName('final squads', 'xlsx'), K.buildXlsx(sheets), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    toast('Excel downloaded: summary, captains, all squads and one sheet per team.', 'good');
+  }
+
+  // PDF: jsPDF and AutoTable are kept in assets/vendor so this works offline. Without them the printable report opens instead.
+  var pdfLib = null;
+  function loadScript(src) { return new Promise(function (ok, no) { var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = function () { no(new Error('Could not load ' + src)); }; document.head.appendChild(el); }); }
+  function loadPdf() {
+    if (pdfLib) return pdfLib;
+    pdfLib = (window.jspdf ? Promise.resolve() : loadScript('assets/vendor/jspdf.umd.min.js')).then(function () { return window.jspdf.jsPDF.API.autoTable ? null : loadScript('assets/vendor/jspdf.plugin.autotable.min.js'); })
+      .then(function () { return window.jspdf.jsPDF; }).catch(function (e) { pdfLib = null; throw e; });
+    return pdfLib;
+  }
+  function pngOf(src, px) {
+    return new Promise(function (ok) {
+      if (!src) return ok(null);
+      var im = new Image(); im.onload = function () { try { var c = document.createElement('canvas'), r = Math.min(1, px / Math.max(im.width, im.height)); c.width = Math.round(im.width * r) || px; c.height = Math.round(im.height * r) || px; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/png')); } catch (e) { ok(null); } };
+      im.onerror = function () { ok(null); }; im.src = src;
+    });
+  }
+  function rgb(hex) { var m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); var n = m ? parseInt(m[1], 16) : 0x64748b; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function pdfLogos(d) { var out = {}; return Promise.all(['KPL'].concat(d.teams.map(function (t) { return t.id; })).map(function (id) { return pngOf(logoSrc(id), 220).then(function (u) { out[id] = u; }); })).then(function () { return out; }); }
+  function pdfFrame(doc, d, title) {
+    var n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+    for (var i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setDrawColor(200, 193, 169); doc.setLineWidth(0.3); doc.line(12, H - 12, W - 12, H - 12);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110, 110, 120);
+      doc.text(d.season + ' - ' + title + (d.status === 'CLOSED' ? '' : ' - PROVISIONAL (auction not closed)'), 12, H - 7);
+      doc.text('Generated ' + d.when.toLocaleString() + '   Page ' + i + ' of ' + n, W - 12, H - 7, { align: 'right' });
+    }
+  }
+  function pdfBand(doc, d, logos, title, sub, color, logoId) {
+    var W = doc.internal.pageSize.getWidth(), c = rgb(color || '#101a33');
+    doc.setFillColor(16, 26, 51); doc.rect(0, 0, W, 30, 'F'); doc.setFillColor(181, 34, 45); doc.rect(0, 30, W, 1.6, 'F');
+    if (color) { doc.setFillColor(c[0], c[1], c[2]); doc.rect(0, 0, 4, 30, 'F'); }
+    var x = 12; if (logos[logoId || 'KPL']) { doc.addImage(logos[logoId || 'KPL'], 'PNG', 10, 3, 24, 24, 'lg-' + (logoId || 'KPL'), 'FAST'); x = 38; }
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text(String(title).toUpperCase(), x, 14);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(201, 209, 232); doc.text(sub, x, 21.5);
+    if (logoId && logoId !== 'KPL' && logos.KPL) doc.addImage(logos.KPL, 'PNG', W - 32, 4, 22, 22, 'lg-KPL', 'FAST');
+  }
+  var TABLE = { theme: 'grid', styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.8, lineColor: [224, 216, 198], lineWidth: 0.2, textColor: [28, 34, 51] },
+    headStyles: { fillColor: [235, 228, 211], textColor: [28, 34, 51], fontStyle: 'bold', lineColor: [28, 34, 51] }, alternateRowStyles: { fillColor: [250, 246, 236] }, margin: { left: 12, right: 12, bottom: 16 } };
+  function roleTxt(p) { return p.role === 'C' ? 'C' : p.role === 'VC' ? 'VC' : ''; }
+  function teamPage(doc, d, logos, t, first) {
+    if (!first) doc.addPage();
+    var who = function (p) { return p ? p.name : 'Not set'; };
+    pdfBand(doc, d, logos, t.name, d.season + ' squad  |  Owner: ' + t.owner, t.color, t.id);
+    doc.autoTable(Object.assign({}, TABLE, { startY: 37, theme: 'plain', styles: { fontSize: 10, cellPadding: 1.4, textColor: [28, 34, 51] }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 30 }, 2: { fontStyle: 'bold', cellWidth: 30 } },
+      body: [['Captain', who(t.captain), 'Players', t.players + ' of ' + d.size], ['Vice-Captain', who(t.vice), 'Spent', fmt(t.spent) + ' points'], ['Icon', t.icon || '-', 'Remaining', fmt(t.remaining) + ' of ' + fmt(d.purse)], ['Squad mix', 'Bat ' + t.bat + '  |  Bowl ' + t.bowl + '  |  AR ' + t.ar, '', '']] }));
+    doc.autoTable(Object.assign({}, TABLE, { startY: doc.lastAutoTable.finalY + 4,
+      head: [['#', 'Player', 'Skill', 'Age', 'Set', 'Points', 'Role', 'Jersey', 'How acquired']],
+      body: t.list.map(function (p, i) { return [i + 1, p.name + (p.nickname ? ' (' + p.nickname + ')' : ''), p.skill, p.age, p.set, fmt(p.amount), roleTxt(p), p.jersey, p.how]; }),
+      columnStyles: { 0: { halign: 'right', cellWidth: 8 }, 3: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'center', fontStyle: 'bold' }, 7: { halign: 'center' } },
+      didParseCell: function (c) { if (c.section === 'body' && t.list[c.row.index] && t.list[c.row.index].role) c.cell.styles.fontStyle = 'bold'; },
+      foot: [['', 'Total', '', '', '', fmt(t.spent), '', '', t.players + ' players']], footStyles: { fillColor: [235, 228, 211], textColor: [28, 34, 51], fontStyle: 'bold' }, showFoot: 'lastPage' }));
+  }
+  function makePdf(kind, teamId) {
+    var d = finalData();
+    toast('Preparing PDF...', 'info');
+    return Promise.all([loadPdf(), pdfLogos(d)]).then(function (r) {
+      var JsPDF = r[0], logos = r[1], doc, title, file;
+      if (kind === 'team') {
+        var list = teamId ? d.teams.filter(function (t) { return t.id === teamId; }) : d.teams;
+        doc = new JsPDF({ unit: 'mm', format: 'a4' }); list.forEach(function (t, i) { teamPage(doc, d, logos, t, i === 0); });
+        title = teamId ? list[0].name + ' squad' : 'Team-wise squads'; file = teamId ? list[0].name + ' squad' : 'team-wise squads';
+      } else if (kind === 'squads') {
+        doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' }); title = 'All squads'; file = 'all squads';
+        pdfBand(doc, d, logos, d.season + ': all squads', d.teams.length + ' teams  |  ' + d.teams.reduce(function (a, t) { return a + t.players; }, 0) + ' players  |  Purse ' + fmt(d.purse) + ' each');
+        doc.autoTable(Object.assign({}, TABLE, { startY: 37, head: [['Team', 'Owner', 'Captain', 'Vice-Captain', 'Players', 'Spent', 'Remaining']],
+          body: d.teams.map(function (t) { return [t.name, t.owner, t.captain ? t.captain.name : 'Not set', t.vice ? t.vice.name : 'Not set', t.players + '/' + d.size, fmt(t.spent), fmt(t.remaining)]; }),
+          columnStyles: { 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' } } }));
+        var body = [], meta = [];
+        d.teams.forEach(function (t) {
+          body.push([{ content: t.name.toUpperCase() + '   (' + t.players + ' players, spent ' + fmt(t.spent) + ', left ' + fmt(t.remaining) + ')', colSpan: 9 }]); meta.push({ team: t });
+          t.list.forEach(function (p, i) { body.push([i + 1, p.name + (p.nickname ? ' (' + p.nickname + ')' : ''), p.skill, p.age, p.set, fmt(p.amount), roleTxt(p), p.jersey, p.how]); meta.push({ p: p }); });
+        });
+        doc.autoTable(Object.assign({}, TABLE, { startY: doc.lastAutoTable.finalY + 6, head: [['#', 'Player', 'Skill', 'Age', 'Set', 'Points', 'Role', 'Jersey', 'How acquired']], body: body,
+          columnStyles: { 0: { halign: 'right', cellWidth: 9 }, 3: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'center' }, 7: { halign: 'center' } },
+          didParseCell: function (c) { var m = meta[c.row.index]; if (c.section !== 'body' || !m) return; if (m.team) { var k = rgb(m.team.color); c.cell.styles.halign = 'left'; c.cell.styles.fillColor = k; c.cell.styles.textColor = [255, 255, 255]; c.cell.styles.fontStyle = 'bold'; } else if (m.p.role) c.cell.styles.fontStyle = 'bold'; } }));
+      } else {
+        doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' }); title = 'Captains'; file = 'captains';
+        pdfBand(doc, d, logos, d.season + ': captains', 'Captain and Vice-Captain of every team');
+        doc.autoTable(Object.assign({}, TABLE, { startY: 38, styles: Object.assign({}, TABLE.styles, { fontSize: 10.5, cellPadding: 3, minCellHeight: 15, valign: 'middle' }),
+          head: [['', 'Team', 'Captain', 'Vice-Captain', 'Owner', 'Icon', 'Players', 'Remaining']],
+          body: d.teams.map(function (t) { return ['', t.name, t.captain ? t.captain.name + '\n' + t.captain.skill + ', ' + t.captain.set : 'Not set', t.vice ? t.vice.name + '\n' + t.vice.skill + ', ' + t.vice.set : 'Not set', t.owner, t.icon || '-', t.players + '/' + d.size, fmt(t.remaining)]; }),
+          columnStyles: { 0: { cellWidth: 16 }, 1: { fontStyle: 'bold' }, 2: { fontStyle: 'bold' }, 6: { halign: 'right' }, 7: { halign: 'right' } },
+          didDrawCell: function (c) { if (c.section === 'body' && c.column.index === 0) { var t = d.teams[c.row.index], im = logos[t.id], k = rgb(t.color); doc.setFillColor(k[0], k[1], k[2]); doc.rect(c.cell.x, c.cell.y, 1.6, c.cell.height, 'F'); if (im) doc.addImage(im, 'PNG', c.cell.x + 3, c.cell.y + (c.cell.height - 11) / 2, 11, 11, 'lg-' + t.id, 'FAST'); } } }));
+      }
+      pdfFrame(doc, d, title);
+      var name = exportName(file, 'pdf');
+      download(name, doc.output('arraybuffer'), 'application/pdf');
+      toast('PDF downloaded: ' + name, 'good');
+      return name;
+    }).catch(function (e) { toast('PDF could not be made here (' + e.message + '). Opening the printable report instead: choose Save as PDF.', 'bad'); location.hash = '#report'; });
+  }
+  function exportsCard() {
+    var s = S(), closed = s.status === 'CLOSED';
+    return '<div class="card" style="margin-bottom:18px;border-left:7px solid var(--good)"><div class="card-h">' + ic('download') + '<h2>Final exports</h2><span class="spacer"></span>' + (closed ? '<span class="chip OK">Auction closed: final</span>' : '<span class="chip warn">Provisional until the auction is closed</span>') + '</div>' +
+      '<p class="muted" style="margin-top:0">Download the squads as Excel or PDF. Files made before closing are marked provisional.</p>' +
+      '<div class="actions" style="margin-top:0"><button class="btn primary" data-act="finalXlsx">' + ic('download', 'sm') + 'Excel: all squads</button>' +
+      '<button class="btn" data-act="finalPdf" data-kind="team">' + ic('download', 'sm') + 'PDF: team-wise</button>' +
+      '<button class="btn" data-act="finalPdf" data-kind="squads">' + ic('download', 'sm') + 'PDF: all squads</button>' +
+      '<button class="btn" data-act="finalPdf" data-kind="captains">' + ic('download', 'sm') + 'PDF: captains</button></div>' +
+      '<p class="small muted" style="margin-bottom:0">Excel has Summary, Captains, All Squads, one sheet per team, Sales and Points. For one team only, use the PDF button on that team below or on Squads.</p></div>';
+  }
+
   // ------------------------------------------------------------------ publish read-only snapshot to GitHub
   var GH_KEY = 'kplapp.github';
   var gh = { busy: false, last: null, lastLen: -1, timer: null, msg: '' };
@@ -2806,11 +2947,11 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   function viewSquads() {
     var s = S(); if (!s.season) return needSetup();
     var stats = K.allStats(s);
-    return '<p class="page-intro">Set one Captain and one Vice-Captain per team, and unique jersey numbers (D-09).</p>' +
+    return '<p class="page-intro">Set one Captain and one Vice-Captain per team, and unique jersey numbers (D-09).</p>' + exportsCard() +
       '<div class="jump noprint">' + s.teams.map(function (t) { return '<button class="btn sm" data-act="jump" data-team="' + esc(t.id) + '">' + logo(t.id, 'xs') + esc(t.name) + '</button>'; }).join('') + '</div><div class="squads">' +
       s.teams.map(function (t) {
         var st = stats[t.id], hasC = st.list.some(function (p) { return p.role === 'C'; }), hasVC = st.list.some(function (p) { return p.role === 'VC'; });
-        return '<div class="card squad" id="sq-' + esc(t.id) + '" style="--tc:' + teamColor(t.id) + '"><div class="tm-head">' + logo(t.id, 'md') + '<div style="flex:1;min-width:0"><h3>' + esc(t.name) + '</h3><div class="small muted">Spent <b>' + fmt(st.spent) + '</b> · Left <b>' + fmt(st.remaining) + '</b> · Bat ' + st.bat + ' · Bowl ' + st.bowl + ' · AR ' + st.ar + '</div></div><span class="small muted">' + st.players + '/' + s.season.squadSize + '</span></div>' +
+        return '<div class="card squad" id="sq-' + esc(t.id) + '" style="--tc:' + teamColor(t.id) + '"><div class="tm-head">' + logo(t.id, 'md') + '<div style="flex:1;min-width:0"><h3>' + esc(t.name) + '</h3><div class="small muted">Spent <b>' + fmt(st.spent) + '</b> · Left <b>' + fmt(st.remaining) + '</b> · Bat ' + st.bat + ' · Bowl ' + st.bowl + ' · AR ' + st.ar + '</div></div><span class="small muted">' + st.players + '/' + s.season.squadSize + '</span><button class="btn sm noprint" data-act="finalPdf" data-kind="team" data-team="' + esc(t.id) + '" title="Download this team as PDF">' + ic('download', 'sm') + 'PDF</button></div>' +
           '<div class="body"><div class="row" style="gap:6px;margin-bottom:8px">' + (hasC ? '<span class="chip OK">Captain set</span>' : '<span class="chip warn">No Captain</span>') + (hasVC ? '<span class="chip OK">Vice-Captain set</span>' : '<span class="chip warn">No Vice-Captain</span>') + '</div>' +
           '<div style="overflow-x:auto"><table><thead><tr><th>Player</th><th>Set</th><th class="num">Pts</th><th>Role</th><th>No.</th></tr></thead><tbody>' +
           st.list.map(function (p) {
@@ -2910,7 +3051,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
       rc.map(function (r) { return '<div class="rc ' + (r.pass ? 'pass' : 'fail') + '"><span class="chip ' + (r.pass ? 'pass' : 'fail') + '">' + (r.pass ? 'Pass' : 'Fail') + '</span><div class="rc-t"><b>' + r.id + '</b>' + esc(r.name) + (r.pass ? '' : '<div class="small" style="color:var(--bad)">' + esc(r.detail) + '</div>') + '</div></div>'; }).join('') + '</div>' +
       '<p class="small muted">RC-11 runs on each export: the file header carries the ledger head hash. Close runs the stricter at-close version of RC-04 to RC-06.</p>' +
       '<div class="actions">' + (canClose ? '<button class="btn good" data-act="closeAuction">' + ic('check', 'sm') + 'Close the auction (Admin)</button>' : '') + (s.status === 'CLOSED' ? '<button class="btn" data-act="reopen">Reopen (Admin)</button>' : '') + '<a class="btn" href="#report">' + ic('print', 'sm') + 'Auction report</a></div></div>' +
-      '<div class="stack"><div class="card"><div class="card-h"><h2>Integrity and exports</h2></div><p style="margin-top:0">' + s.version + ' ledger events, ' + sizeKb + ' KB in this browser. Chain: ' + (ch.ok ? '<span class="chip pass">Intact</span>' : '<span class="chip fail">Broken at seq ' + ch.seq + '</span>') + '<br><span class="mono">Head ' + esc(s.lastHash) + '</span></p>' +
+      '<div class="stack">' + exportsCard() + '<div class="card"><div class="card-h"><h2>Integrity and exports</h2></div><p style="margin-top:0">' + s.version + ' ledger events, ' + sizeKb + ' KB in this browser. Chain: ' + (ch.ok ? '<span class="chip pass">Intact</span>' : '<span class="chip fail">Broken at seq ' + ch.seq + '</span>') + '<br><span class="mono">Head ' + esc(s.lastHash) + '</span></p>' +
       '<div class="actions" style="margin-top:0"><button class="btn primary" data-act="backup">' + ic('download', 'sm') + 'Backup file (.json)</button><button class="btn" data-act="exportXlsx">Excel workbook</button><button class="btn" data-act="exportSalesCsv">Sales CSV</button><button class="btn" data-act="exportLedgerCsv">Ledger CSV</button></div>' +
       '<p class="small muted">Restore, upload new data and reset live in <a href="#data">Data</a>.</p></div>' +
       '<div class="card"><div class="card-h"><h2>Amend settings (Admin)</h2></div><div class="row"><select id="amField" data-bind="amField" aria-label="Setting to amend"><option value="purse">Purse per team</option><option value="stepLow">Bid step up to threshold</option><option value="threshold">Threshold</option><option value="stepHigh">Bid step above threshold</option><option value="oversPerInnings">Overs per innings</option><option value="adminPin">Admin PIN</option></select>' +
@@ -3230,6 +3371,8 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
       });
     },
     backup: function () { makeBackup(false); toast('Backup downloaded. Keep a copy on a USB stick or phone.', 'good'); render(); },
+    finalXlsx: function () { finalXlsx(); },
+    finalPdf: function (el) { makePdf(el.getAttribute('data-kind'), el.getAttribute('data-team') || null); },
     exportXlsx: function () {
       var s = S(), t = K.exportTables(s, store.ledger);
       var bytes = K.buildXlsx([{ name: 'Players', rows: t.players }, { name: 'Teams', rows: t.teams }, { name: 'Sales', rows: t.sales }, { name: 'Points', rows: t.points }, { name: 'Fixtures', rows: t.fixtures }, { name: 'Ledger', rows: t.ledger }, { name: 'Info', rows: t.info }]);
