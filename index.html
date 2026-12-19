@@ -588,6 +588,13 @@ tbody tr:nth-child(even) td { background: rgba(235, 228, 211, .28); }
 .bw-team .mono-logo { font-size: 4vh; }
 .bw-team span { font-weight: 700; font-size: clamp(11px, 1.3vw, 24px); line-height: 1.15; color: #e8ecf8; }
 .bw .pill.practice { position: absolute; top: 3vh; right: 3vw; z-index: 2; }
+@media (max-width: 760px) {
+  .bw-teams { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; row-gap: 2.2vh; column-gap: 0; }
+  .bw-team { flex: 0 0 25%; padding: 0 1vw .8vh; border-bottom: 0; }
+  .bw-team .logo, .bw-team .mono-logo { width: min(17vw, 9vh); height: min(17vw, 9vh); border-bottom: 0; }
+  .bw-team .logo { padding-bottom: .4vh; box-shadow: 0 .5vh 0 -.2vh var(--tc); }
+  .bw-team span { font-size: clamp(11px, 3.1vw, 14px); }
+}
 </style><style>.page{min-width:0}.page table{max-width:100%}.mono{overflow-wrap:anywhere;word-break:break-all}.tablewrap{max-width:100%}</style></head>
 <body><div id="app"></div><div id="modals"></div><div id="toasts" class="toasts" aria-live="polite"></div><div id="flash" class="flash hidden"></div>
 <noscript>This app needs JavaScript. Open it in Google Chrome or Microsoft Edge.</noscript>
