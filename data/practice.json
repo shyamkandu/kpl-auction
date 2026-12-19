@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": true,
- "updatedAt": "2026-12-19T13:11:32.757Z",
+ "updatedAt": "2026-12-19T13:11:48.634Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -9,11 +9,7 @@
   "squadSize": 15,
   "overs": 10
  },
- "live": {
-  "lot": "A01",
-  "bid": 500,
-  "leadingTeam": "UPW"
- },
+ "live": null,
  "sets": [
   {
    "name": "Owner",
@@ -405,7 +401,7 @@
    "skill": "All Rounder",
    "age": 28,
    "set": "Set A",
-   "status": "OPEN",
+   "status": "PENDING",
    "team": null,
    "amount": null,
    "role": null,
