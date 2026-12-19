@@ -160,6 +160,8 @@ tbody tr:nth-child(even) td.sticky{background:#faf6ec}
 
 footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);font-size:12px;text-align:center}
 .empty{padding:28px;text-align:center;color:var(--ink-3)}
+.testbar{background:#ffe37a;color:#5a4300;text-align:center;font-weight:700;padding:8px 12px;font-size:14px;letter-spacing:.02em;border-bottom:2px solid #c9a400}
+.testbar a{color:#5a4300}
 
 @media (max-width:860px){.g-live{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){
@@ -176,6 +178,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
   <span class="spacer"></span>
   <div class="upd"><span id="pill" class="pill">...</span><div id="upd" style="margin-top:5px"></div></div>
 </div></header>
+<div class="testbar" id="testbar" hidden>TEST PAGE: practice data only, not the real auction. <a href="view.html">Open the real page</a></div>
 <nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
 <main id="app"><div class="card empty">Loading...</div></main>
 <footer>Read-only view. Refreshes by itself every 30 seconds.</footer>
@@ -185,6 +188,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
   var SET_COLORS = { 'Owner': '#0e1946', 'Icon': '#d99a00', 'Set A': '#7c3aed', 'Set B': '#2563eb', 'Set C': '#0d9488', 'Set D': '#475569' };
   var PALETTE = ['#7c3aed', '#2563eb', '#0d9488', '#475569', '#c2410c', '#be185d', '#4d7c0f'];
   var LOGOS = ['DPL', 'UPW', 'APT', 'RNL', 'MRI', 'M59', 'MMB'];
+  var PRACTICE = /[?&]practice\b/.test(location.search), FILE = PRACTICE ? 'data/practice.json' : 'data/snapshot.json';
   var D = null, fail = '', stamp = '', seenSales = null, newSales = {};
   var ui = { tab: (location.hash || '#live').slice(1), q: '', set: '', status: '' };
   if (!TABS.some(function (t) { return t[0] === ui.tab; })) ui.tab = 'live';
@@ -207,7 +211,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
   function ago(iso) { var s = Math.round((Date.now() - new Date(iso)) / 1000); if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; return new Date(iso).toLocaleString(); }
 
   function load() {
-    fetch('data/snapshot.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    fetch(FILE + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
         fail = '';
         if (d.updatedAt === stamp) return head();
@@ -215,12 +219,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
         seenSales = {}; d.sales.forEach(function (s) { seenSales[s.no] = 1; });
         D = d; stamp = d.updatedAt; draw();
       })
-      .catch(function (e) { fail = D ? 'Could not refresh just now. Showing the last data.' : 'Nothing has been published yet. Please check back soon.'; draw(); });
+      .catch(function (e) { fail = D ? 'Could not refresh just now. Showing the last data.' : (PRACTICE ? 'No practice data yet. In the admin app switch to Practice mode, set up a season and publish from Data.' : 'Nothing has been published yet. Please check back soon.'); draw(); });
   }
   function head() {
     if (!D) return;
     document.getElementById('title').textContent = (D.season && D.season.name) || 'KPL';
-    document.title = ((D.season && D.season.name) || 'KPL') + ' Live';
+    document.title = (PRACTICE ? 'TEST - ' : '') + ((D.season && D.season.name) || 'KPL') + ' Live';
     var p = document.getElementById('pill'), label = { LIVE: 'LIVE', PAUSED: 'PAUSED', CLOSED: 'AUCTION CLOSED', SETUP: 'NOT STARTED', EMPTY: 'NOT STARTED' }[D.status] || D.status;
     p.className = 'pill ' + D.status; p.textContent = label;
     document.getElementById('upd').innerHTML = 'Updated ' + esc(ago(D.updatedAt)) + '<span class="t2"><br>' + esc(new Date(D.updatedAt).toLocaleTimeString()) + '</span>';
@@ -252,7 +256,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
       var msg = { CLOSED: ['Auction complete', 'Every squad is final. See Squads and the Points table.'], SETUP: ['Auction not started', 'Players appear here as soon as the auction begins.'], EMPTY: ['Auction not started', 'Players appear here as soon as the auction begins.'], PAUSED: ['Short break', 'The auction is paused. It will resume shortly.'] }[D.status] || ['Next player coming up', 'The auctioneer is opening the next lot.'];
       h += '<div class="lot idle"><div class="lbl" style="font-size:11px;letter-spacing:.14em;color:#9aa6c8;font-weight:700;text-transform:uppercase">' + esc(D.season ? D.season.name : '') + '</div><div class="disp">' + esc(msg[0]) + '</div><p style="color:#c9d1e8;margin:10px 0 0">' + esc(msg[1]) + '</p></div>';
     }
-    var placed = D.players.filter(function (p) { return p.team; }).length, spent = D.sales.reduce(function (s, x) { return s + (x.amount || 0); }, 0), top = D.sales.slice().sort(function (a, b) { return b.amount - a.amount; })[0];
+    var placed = D.players.filter(function (p) { return p.team; }).length, spent = D.sales.reduce(function (s, x) { return s + (x.amount || 0); }, 0), top = D.sales.filter(function (x) { return x.amount > 0; }).sort(function (a, b) { return b.amount - a.amount; })[0];
     h += '<div class="kpis"><div class="kpi"><b>' + placed + '<span style="font-size:15px;color:var(--ink-3)"> / ' + D.players.length + '</span></b><span>Players placed</span></div><div class="kpi"><b>' + D.sales.length + '</b><span>Sales</span></div><div class="kpi"><b>' + fmt(spent) + '</b><span>Points spent</span></div>' +
       (top ? '<div class="kpi"><b>' + fmt(top.amount) + '</b><span>Top buy: ' + esc(player(top.lot).name) + '</span></div>' : '') + '</div>';
     var rows = D.sets.filter(function (s) { return s.name !== 'Owner'; }).map(function (s) { var all = D.players.filter(function (p) { return p.set === s.name; }), sold = all.filter(function (p) { return p.team; }).length; return '<div class="sp"><span>' + esc(s.name) + '</span><div class="pbar" style="--tc:' + setColor(s.name) + '"><i style="width:' + (all.length ? Math.round(100 * sold / all.length) : 0) + '%"></i></div><span class="muted">' + sold + '/' + all.length + '</span></div>'; }).join('');
@@ -315,6 +319,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--ink-3);fon
   document.getElementById('app').addEventListener('input', function (e) { if (e.target.id === 'q') { ui.q = e.target.value; draw(); } });
   window.addEventListener('hashchange', function () { var t = location.hash.slice(1); if (t !== ui.tab && TABS.some(function (x) { return x[0] === t; })) { ui.tab = t; window.scrollTo(0, 0); draw(); } });
   setInterval(function () { if (D) head(); }, 15000);
+  if (PRACTICE) { document.getElementById('testbar').hidden = false; document.querySelector('.top .sub').textContent = 'Practice / test data'; }
   tabs(); load(); setInterval(load, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
 })();

@@ -1109,8 +1109,27 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
       result: { saleNo: state.nextSaleNo, lot: p.lot } };
   };
 
+  // Chits drawn before the auction: recorded as chit allotments, allowed before or during the auction.
+  commands.PREDRAWN = function (state, cmd) {
+    if (state.status !== 'SETUP' && state.status !== 'LIVE' && state.status !== 'PAUSED') return fail('AUCTION_NOT_LIVE', state.status === 'CLOSED' ? 'The auction is closed.' : 'Set up a season first.');
+    var list = cmd.list || [], events = [], stats = allStats(state), saleNo = state.nextSaleNo, used = {};
+    if (!list.length) return fail('VALIDATION_FAILED', 'Nothing to record.');
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i], p = state.players[x.lot];
+      if (!p) return fail('VALIDATION_FAILED', 'Unknown lot ' + x.lot + '.');
+      if (!state.teamById[x.team]) return fail('VALIDATION_FAILED', 'Unknown team ' + x.team + '.');
+      if (state.sets[p.set].method !== 'CHIT') return fail('VALIDATION_FAILED', p.name + ' is in ' + p.set + ', which is not a chit set.');
+      if (p.status !== 'PENDING') return fail('LOT_NOT_AVAILABLE', p.name + ' is already ' + (p.team ? 'with ' + state.teamById[p.team].name : p.status.toLowerCase()) + '.');
+      if (state.openLot) return fail('LOT_ALREADY_OPEN', 'Sell, pass or release lot ' + state.openLot + ' first.');
+      var k = x.team + '|' + p.set; used[k] = (used[k] || 0) + 1;
+      if ((stats[x.team].bySet[p.set] || 0) + used[k] > state.sets[p.set].quota) return fail('QUOTA_FULL', state.teamById[x.team].name + ' has no open ' + p.set + ' slot for ' + p.name + '.');
+      events.push({ type: 'FORCED_ALLOTMENT', reason: 'Chit draw: drawn before the auction', payload: { saleNo: saleNo++, lot: p.lot, team: x.team, amount: state.sets[p.set].base, method: 'CHIT', drawRecord: 'Chit draw: drawn before the auction', eligible: [] } });
+    }
+    return { ok: true, events: events };
+  };
+
   commands.REVERSE = function (state, cmd) {
-    if (state.status === 'EMPTY' || state.status === 'SETUP') return fail('AUCTION_NOT_LIVE', 'The auction has not started.');
+    if (state.status === 'EMPTY') return fail('AUCTION_NOT_LIVE', 'The auction has not started.');
     var s = findSale(state, cmd.saleNo);
     if (!s) return fail('VALIDATION_FAILED', 'Unknown sale number.');
     if (s.status !== 'ACTIVE') return fail('ALREADY_REVERSED', 'Sale #' + s.saleNo + ' is already reversed.');
@@ -2400,10 +2419,13 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   function ghRepoGuess() { var h = location.hostname, seg = location.pathname.split('/')[1]; return /\.github\.io$/.test(h) && seg ? h.split('.')[0] + '/' + seg : ''; }
   function ghCfg() { try { return Object.assign({ repo: ghRepoGuess(), branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: true }, JSON.parse(localStorage.getItem(GH_KEY) || '{}')); } catch (e) { return { repo: ghRepoGuess(), branch: 'gh-pages', path: 'data/snapshot.json', token: '', auto: true }; } }
   function ghSave(c) { try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ } }
+  // Practice data goes to its own file (data/practice.json), shown by view.html?practice. The real page never sees it.
+  function ghPath(c) { return NS === 'practice' ? (/\.json$/.test(c.path) ? c.path.replace(/[^\/]+\.json$/, 'practice.json') : c.path + '-practice') : c.path; }
+  function viewerUrl() { var c = ghCfg(), m = /^([^\/]+)\/(.+)$/.exec(c.repo || ''); var u = location.hostname.indexOf('github.io') > 0 ? location.origin + location.pathname.replace(/[^\/]*$/, '') + 'view.html' : (m ? 'https://' + m[1] + '.github.io/' + m[2] + '/view.html' : 'view.html'); return u + (NS === 'practice' ? '?practice' : ''); }
   function buildSnapshot() {
     var s = S(), standings = s.season ? K.computeStandings(s) : [];
     return {
-      format: 1, updatedAt: new Date().toISOString(), status: s.status,
+      format: 1, practice: NS === 'practice', updatedAt: new Date().toISOString(), status: s.status,
       season: s.season ? { name: s.season.name, purse: s.season.purse, squadSize: s.season.squadSize, overs: s.season.oversPerInnings } : null,
       live: s.openLot ? { lot: s.openLot, bid: s.currentBid, leadingTeam: s.leadingTeam } : null,
       sets: s.setOrder.map(function (n) { return { name: n, base: s.sets[n].base, quota: s.sets[n].quota, method: s.sets[n].method || 'AUCTION' }; }),
@@ -2418,10 +2440,10 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   function ghPublish(why) {
     var c = ghCfg();
     if (gh.busy) return Promise.resolve();
-    if (NS === 'practice' && why !== 'manual') return Promise.resolve();
     if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo) || !c.token) { gh.msg = 'Fill in the repository and token first.'; render(); return Promise.resolve(); }
     gh.busy = true; gh.msg = 'Publishing...'; if (ui.view === 'data') render();
-    var base = 'https://api.github.com/repos/' + c.repo + '/contents/' + c.path.split('/').map(encodeURIComponent).join('/');
+    var path = ghPath(c);
+    var base = 'https://api.github.com/repos/' + c.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/');
     var hdr = { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json' };
     var body = JSON.stringify(buildSnapshot(), null, 1), len = store.ledger.length;
     return fetch(base + '?ref=' + encodeURIComponent(c.branch) + '&t=' + Date.now(), { headers: hdr, cache: 'no-store' }).then(function (r) {
@@ -2434,13 +2456,13 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
       .then(function () { gh.busy = false; if (ui.view === 'data') render(); });
   }
   setInterval(function () {
-    var c = ghCfg(); if (NS === 'practice' || !c.auto || !c.token || !c.repo || gh.busy || !store.ledger) return;
+    var c = ghCfg(); if (!c.auto || !c.token || !c.repo || gh.busy || !store.ledger) return;
     if (store.ledger.length !== gh.lastLen && S().season) ghPublish('auto');
   }, 20000);
   function publishCard() {
     var c = ghCfg();
     return '<div class="card" style="margin-top:18px"><div class="card-h">' + ic('data') + '<h2>Publish to GitHub (read-only public page)</h2></div>' +
-      (NS === 'practice' ? '<div class="banner info">' + ic('info') + '<span><b>Practice mode:</b> automatic publishing is off here, so practice data never reaches the owners page. Do not click Publish now in Practice mode.</span></div>' : '') + '<p class="muted" style="margin-top:0">Pushes a read-only snapshot (no PIN, no ledger) to your repository so team owners can open view.html on their phones. Anyone with the link can read it.</p>' +
+      (NS === 'practice' ? '<div class="banner info" style="margin-bottom:12px">' + ic('info') + '<span><b>Practice mode:</b> publishes to a separate test page, never the real owners page. Test page: <a href="' + esc(viewerUrl()) + '" target="_blank" rel="noopener">' + esc(viewerUrl()) + '</a></span></div>' : '<p class="small" style="margin-top:0">Owners page: <a href="' + esc(viewerUrl()) + '" target="_blank" rel="noopener">' + esc(viewerUrl()) + '</a></p>') + '<p class="muted" style="margin-top:0">Pushes a read-only snapshot (no PIN, no ledger) to your repository so team owners can open view.html on their phones. Anyone with the link can read it.</p>' +
       '<div class="formgrid"><div><label class="f" for="gh-repo">Repository (owner/name)</label><input id="gh-repo" value="' + esc(c.repo) + '" placeholder="shyamkandu/kpl-auction" style="width:100%"></div>' +
       '<div><label class="f" for="gh-branch">Branch</label><input id="gh-branch" value="' + esc(c.branch) + '" style="width:100%"></div>' +
       '<div><label class="f" for="gh-path">File path</label><input id="gh-path" value="' + esc(c.path) + '" style="width:100%"></div>' +
@@ -2506,15 +2528,15 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
   }
   function preDrawnCard(s, writable) {
     var rows = preDrawnPending(s); if (!rows.length) return '';
-    var live = s.status === 'LIVE';
+    var live = s.status === 'LIVE' || s.status === 'SETUP' || s.status === 'PAUSED';
     return '<div class="card" style="margin-bottom:18px;border-left:7px solid var(--gold)"><div class="card-h">' + ic('info') + '<h3>Icon chits already drawn</h3></div>' +
-      '<p class="muted" style="margin-top:0">These chits were drawn before the auction. Record them here so squads, purses, the board and the owners page all show them.</p>' +
+      '<p class="muted" style="margin-top:0">These chits were drawn before the auction. Record them now, like the team owners, so squads, purses, the board and the owners page all show them. You can do this before or after starting the auction.</p>' +
       '<div class="tablewrap"><table><thead><tr><th>Lot</th><th>Player</th><th>Team</th></tr></thead><tbody>' + rows.map(function (x) { return '<tr><td>' + esc(x.lot) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + tag(x.team, 'xs') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<div class="actions">' + (live ? '<button class="btn primary" data-act="applyPreDrawn"' + (writable ? '' : ' disabled') + '>' + ic('check', 'sm') + 'Record these ' + rows.length + ' allotments</button>' : '<span class="muted">Start the auction first, then record them here.</span>') + '</div></div>';
   }
   function viewConsole() {
     var s = S();
-    if (s.status === 'EMPTY' || s.status === 'SETUP') return preDrawnCard(s, false) + '<div class="card"><h2>The auction has not started</h2><p>Finish the season setup first.</p><a class="btn primary" href="#setup">Go to setup</a></div>';
+    if (s.status === 'EMPTY' || s.status === 'SETUP') return preDrawnCard(s, true) + '<div class="card"><h2>The auction has not started</h2><p>Finish the season setup first.</p><a class="btn primary" href="#setup">Go to setup</a></div>';
     var stats = K.allStats(s), main;
     var writable = lockFree(readLock()) || haveLock();
     if (s.status === 'CLOSED') {
@@ -2741,7 +2763,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
           return '<tr class="' + (x.status === 'REVERSED' ? 'reversed' : '') + '">' + td('Sale', '<span class="muted">#' + x.saleNo + '</span> <b>' + esc(p.name) + '</b>', 'first') + td('#', x.saleNo, 'num') + td('Lot', esc(x.lot)) + td('Player', playerLabel(p)) + td('Set', setChip(p.set)) + td('Team', tag(x.team, 'xs')) + td('Points', '<b>' + fmt(x.amount) + '</b>', 'num') +
             td('Type', esc(typeLabel(x))) + td('Round', x.round, 'num') + td('Status', '<span class="chip ' + x.status + '">' + x.status + '</span>') + td('Time', '<span class="small">' + esc(time(x.at)) + '</span>') +
             td('Note', '<span class="small">' + esc([x.overrideReason, x.drawRecord, x.reverseReason ? 'Reversed: ' + x.reverseReason : ''].filter(Boolean).join(' | ')) + '</span>') +
-            td('', x.status === 'ACTIVE' && s.status !== 'SETUP' ? '<button class="btn sm ' + (latest && latest.saleNo === x.saleNo ? 'warn' : '') + '" data-act="reverseSale" data-sale="' + x.saleNo + '">' + (latest && latest.saleNo === x.saleNo && s.status !== 'CLOSED' ? 'Undo' : 'Reverse (Admin)') + '</button>' : '') + '</tr>';
+            td('', x.status === 'ACTIVE' ? '<button class="btn sm ' + (latest && latest.saleNo === x.saleNo ? 'warn' : '') + '" data-act="reverseSale" data-sale="' + x.saleNo + '">' + (latest && latest.saleNo === x.saleNo && s.status !== 'CLOSED' ? 'Undo' : 'Reverse (Admin)') + '</button>' : '') + '</tr>';
         }).join('') + '</tbody></table></div>' : '<div class="card"><p class="muted" style="margin:0">No sales yet.</p></div>');
   }
 
@@ -3168,19 +3190,11 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
     applyPreDrawn: function () {
       var s = S(), rows = preDrawnPending(s);
       if (!rows.length) return;
-      if (s.openLot && !rows.some(function (x) { return x.lot === s.openLot; })) return toast('Sell or release the open lot ' + s.openLot + ' first.', 'bad');
-      confirmBox({ title: 'Record ' + rows.length + ' icon chits?', body: '<p>' + rows.map(function (x) { return esc(x.name) + ' to <b>' + esc(tname(x.team)) + '</b>'; }).join('<br>') + '</p><p class="muted">Each is saved as a chit allotment at base price 0. You can undo them one by one from Sales if needed.</p>', ok: 'Record allotments' }).then(function (yes) {
+      if (s.openLot) return toast('Sell, pass or release the open lot ' + s.openLot + ' first.', 'bad');
+      confirmBox({ title: 'Record ' + rows.length + ' icon chits?', body: '<p>' + rows.map(function (x) { return esc(x.name) + ' to <b>' + esc(tname(x.team)) + '</b>'; }).join('<br>') + '</p><p class="muted">Each is saved as a chit allotment at the set base price (0 for Icon). If one is wrong, undo it from Sales.</p>', ok: 'Record allotments' }).then(function (yes) {
         if (!yes) return;
-        var done = 0, err = null;
-        rows.forEach(function (x) {
-          if (err) return;
-          var st = S();
-          if (st.openLot !== x.lot) { var o = run({ type: 'OPEN', lot: x.lot }, { quiet: true }); if (!o.ok) { err = x.name + ': ' + o.error.message; return; } }
-          var r = run({ type: 'ALLOT', method: 'CHIT', team: x.team, note: 'drawn before the auction' }, { quiet: true });
-          if (r.ok) done++; else { err = x.name + ': ' + r.error.message; run({ type: 'RELEASE' }, { quiet: true }); }
-        });
-        if (err) toast('Recorded ' + done + '. Stopped at ' + err, 'bad'); else toast(done + ' icon chits recorded.', 'good');
-        render();
+        var r = run({ type: 'PREDRAWN', list: rows.map(function (x) { return { lot: x.lot, team: x.team }; }), role: 'Admin' });
+        if (r.ok) toast(rows.length + ' icon chits recorded.', 'good');
       });
     },
     tplBlank: function () {
