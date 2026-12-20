@@ -1,8 +1,8 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T14:29:49.709Z",
- "status": "LIVE",
+ "updatedAt": "2026-12-20T14:30:04.266Z",
+ "status": "PAUSED",
  "season": {
   "name": "KPL Season 3",
   "purse": 10000,
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "C19",
-  "bid": 350,
-  "leadingTeam": "UPW"
+  "lot": "D05",
+  "bid": 200,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -73,9 +73,9 @@
    "name": "UP Warriors",
    "color": "#e23b22",
    "owner": "O02",
-   "players": 9,
-   "spent": 8650,
-   "remaining": 1350
+   "players": 10,
+   "spent": 9000,
+   "remaining": 1000
   },
   {
    "id": "APT",
@@ -100,9 +100,9 @@
    "name": "Marol Indians",
    "color": "#1d4ed8",
    "owner": "O05",
-   "players": 9,
-   "spent": 9000,
-   "remaining": 1000
+   "players": 10,
+   "spent": 9300,
+   "remaining": 700
   },
   {
    "id": "M59",
@@ -915,12 +915,12 @@
    "skill": "All Rounder",
    "age": 34,
    "set": "Set C",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "UPW",
+   "amount": 350,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 62
   },
   {
    "lot": "C20",
@@ -1097,12 +1097,12 @@
    "skill": "All Rounder",
    "age": 21,
    "set": "Set C",
-   "status": "PASSED",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "MRI",
+   "amount": 300,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 63
   },
   {
    "lot": "D05",
@@ -1111,7 +1111,7 @@
    "skill": "All Rounder",
    "age": 26,
    "set": "Set D",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -2050,6 +2050,20 @@
    "team": "UPW",
    "amount": 350,
    "at": "2026-12-20T14:29:11.805Z"
+  },
+  {
+   "no": 62,
+   "lot": "C19",
+   "team": "UPW",
+   "amount": 350,
+   "at": "2026-12-20T14:29:52.272Z"
+  },
+  {
+   "no": 63,
+   "lot": "C27",
+   "team": "MRI",
+   "amount": 300,
+   "at": "2026-12-20T14:29:59.094Z"
   }
  ],
  "playoffs": {
