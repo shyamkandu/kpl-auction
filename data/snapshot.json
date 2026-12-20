@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T14:08:44.259Z",
+ "updatedAt": "2026-12-20T14:08:49.702Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "C28",
-  "bid": 1000,
-  "leadingTeam": "RNL"
+  "lot": "C22",
+  "bid": 300,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -91,9 +91,9 @@
    "name": "Ranchi Lions",
    "color": "#d6a10a",
    "owner": "O04",
-   "players": 8,
-   "spent": 6600,
-   "remaining": 3400
+   "players": 9,
+   "spent": 7600,
+   "remaining": 2400
   },
   {
    "id": "MRI",
@@ -985,12 +985,12 @@
    "skill": "All Rounder",
    "age": 21,
    "set": "Set C",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "RNL",
+   "amount": 1000,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 49
   },
   {
    "lot": "C22",
@@ -999,7 +999,7 @@
    "skill": "All Rounder",
    "age": 23,
    "set": "Set C",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -1959,6 +1959,13 @@
    "team": "MMB",
    "amount": 450,
    "at": "2026-12-20T14:07:02.103Z"
+  },
+  {
+   "no": 49,
+   "lot": "C28",
+   "team": "RNL",
+   "amount": 1000,
+   "at": "2026-12-20T14:08:47.705Z"
   }
  ],
  "playoffs": {
