@@ -1292,18 +1292,22 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
     state.sales.forEach(function (s) { if (s.status === 'ACTIVE' && (!best || s.seq > best.seq)) best = s; });
     return best;
   }
-  function nextLot(state) {
-    var i, p;
-    for (i = 0; i < state.lots.length; i++) { p = state.players[state.lots[i]]; if (p.status === 'PENDING') return { lot: p.lot, round: 1 }; }
-    for (i = 0; i < state.lots.length; i++) { p = state.players[state.lots[i]]; if (p.status === 'PASSED') return { lot: p.lot, round: 2 }; }
-    return null;
-  }
-  function upcoming(state, n) {
-    var out = [], i, p;
-    for (i = 0; i < state.lots.length && out.length < n; i++) { p = state.players[state.lots[i]]; if (p.status === 'PENDING') out.push(p); }
-    for (i = 0; i < state.lots.length && out.length < n; i++) { p = state.players[state.lots[i]]; if (p.status === 'PASSED') out.push(p); }
+  // Calling order: set by set. Within a set, every player gets a first call, then that set's passed players come back
+  // (re-auction round) before the next set starts.
+  function callQueue(state, n) {
+    var out = [], order = (state.setOrder || []).slice(), i, j, p, sets = {};
+    for (i = 0; i < state.lots.length; i++) { p = state.players[state.lots[i]]; if (order.indexOf(p.set) < 0) order.push(p.set); }
+    for (j = 0; j < order.length && out.length < n; j++) {
+      for (i = 0; i < state.lots.length && out.length < n; i++) { p = state.players[state.lots[i]]; if (p.set === order[j] && p.status === 'PENDING') out.push(p); }
+      for (i = 0; i < state.lots.length && out.length < n; i++) { p = state.players[state.lots[i]]; if (p.set === order[j] && p.status === 'PASSED') out.push(p); }
+    }
     return out;
   }
+  function nextLot(state) {
+    var q = callQueue(state, 1);
+    return q.length ? { lot: q[0].lot, round: q[0].status === 'PASSED' ? 2 : 1 } : null;
+  }
+  function upcoming(state, n) { return callQueue(state, n); }
   function setProgress(state) {
     return state.setOrder.filter(function (n) { return n !== 'Owner'; }).map(function (n) {
       var left = 0, passed = 0, sold = 0, spent = 0, total = 0;
@@ -3639,7 +3643,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
       '<b>Icon players are not auctioned.</b> Pull a chit from the box, then tap the team written on it (keys 1 to 7) and confirm. The player goes to that team for 0 points.',
       'Auction sets: as bids come in, press <b>+</b> (key +) and tap the team holding the bid (keys 1 to 7). Teams that cannot buy are greyed out with the reason.',
       'When the status line says <b>Ready to sell</b>, press <b>SOLD</b> (key S) and confirm (Enter). The next player opens by itself.',
-      'No bid: press <b>Pass</b> (key P). Passed players return after the last set. A player passed twice is allotted by draw with the Admin PIN.',
+      'No bid: press <b>Pass</b> (key P). Passed players come back at the end of their own set, before the next set starts. A player passed twice is allotted by draw with the Admin PIN.',
       'When only one team still has a slot in a set, the app offers <b>Allot at base</b> for the rest of that set.',
       'Mistake on the latest sale: <b>Undo last sale</b> (key U). Older sales: the <b>Sales</b> page, Reverse with Admin PIN and a reason.',
       'Breaks: <b>Pause</b>. When everyone is placed: <b>Records</b>, Close the auction, then print the report.']) + '</div>' +
@@ -3843,7 +3847,7 @@ var KPL_BRAND = {"logos":{"MRI":"data:image/webp;base64,UklGRhh+AABXRUJQVlA4WAoA
     },
     pass: function () {
       var s = S(), p = s.players[s.openLot];
-      confirmBox({ title: 'Pass this player?', body: '<p><b>' + esc(p.name) + '</b> goes to the re-auction round after the last set. A second pass is not allowed (D-01).</p>', ok: 'Pass', okClass: 'warn' }).then(function (yes) {
+      confirmBox({ title: 'Pass this player?', body: '<p><b>' + esc(p.name) + '</b> comes back in the re-auction round at the end of this set, before the next set starts. A second pass is not allowed (D-01).</p>', ok: 'Pass', okClass: 'warn' }).then(function (yes) {
         if (yes && run({ type: 'PASS' }).ok) afterSale();
       });
     },
