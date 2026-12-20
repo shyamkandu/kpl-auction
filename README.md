@@ -17,7 +17,7 @@ Repository: https://github.com/shyamkandu/kpl-auction (the site runs from the `g
 
 | File or folder | Purpose |
 |---|---|
-| `index.html` | The admin app: setup, auction console, projector board, squads, players, sales, fixtures, points table, records, data and help. Built-in data: 105 players, 7 teams, 6 sets, 21 fixtures, team logos. |
+| `index.html` | The admin app: setup, auction console, projector board, squads, players, sales, fixtures, points table, records, data and help. Built-in data: 107 players, 7 teams, 6 sets, 21 fixtures, team logos. |
 | `view.html` | Read-only owners' page: Live, Points table, Squads, Teams, Players and Fixtures tabs. Refreshes every 30 seconds. |
 | `assets/logos/` | KPL and team logos used by the owners' page. |
 | `assets/fonts/` | Fonts used by the owners' page (Fira Sans, Anton). |
@@ -31,7 +31,9 @@ Repository: https://github.com/shyamkandu/kpl-auction (the site runs from the `g
 
 - 7 teams, purse 10,000 points each, squad of 15 including the owner.
 - Bid steps: 50 up to 1,000 points, then 100.
-- Sets and slots per team: Owner 1 (fixed), Icon 1 (chit draw, base 0), Set A 1 (base 500), Set B 3 (base 400), Set C 4 (base 300), Set D 5 (base 200).
+- Sets and slots per team: Owner 1 (fixed), Icon 1 (chit draw, base 0), Set A 1 (base 500), Set B 3 (base 400), Set C 4 (base 300), Set D up to 5 (base 200, no minimum).
+- Set D has 37 players for 35 slots (2 spare, including Rahul Yadav (Rahul Biggi) and Pratik Sharma (Sharma G), both Batsmen). A team may take 0 to 5 Set D players, so squads are 10 to 15 players. Purse is only kept back for the sets with a minimum, so Set D is not reserved.
+- Passed players come back at the end of their own set. In Sets A to C a second pass is not allowed (allot by draw). In Set D a player nobody picks in the re-auction is left **Unsold** (P key or the Leave unsold button). Once every team has 5 Set D players, the rest are not called and close as Unsold. An unsold player can still be opened later with Open a specific lot while a team has room.
 - League: 21 matches, 4 overs per innings (playoffs too). Win 2 points; tie, no result or abandoned 1 point each; walkover 2 points to the winner. Ranked by points, then net run rate, then wins, then head-to-head.
 
 Icon chits drawn before the auction:

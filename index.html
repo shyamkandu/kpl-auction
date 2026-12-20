@@ -96,6 +96,7 @@ img { display: block; }
 .chip.SOLD, .chip.ASSIGNED, .chip.OK, .chip.ACTIVE, .chip.pass { background: var(--good-bg); color: var(--good-2); }
 .chip.OPEN { background: var(--blue-bg); color: var(--blue-2); } .chip.PENDING { background: #eef1f9; color: #34436e; }
 .chip.PASSED, .chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.UNSOLD { background: var(--bad-bg); color: var(--bad); }
 .chip.REVERSED, .chip.fail, .chip.bad { background: var(--bad-bg); color: var(--bad); }
 .badge { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #ffe8a3; color: #5a4300; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; vertical-align: middle; }
 .setchip { --sc: #475569; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--sc); background: color-mix(in srgb, var(--sc) 13%, #fff); border: 1px solid color-mix(in srgb, var(--sc) 30%, #fff); white-space: nowrap; }
@@ -1014,7 +1015,7 @@ html .kr .kr-h h3, html.neon .page .kr .kr-h h3 { letter-spacing: 0; text-transf
 // Shown on the projector board until the auction starts. start is Indian Standard Time.
 var KPL_EVENT = { title: 'Krishna Nagar Premier League', season: 'Season 3', sub: 'Player Auction', start: '2026-12-20T17:00:00+05:30', when: 'Sunday, 20 December 2026 \u00b7 5:00 PM' };
 var KPL_PREDRAWN = [{ lot: 'I01', name: 'Gaurav Gaur', team: 'MRI' }, { lot: 'I02', name: 'Gopal Mali', team: 'M59' }, { lot: 'I03', name: 'Himanshu Yadav', team: 'MMB' }, { lot: 'I04', name: 'Prince Yadav', team: 'RNL' }, { lot: 'I05', name: 'Sanjay Yadav', team: 'UPW' }, { lot: 'I06', name: 'Shubham Gupta', team: 'DPL' }, { lot: 'I07', name: 'Yash Bhardwaj', team: 'APT' }];
-var KPL_SEED = {"season":{"name":"KPL Season 3","purse":10000,"squadSize":15,"stepLow":50,"stepHigh":100,"threshold":1000,"oversPerInnings":4},"sets":[{"name":"Owner","base":0,"quota":1},{"name":"Icon","base":0,"quota":1,"method":"CHIT"},{"name":"Set A","base":500,"quota":1},{"name":"Set B","base":400,"quota":3},{"name":"Set C","base":300,"quota":4},{"name":"Set D","base":200,"quota":5}],"teams":[{"id":"DPL","name":"DP Lover's","color":"#e0218a","owner":"O01"},{"id":"UPW","name":"UP Warriors","color":"#e23b22","owner":"O02"},{"id":"APT","name":"APT Warriors","color":"#7c3aed","owner":"O03"},{"id":"RNL","name":"Ranchi Lions","color":"#d6a10a","owner":"O04"},{"id":"MRI","name":"Marol Indians","color":"#1d4ed8","owner":"O05"},{"id":"M59","name":"M59 Yoddha's","color":"#f97316","owner":"O06"},{"id":"MMB","name":"Marol Master Blasters","color":"#0891b2","owner":"O07"}],"players":[{"lot":"O01","name":"Ajay Jagtap","nickname":"Gavli","skill":"Team Owner","age":32,"set":"Owner"},{"lot":"O02","name":"Ankit Gupta","nickname":"Maklya","skill":"Team Owner","age":28,"set":"Owner"},{"lot":"O03","name":"Arun Yadav","nickname":"Arun Doo","skill":"Team Owner","age":36,"set":"Owner"},{"lot":"O04","name":"Rahul Yadav","nickname":"Biggi","skill":"Team Owner","age":27,"set":"Owner"},{"lot":"O05","name":"Sachin Mali","nickname":"Sachin","skill":"Team Owner","age":45,"set":"Owner"},{"lot":"O06","name":"Shyam Gupta","nickname":"Pappu","skill":"Team Owner","age":40,"set":"Owner"},{"lot":"O07","name":"Umesh Pandey","nickname":"Pandey Ji","skill":"Team Owner","age":38,"set":"Owner"},{"lot":"I01","name":"Gaurav Gaur","nickname":"Gaurav","skill":"All Rounder","age":21,"set":"Icon"},{"lot":"I02","name":"Gopal Mali","nickname":"Gopal","skill":"All Rounder","age":37,"set":"Icon"},{"lot":"I03","name":"Himanshu Yadav","nickname":"Hemu","skill":"All Rounder","age":22,"set":"Icon"},{"lot":"I04","name":"Prince Yadav","nickname":"Bihari","skill":"All Rounder","age":22,"set":"Icon"},{"lot":"I05","name":"Sanjay Yadav","nickname":"Chhota Biggi","skill":"All Rounder","age":25,"set":"Icon"},{"lot":"I06","name":"Shubham Gupta","nickname":"Bhoot","skill":"All Rounder","age":26,"set":"Icon"},{"lot":"I07","name":"Yash Bhardwaj","nickname":"MSD","skill":"All Rounder","age":21,"set":"Icon"},{"lot":"A01","name":"Hemant Tiwari","nickname":"Baby","skill":"All Rounder","age":28,"set":"Set A"},{"lot":"A02","name":"Inder Singh","nickname":"Marwadi","skill":"All Rounder","age":21,"set":"Set A"},{"lot":"A03","name":"Ranjeet Yadav","nickname":"Fitter","skill":"All Rounder","age":27,"set":"Set A"},{"lot":"A04","name":"Vansh Bhardwaj","nickname":"Chawl Malik","skill":"Batsman","age":17,"set":"Set A"},{"lot":"A05","name":"Vinay Kahar","nickname":"Laadu","skill":"All Rounder","age":29,"set":"Set A"},{"lot":"A06","name":"Vinay Rajbhar","nickname":"Piyush","skill":"All Rounder","age":19,"set":"Set A"},{"lot":"A07","name":"Yogesh Yadav","nickname":"Chinti","skill":"Bowler","age":27,"set":"Set A"},{"lot":"B01","name":"Afroz Khan","nickname":"Affu","skill":"Batsman","age":31,"set":"Set B"},{"lot":"B02","name":"Ajay Yadav","nickname":"Patodiya","skill":"All Rounder","age":31,"set":"Set B"},{"lot":"B03","name":"Akash Vishwakarma","nickname":"Chintu","skill":"All Rounder","age":28,"set":"Set B"},{"lot":"B04","name":"Arman Yadav","nickname":"John","skill":"All Rounder","age":17,"set":"Set B"},{"lot":"B05","name":"Aryan Kahar","nickname":"Bhalu","skill":"All Rounder","age":23,"set":"Set B"},{"lot":"B06","name":"Ashish Yadav","nickname":"Anni","skill":"Batsman","age":27,"set":"Set B"},{"lot":"B07","name":"Deepak Mandaknalli","nickname":"Anna","skill":"All Rounder","age":25,"set":"Set B"},{"lot":"B08","name":"Dipesh Mali","nickname":"Deepu","skill":"All Rounder","age":19,"set":"Set B"},{"lot":"B09","name":"Gangasagar Jaiswar","nickname":"Vicky","skill":"All Rounder","age":34,"set":"Set B"},{"lot":"B10","name":"Krishna Vishwakarma","nickname":"Krishu","skill":"All Rounder","age":22,"set":"Set B"},{"lot":"B11","name":"Lovekesh Singh","nickname":"Lauki","skill":"Batsman","age":29,"set":"Set B"},{"lot":"B12","name":"Nilesh Vishwakarma","nickname":"Baua","skill":"All Rounder","age":20,"set":"Set B"},{"lot":"B13","name":"Pradeep Ojha","nickname":"OG","skill":"All Rounder","age":34,"set":"Set B"},{"lot":"B14","name":"Rupesh Singh","nickname":"Kaliya","skill":"All Rounder","age":32,"set":"Set B"},{"lot":"B15","name":"Sachin Goud","nickname":"Sumit","skill":"All Rounder","age":28,"set":"Set B"},{"lot":"B16","name":"Sagar Yadav","nickname":"Samgar","skill":"Bowler","age":21,"set":"Set B"},{"lot":"B17","name":"Shailesh Bhardwaj","nickname":"Designer","skill":"Batsman","age":31,"set":"Set B"},{"lot":"B18","name":"Anil Yadav","nickname":"Kela","skill":"All Rounder","age":30,"set":"Set B"},{"lot":"B19","name":"Vijay Kumar","nickname":"Vicky's Friend","skill":"All Rounder","age":24,"set":"Set B"},{"lot":"B20","name":"Vijay Kumar Yadav","nickname":"Bihari","skill":"Batsman","age":21,"set":"Set B"},{"lot":"B21","name":"Vishal Mali","nickname":"Kasab","skill":"All Rounder","age":25,"set":"Set B"},{"lot":"C01","name":"Abhishek Yadav","nickname":"Rambhajan","skill":"Batsman","age":18,"set":"Set C"},{"lot":"C02","name":"Adarsh Vishwakarma","nickname":"Sahil","skill":"All Rounder","age":20,"set":"Set C"},{"lot":"C03","name":"Aditya Bhardwaj","nickname":"Babu","skill":"Bowler","age":17,"set":"Set C"},{"lot":"C04","name":"Akash Vishwakarma","nickname":"Ashu","skill":"Batsman","age":29,"set":"Set C"},{"lot":"C05","name":"Suresh Yadav","nickname":"LenseKart","skill":"All Rounder","age":30,"set":"Set C"},{"lot":"C06","name":"Ansh Yadav","nickname":"Bheem","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C07","name":"Arjun Yadav","nickname":"Ranjeet","skill":"Batsman","age":18,"set":"Set C"},{"lot":"C08","name":"Ashish Yadav","nickname":"Tediya","skill":"All Rounder","age":20,"set":"Set C"},{"lot":"C09","name":"Brijesh Yadav","nickname":"Bijji","skill":"All Rounder","age":27,"set":"Set C"},{"lot":"C10","name":"Deepak S Yadav","nickname":"Rahul Biggi","skill":"Batsman","age":18,"set":"Set C"},{"lot":"C11","name":"Dhiraj Yadav","nickname":"Rahul Biggi","skill":"All Rounder","age":18,"set":"Set C"},{"lot":"C12","name":"Hemant Kandu","nickname":"Chhota Maklu","skill":"All Rounder","age":18,"set":"Set C"},{"lot":"C13","name":"Navneet Vishwakarma","nickname":"Angnaiyya","skill":"Batsman","age":25,"set":"Set C"},{"lot":"C14","name":"Prashant Tiwari","nickname":"Nattu","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C15","name":"Rajesh Das","nickname":"Bada Dada","skill":"All Rounder","age":22,"set":"Set C"},{"lot":"C16","name":"Rohit Rai","nickname":"Angad","skill":"All Rounder","age":24,"set":"Set C"},{"lot":"C17","name":"Rohit Upadhyay","nickname":"Bunty","skill":"All Rounder","age":27,"set":"Set C"},{"lot":"C18","name":"Shlok Dabekar","nickname":"Dabekar","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C19","name":"Sujit Yadav","nickname":"Amit ka Bhai","skill":"All Rounder","age":34,"set":"Set C"},{"lot":"C20","name":"Sundar Rajput","nickname":"Marwadi","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C21","name":"Suraj Yadav","nickname":"Rahul Biggi","skill":"All Rounder","age":21,"set":"Set C"},{"lot":"C22","name":"Utkarsh Pandey","nickname":"Patel","skill":"All Rounder","age":23,"set":"Set C"},{"lot":"C23","name":"Varun Yadav","nickname":"Doo","skill":"Bowler","age":33,"set":"Set C"},{"lot":"C24","name":"Vicky Singh","nickname":"Mai","skill":"Bowler","age":29,"set":"Set C"},{"lot":"C25","name":"Vikas Chaurasiya","nickname":"Panpatti","skill":"All Rounder","age":22,"set":"Set C"},{"lot":"C26","name":"Vinay Pal","nickname":"Pal","skill":"All Rounder","age":31,"set":"Set C"},{"lot":"C27","name":"Vishal Gaud","nickname":"Takla","skill":"All Rounder","age":21,"set":"Set C"},{"lot":"C28","name":"Vivek Yadav","nickname":"Rambhajan","skill":"All Rounder","age":21,"set":"Set C"},{"lot":"D01","name":"Aditya Yadav","nickname":"Addy","skill":"Batsman","age":19,"set":"Set D"},{"lot":"D02","name":"Aditya Yadav","nickname":"Amit (Ranjeet)","skill":"Batsman","age":17,"set":"Set D"},{"lot":"D03","name":"Aman Yadav","nickname":"Angnaiyya","skill":"All Rounder","age":18,"set":"Set D"},{"lot":"D04","name":"Anish Bhardwaj","nickname":"Garage","skill":"Batsman","age":18,"set":"Set D"},{"lot":"D05","name":"Ankit Bharadwaj","nickname":"Bidi","skill":"All Rounder","age":26,"set":"Set D"},{"lot":"D06","name":"Arun Bhardwaj","nickname":"Garage","skill":"All Rounder","age":22,"set":"Set D"},{"lot":"D07","name":"Ashish Morya","nickname":"Ashu Kela","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D08","name":"Ashish Yadav","nickname":"Rahul Biggi","skill":"Batsman","age":24,"set":"Set D"},{"lot":"D09","name":"Ayush Yadav","nickname":"John","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D10","name":"Babalu Kahar","nickname":"Laalu","skill":"All Rounder","age":42,"set":"Set D"},{"lot":"D11","name":"Dinesh Patel","nickname":"DP","skill":"All Rounder","age":49,"set":"Set D"},{"lot":"D12","name":"Girish Tiwari","nickname":"Bada Nattu","skill":"All Rounder","age":22,"set":"Set D"},{"lot":"D13","name":"Jitendra Rajbhar","nickname":"Cable","skill":"Batsman","age":28,"set":"Set D"},{"lot":"D14","name":"Krish Yadav","nickname":"Gyle","skill":"All Rounder","age":20,"set":"Set D"},{"lot":"D15","name":"Nikhil Batulkar","nickname":"Xpro","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D16","name":"Nilesh Rajbhar","nickname":"Shehanshah","skill":"Batsman","age":18,"set":"Set D"},{"lot":"D17","name":"Omkar Patil","nickname":"Patil","skill":"Batsman","age":19,"set":"Set D"},{"lot":"D18","name":"Prahlad Bind","nickname":"","skill":"Bowler","age":28,"set":"Set D"},{"lot":"D19","name":"Rajkumarr Jaiswal","nickname":"Basewala","skill":"Batsman","age":17,"set":"Set D"},{"lot":"D20","name":"Ramji Yadav","nickname":"John","skill":"All Rounder","age":36,"set":"Set D"},{"lot":"D21","name":"Rounak Yadav","nickname":"Dentist","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D22","name":"Sachin Singh","nickname":"Batla","skill":"All Rounder","age":25,"set":"Set D"},{"lot":"D23","name":"Sachin Yadav","nickname":"Kamlesh","skill":"All Rounder","age":17,"set":"Set D"},{"lot":"D24","name":"Sahab Yadav","nickname":"Kela","skill":"Batsman","age":29,"set":"Set D"},{"lot":"D25","name":"Santosh Kandu","nickname":"Maklu","skill":"All Rounder","age":17,"set":"Set D"},{"lot":"D26","name":"Saurya Thakur","nickname":"Agnaiyya","skill":"All Rounder","age":17,"set":"Set D"},{"lot":"D27","name":"Shivam Pal","nickname":"Chhota Pal","skill":"All Rounder","age":20,"set":"Set D"},{"lot":"D28","name":"Shubham Pandey","nickname":"Pandey","skill":"Batsman","age":17,"set":"Set D"},{"lot":"D29","name":"Suraj Dubey","nickname":"Chattis (36)","skill":"Batsman","age":18,"set":"Set D"},{"lot":"D30","name":"Suraj Thakur","nickname":"Thakur","skill":"All Rounder","age":28,"set":"Set D"},{"lot":"D31","name":"Suraj Yadav","nickname":"Bihari (Addy)","skill":"All Rounder","age":25,"set":"Set D"},{"lot":"D32","name":"Aniket Mishra","nickname":"Pawan Pandey","skill":"All Rounder","age":25,"set":"Set D"},{"lot":"D33","name":"Vishal Yadav","nickname":"Bouncer","skill":"All Rounder","age":27,"set":"Set D"},{"lot":"D34","name":"Vivek Rajbhar","nickname":"Prem","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D35","name":"Yash Rajbhar","nickname":"Kallan","skill":"Bowler","age":18,"set":"Set D"}],"fixtures":[{"no":1,"round":1,"t1":"UPW","t2":"MMB"},{"no":2,"round":1,"t1":"APT","t2":"M59"},{"no":3,"round":1,"t1":"RNL","t2":"MRI"},{"no":4,"round":2,"t1":"APT","t2":"DPL"},{"no":5,"round":2,"t1":"RNL","t2":"MMB"},{"no":6,"round":2,"t1":"MRI","t2":"M59"},{"no":7,"round":3,"t1":"RNL","t2":"UPW"},{"no":8,"round":3,"t1":"MRI","t2":"DPL"},{"no":9,"round":3,"t1":"M59","t2":"MMB"},{"no":10,"round":4,"t1":"MRI","t2":"APT"},{"no":11,"round":4,"t1":"M59","t2":"UPW"},{"no":12,"round":4,"t1":"MMB","t2":"DPL"},{"no":13,"round":5,"t1":"M59","t2":"RNL"},{"no":14,"round":5,"t1":"MMB","t2":"APT"},{"no":15,"round":5,"t1":"DPL","t2":"UPW"},{"no":16,"round":6,"t1":"MMB","t2":"MRI"},{"no":17,"round":6,"t1":"DPL","t2":"RNL"},{"no":18,"round":6,"t1":"UPW","t2":"APT"},{"no":19,"round":7,"t1":"DPL","t2":"M59"},{"no":20,"round":7,"t1":"UPW","t2":"MRI"},{"no":21,"round":7,"t1":"APT","t2":"RNL"}]};
+var KPL_SEED = {"season":{"name":"KPL Season 3","purse":10000,"squadSize":15,"stepLow":50,"stepHigh":100,"threshold":1000,"oversPerInnings":4},"sets":[{"name":"Owner","base":0,"quota":1},{"name":"Icon","base":0,"quota":1,"method":"CHIT"},{"name":"Set A","base":500,"quota":1},{"name":"Set B","base":400,"quota":3},{"name":"Set C","base":300,"quota":4},{"name":"Set D","base":200,"quota":5,"min":0}],"teams":[{"id":"DPL","name":"DP Lover's","color":"#e0218a","owner":"O01"},{"id":"UPW","name":"UP Warriors","color":"#e23b22","owner":"O02"},{"id":"APT","name":"APT Warriors","color":"#7c3aed","owner":"O03"},{"id":"RNL","name":"Ranchi Lions","color":"#d6a10a","owner":"O04"},{"id":"MRI","name":"Marol Indians","color":"#1d4ed8","owner":"O05"},{"id":"M59","name":"M59 Yoddha's","color":"#f97316","owner":"O06"},{"id":"MMB","name":"Marol Master Blasters","color":"#0891b2","owner":"O07"}],"players":[{"lot":"O01","name":"Ajay Jagtap","nickname":"Gavli","skill":"Team Owner","age":32,"set":"Owner"},{"lot":"O02","name":"Ankit Gupta","nickname":"Maklya","skill":"Team Owner","age":28,"set":"Owner"},{"lot":"O03","name":"Arun Yadav","nickname":"Arun Doo","skill":"Team Owner","age":36,"set":"Owner"},{"lot":"O04","name":"Rahul Yadav","nickname":"Biggi","skill":"Team Owner","age":27,"set":"Owner"},{"lot":"O05","name":"Sachin Mali","nickname":"Sachin","skill":"Team Owner","age":45,"set":"Owner"},{"lot":"O06","name":"Shyam Gupta","nickname":"Pappu","skill":"Team Owner","age":40,"set":"Owner"},{"lot":"O07","name":"Umesh Pandey","nickname":"Pandey Ji","skill":"Team Owner","age":38,"set":"Owner"},{"lot":"I01","name":"Gaurav Gaur","nickname":"Gaurav","skill":"All Rounder","age":21,"set":"Icon"},{"lot":"I02","name":"Gopal Mali","nickname":"Gopal","skill":"All Rounder","age":37,"set":"Icon"},{"lot":"I03","name":"Himanshu Yadav","nickname":"Hemu","skill":"All Rounder","age":22,"set":"Icon"},{"lot":"I04","name":"Prince Yadav","nickname":"Bihari","skill":"All Rounder","age":22,"set":"Icon"},{"lot":"I05","name":"Sanjay Yadav","nickname":"Chhota Biggi","skill":"All Rounder","age":25,"set":"Icon"},{"lot":"I06","name":"Shubham Gupta","nickname":"Bhoot","skill":"All Rounder","age":26,"set":"Icon"},{"lot":"I07","name":"Yash Bhardwaj","nickname":"MSD","skill":"All Rounder","age":21,"set":"Icon"},{"lot":"A01","name":"Hemant Tiwari","nickname":"Baby","skill":"All Rounder","age":28,"set":"Set A"},{"lot":"A02","name":"Inder Singh","nickname":"Marwadi","skill":"All Rounder","age":21,"set":"Set A"},{"lot":"A03","name":"Ranjeet Yadav","nickname":"Fitter","skill":"All Rounder","age":27,"set":"Set A"},{"lot":"A04","name":"Vansh Bhardwaj","nickname":"Chawl Malik","skill":"Batsman","age":17,"set":"Set A"},{"lot":"A05","name":"Vinay Kahar","nickname":"Laadu","skill":"All Rounder","age":29,"set":"Set A"},{"lot":"A06","name":"Vinay Rajbhar","nickname":"Piyush","skill":"All Rounder","age":19,"set":"Set A"},{"lot":"A07","name":"Yogesh Yadav","nickname":"Chinti","skill":"Bowler","age":27,"set":"Set A"},{"lot":"B01","name":"Afroz Khan","nickname":"Affu","skill":"Batsman","age":31,"set":"Set B"},{"lot":"B02","name":"Ajay Yadav","nickname":"Patodiya","skill":"All Rounder","age":31,"set":"Set B"},{"lot":"B03","name":"Akash Vishwakarma","nickname":"Chintu","skill":"All Rounder","age":28,"set":"Set B"},{"lot":"B04","name":"Arman Yadav","nickname":"John","skill":"All Rounder","age":17,"set":"Set B"},{"lot":"B05","name":"Aryan Kahar","nickname":"Bhalu","skill":"All Rounder","age":23,"set":"Set B"},{"lot":"B06","name":"Ashish Yadav","nickname":"Anni","skill":"Batsman","age":27,"set":"Set B"},{"lot":"B07","name":"Deepak Mandaknalli","nickname":"Anna","skill":"All Rounder","age":25,"set":"Set B"},{"lot":"B08","name":"Dipesh Mali","nickname":"Deepu","skill":"All Rounder","age":19,"set":"Set B"},{"lot":"B09","name":"Gangasagar Jaiswar","nickname":"Vicky","skill":"All Rounder","age":34,"set":"Set B"},{"lot":"B10","name":"Krishna Vishwakarma","nickname":"Krishu","skill":"All Rounder","age":22,"set":"Set B"},{"lot":"B11","name":"Lovekesh Singh","nickname":"Lauki","skill":"Batsman","age":29,"set":"Set B"},{"lot":"B12","name":"Nilesh Vishwakarma","nickname":"Baua","skill":"All Rounder","age":20,"set":"Set B"},{"lot":"B13","name":"Pradeep Ojha","nickname":"OG","skill":"All Rounder","age":34,"set":"Set B"},{"lot":"B14","name":"Rupesh Singh","nickname":"Kaliya","skill":"All Rounder","age":32,"set":"Set B"},{"lot":"B15","name":"Sachin Goud","nickname":"Sumit","skill":"All Rounder","age":28,"set":"Set B"},{"lot":"B16","name":"Sagar Yadav","nickname":"Samgar","skill":"Bowler","age":21,"set":"Set B"},{"lot":"B17","name":"Shailesh Bhardwaj","nickname":"Designer","skill":"Batsman","age":31,"set":"Set B"},{"lot":"B18","name":"Anil Yadav","nickname":"Kela","skill":"All Rounder","age":30,"set":"Set B"},{"lot":"B19","name":"Vijay Kumar","nickname":"Vicky's Friend","skill":"All Rounder","age":24,"set":"Set B"},{"lot":"B20","name":"Vijay Kumar Yadav","nickname":"Bihari","skill":"Batsman","age":21,"set":"Set B"},{"lot":"B21","name":"Vishal Mali","nickname":"Kasab","skill":"All Rounder","age":25,"set":"Set B"},{"lot":"C01","name":"Abhishek Yadav","nickname":"Rambhajan","skill":"Batsman","age":18,"set":"Set C"},{"lot":"C02","name":"Adarsh Vishwakarma","nickname":"Sahil","skill":"All Rounder","age":20,"set":"Set C"},{"lot":"C03","name":"Aditya Bhardwaj","nickname":"Babu","skill":"Bowler","age":17,"set":"Set C"},{"lot":"C04","name":"Akash Vishwakarma","nickname":"Ashu","skill":"Batsman","age":29,"set":"Set C"},{"lot":"C05","name":"Suresh Yadav","nickname":"LenseKart","skill":"All Rounder","age":30,"set":"Set C"},{"lot":"C06","name":"Ansh Yadav","nickname":"Bheem","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C07","name":"Arjun Yadav","nickname":"Ranjeet","skill":"Batsman","age":18,"set":"Set C"},{"lot":"C08","name":"Ashish Yadav","nickname":"Tediya","skill":"All Rounder","age":20,"set":"Set C"},{"lot":"C09","name":"Brijesh Yadav","nickname":"Bijji","skill":"All Rounder","age":27,"set":"Set C"},{"lot":"C10","name":"Deepak S Yadav","nickname":"Rahul Biggi","skill":"Batsman","age":18,"set":"Set C"},{"lot":"C11","name":"Dhiraj Yadav","nickname":"Rahul Biggi","skill":"All Rounder","age":18,"set":"Set C"},{"lot":"C12","name":"Hemant Kandu","nickname":"Chhota Maklu","skill":"All Rounder","age":18,"set":"Set C"},{"lot":"C13","name":"Navneet Vishwakarma","nickname":"Angnaiyya","skill":"Batsman","age":25,"set":"Set C"},{"lot":"C14","name":"Prashant Tiwari","nickname":"Nattu","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C15","name":"Rajesh Das","nickname":"Bada Dada","skill":"All Rounder","age":22,"set":"Set C"},{"lot":"C16","name":"Rohit Rai","nickname":"Angad","skill":"All Rounder","age":24,"set":"Set C"},{"lot":"C17","name":"Rohit Upadhyay","nickname":"Bunty","skill":"All Rounder","age":27,"set":"Set C"},{"lot":"C18","name":"Shlok Dabekar","nickname":"Dabekar","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C19","name":"Sujit Yadav","nickname":"Amit ka Bhai","skill":"All Rounder","age":34,"set":"Set C"},{"lot":"C20","name":"Sundar Rajput","nickname":"Marwadi","skill":"All Rounder","age":17,"set":"Set C"},{"lot":"C21","name":"Suraj Yadav","nickname":"Rahul Biggi","skill":"All Rounder","age":21,"set":"Set C"},{"lot":"C22","name":"Utkarsh Pandey","nickname":"Patel","skill":"All Rounder","age":23,"set":"Set C"},{"lot":"C23","name":"Varun Yadav","nickname":"Doo","skill":"Bowler","age":33,"set":"Set C"},{"lot":"C24","name":"Vicky Singh","nickname":"Mai","skill":"Bowler","age":29,"set":"Set C"},{"lot":"C25","name":"Vikas Chaurasiya","nickname":"Panpatti","skill":"All Rounder","age":22,"set":"Set C"},{"lot":"C26","name":"Vinay Pal","nickname":"Pal","skill":"All Rounder","age":31,"set":"Set C"},{"lot":"C27","name":"Vishal Gaud","nickname":"Takla","skill":"All Rounder","age":21,"set":"Set C"},{"lot":"C28","name":"Vivek Yadav","nickname":"Rambhajan","skill":"All Rounder","age":21,"set":"Set C"},{"lot":"D01","name":"Aditya Yadav","nickname":"Addy","skill":"Batsman","age":19,"set":"Set D"},{"lot":"D02","name":"Aditya Yadav","nickname":"Amit (Ranjeet)","skill":"Batsman","age":17,"set":"Set D"},{"lot":"D03","name":"Aman Yadav","nickname":"Angnaiyya","skill":"All Rounder","age":18,"set":"Set D"},{"lot":"D04","name":"Anish Bhardwaj","nickname":"Garage","skill":"Batsman","age":18,"set":"Set D"},{"lot":"D05","name":"Ankit Bharadwaj","nickname":"Bidi","skill":"All Rounder","age":26,"set":"Set D"},{"lot":"D06","name":"Arun Bhardwaj","nickname":"Garage","skill":"All Rounder","age":22,"set":"Set D"},{"lot":"D07","name":"Ashish Morya","nickname":"Ashu Kela","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D08","name":"Ashish Yadav","nickname":"Rahul Biggi","skill":"Batsman","age":24,"set":"Set D"},{"lot":"D09","name":"Ayush Yadav","nickname":"John","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D10","name":"Babalu Kahar","nickname":"Laalu","skill":"All Rounder","age":42,"set":"Set D"},{"lot":"D11","name":"Dinesh Patel","nickname":"DP","skill":"All Rounder","age":49,"set":"Set D"},{"lot":"D12","name":"Girish Tiwari","nickname":"Bada Nattu","skill":"All Rounder","age":22,"set":"Set D"},{"lot":"D13","name":"Jitendra Rajbhar","nickname":"Cable","skill":"Batsman","age":28,"set":"Set D"},{"lot":"D14","name":"Krish Yadav","nickname":"Gyle","skill":"All Rounder","age":20,"set":"Set D"},{"lot":"D15","name":"Nikhil Batulkar","nickname":"Xpro","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D16","name":"Nilesh Rajbhar","nickname":"Shehanshah","skill":"Batsman","age":18,"set":"Set D"},{"lot":"D17","name":"Omkar Patil","nickname":"Patil","skill":"Batsman","age":19,"set":"Set D"},{"lot":"D18","name":"Prahlad Bind","nickname":"","skill":"Bowler","age":28,"set":"Set D"},{"lot":"D19","name":"Rajkumarr Jaiswal","nickname":"Basewala","skill":"Batsman","age":17,"set":"Set D"},{"lot":"D20","name":"Ramji Yadav","nickname":"John","skill":"All Rounder","age":36,"set":"Set D"},{"lot":"D21","name":"Rounak Yadav","nickname":"Dentist","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D22","name":"Sachin Singh","nickname":"Batla","skill":"All Rounder","age":25,"set":"Set D"},{"lot":"D23","name":"Sachin Yadav","nickname":"Kamlesh","skill":"All Rounder","age":17,"set":"Set D"},{"lot":"D24","name":"Sahab Yadav","nickname":"Kela","skill":"Batsman","age":29,"set":"Set D"},{"lot":"D25","name":"Santosh Kandu","nickname":"Maklu","skill":"All Rounder","age":17,"set":"Set D"},{"lot":"D26","name":"Saurya Thakur","nickname":"Agnaiyya","skill":"All Rounder","age":17,"set":"Set D"},{"lot":"D27","name":"Shivam Pal","nickname":"Chhota Pal","skill":"All Rounder","age":20,"set":"Set D"},{"lot":"D28","name":"Shubham Pandey","nickname":"Pandey","skill":"Batsman","age":17,"set":"Set D"},{"lot":"D29","name":"Suraj Dubey","nickname":"Chattis (36)","skill":"Batsman","age":18,"set":"Set D"},{"lot":"D30","name":"Suraj Thakur","nickname":"Thakur","skill":"All Rounder","age":28,"set":"Set D"},{"lot":"D31","name":"Suraj Yadav","nickname":"Bihari (Addy)","skill":"All Rounder","age":25,"set":"Set D"},{"lot":"D32","name":"Aniket Mishra","nickname":"Pawan Pandey","skill":"All Rounder","age":25,"set":"Set D"},{"lot":"D33","name":"Vishal Yadav","nickname":"Bouncer","skill":"All Rounder","age":27,"set":"Set D"},{"lot":"D34","name":"Vivek Rajbhar","nickname":"Prem","skill":"All Rounder","age":19,"set":"Set D"},{"lot":"D35","name":"Yash Rajbhar","nickname":"Kallan","skill":"Bowler","age":18,"set":"Set D"},{"lot":"D36","name":"Rahul Yadav","nickname":"Rahul Biggi","skill":"Batsman","age":20,"set":"Set D"},{"lot":"D37","name":"Pratik Sharma","nickname":"Sharma G","skill":"Batsman","age":22,"set":"Set D"}],"fixtures":[{"no":1,"round":1,"t1":"UPW","t2":"MMB"},{"no":2,"round":1,"t1":"APT","t2":"M59"},{"no":3,"round":1,"t1":"RNL","t2":"MRI"},{"no":4,"round":2,"t1":"APT","t2":"DPL"},{"no":5,"round":2,"t1":"RNL","t2":"MMB"},{"no":6,"round":2,"t1":"MRI","t2":"M59"},{"no":7,"round":3,"t1":"RNL","t2":"UPW"},{"no":8,"round":3,"t1":"MRI","t2":"DPL"},{"no":9,"round":3,"t1":"M59","t2":"MMB"},{"no":10,"round":4,"t1":"MRI","t2":"APT"},{"no":11,"round":4,"t1":"M59","t2":"UPW"},{"no":12,"round":4,"t1":"MMB","t2":"DPL"},{"no":13,"round":5,"t1":"M59","t2":"RNL"},{"no":14,"round":5,"t1":"MMB","t2":"APT"},{"no":15,"round":5,"t1":"DPL","t2":"UPW"},{"no":16,"round":6,"t1":"MMB","t2":"MRI"},{"no":17,"round":6,"t1":"DPL","t2":"RNL"},{"no":18,"round":6,"t1":"UPW","t2":"APT"},{"no":19,"round":7,"t1":"DPL","t2":"M59"},{"no":20,"round":7,"t1":"UPW","t2":"MRI"},{"no":21,"round":7,"t1":"APT","t2":"RNL"}]};
 if (typeof module !== 'undefined') module.exports = KPL_SEED;
 </script>
 <script>/* KPL Live Auction: core engine.
@@ -1113,7 +1114,7 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
         state.season = clone(p.season);
         state.setOrder = p.sets.map(function (x) { return x.name; });
         state.sets = {};
-        p.sets.forEach(function (x, i) { state.sets[x.name] = { name: x.name, base: x.base, quota: x.quota, method: x.method === 'CHIT' ? 'CHIT' : 'AUCTION', order: i }; });
+        p.sets.forEach(function (x, i) { state.sets[x.name] = { name: x.name, base: x.base, quota: x.quota, min: isInt(x.min) ? x.min : x.quota, method: x.method === 'CHIT' ? 'CHIT' : 'AUCTION', order: i }; });
         state.teams = p.teams.map(function (t) { return { id: t.id, name: t.name, color: t.color || '#333', owner: t.owner }; });
         state.teamById = {};
         state.teams.forEach(function (t) { state.teamById[t.id] = t; });
@@ -1144,6 +1145,7 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
         });
         state.lots.sort(function (a, b) { return lotSortKey(state, a) - lotSortKey(state, b); });
         state.teams.forEach(function (t) { var o = state.players[t.owner]; if (o) { o.status = 'ASSIGNED'; o.team = t.id; o.amount = 0; } });
+        if (p.setMins) Object.keys(p.setMins).forEach(function (n) { if (state.sets[n]) state.sets[n].min = p.setMins[n]; });
         break;
       case 'OWNER_ASSIGNED':
         pl = state.players[p.lot]; pl.status = 'ASSIGNED'; pl.team = p.team; pl.amount = 0; break;
@@ -1162,6 +1164,10 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
       case 'LOT_PASSED':
         pl = state.players[p.lot]; pl.status = 'PASSED'; pl.prevStatus = null;
         state.openLot = null; state.currentBid = null; state.leadingTeam = null; break;
+      case 'LOT_UNSOLD':
+        pl = state.players[p.lot]; pl.status = 'UNSOLD'; pl.prevStatus = null;
+        if (state.openLot === p.lot) { state.openLot = null; state.currentBid = null; state.leadingTeam = null; }
+        break;
       case 'LOT_RELEASED':
         pl = state.players[p.lot]; pl.status = pl.prevStatus || 'PENDING'; pl.prevStatus = null;
         state.openLot = null; state.currentBid = null; state.leadingTeam = null; break;
@@ -1319,7 +1325,7 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
     st.reserve = 0;
     state.setOrder.forEach(function (n) {
       var set = state.sets[n];
-      st.reserve += Math.max(0, set.quota - (st.bySet[n] || 0)) * set.base;
+      st.reserve += Math.max(0, setMin(state, n) - (st.bySet[n] || 0)) * set.base;
     });
     st.canComplete = st.remaining >= st.reserve ? 'OK' : 'Short by ' + fmt(st.reserve - st.remaining);
     st.slotsLeft = (state.season ? state.season.squadSize : 15) - st.players;
@@ -1327,9 +1333,16 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
   }
   function maxBid(state, stats, setName) {
     var set = state.sets[setName];
-    if ((stats.bySet[setName] || 0) >= set.quota) return null; // quota full
-    return stats.remaining - stats.reserve + set.base;
+    var have = stats.bySet[setName] || 0;
+    if (have >= set.quota) return null; // quota full
+    // the base of this set is already inside the reserve only while the team is below the set minimum
+    return stats.remaining - stats.reserve + (have < setMin(state, setName) ? set.base : 0);
   }
+  // Minimum players a team must take from a set. Equal to the quota unless the set has a lower minimum (e.g. Set D: up to 5, no minimum).
+  function setMin(state, n) { var x = state.sets[n]; return x && isInt(x.min) ? x.min : (x ? x.quota : 0); }
+  function isFlexSet(state, n) { return setMin(state, n) < state.sets[n].quota; }
+  // In a flex set, players no team can take any more (every team at its maximum) are left over.
+  function setHasOpenSlot(state, n, statsMap) { return openQuotaTeams(state, n, statsMap).length > 0; }
   function allStats(state) {
     var m = {};
     state.teams.forEach(function (t) { m[t.id] = teamStats(state, t.id); });
@@ -1362,9 +1375,10 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
   // Calling order: set by set. Within a set, every player gets a first call, then that set's passed players come back
   // (re-auction round) before the next set starts.
   function callQueue(state, n) {
-    var out = [], order = (state.setOrder || []).slice(), i, j, p, sets = {};
+    var out = [], order = (state.setOrder || []).slice(), i, j, p, stats = allStats(state);
     for (i = 0; i < state.lots.length; i++) { p = state.players[state.lots[i]]; if (order.indexOf(p.set) < 0) order.push(p.set); }
     for (j = 0; j < order.length && out.length < n; j++) {
+      if (state.sets[order[j]] && isFlexSet(state, order[j]) && !setHasOpenSlot(state, order[j], stats)) continue;
       for (i = 0; i < state.lots.length && out.length < n; i++) { p = state.players[state.lots[i]]; if (p.set === order[j] && p.status === 'PENDING') out.push(p); }
       for (i = 0; i < state.lots.length && out.length < n; i++) { p = state.players[state.lots[i]]; if (p.set === order[j] && p.status === 'PASSED') out.push(p); }
     }
@@ -1377,15 +1391,16 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
   function upcoming(state, n) { return callQueue(state, n); }
   function setProgress(state) {
     return state.setOrder.filter(function (n) { return n !== 'Owner'; }).map(function (n) {
-      var left = 0, passed = 0, sold = 0, spent = 0, total = 0;
+      var left = 0, passed = 0, unsold = 0, sold = 0, spent = 0, total = 0;
       state.lots.forEach(function (lot) {
         var p = state.players[lot]; if (p.set !== n) return;
         total++;
         if (p.status === 'PENDING' || p.status === 'OPEN') left++;
         else if (p.status === 'PASSED') passed++;
+        else if (p.status === 'UNSOLD') unsold++;
         else if (p.status === 'SOLD') { sold++; spent += p.amount; }
       });
-      return { set: n, total: total, left: left, passed: passed, sold: sold, spent: spent, avg: sold ? Math.round(spent / sold) : 0 };
+      return { set: n, total: total, left: left, passed: passed, unsold: unsold, sold: sold, spent: spent, avg: sold ? Math.round(spent / sold) : 0 };
     });
   }
 
@@ -1414,6 +1429,7 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
       setNames[x.name] = true;
       if (!isInt(x.base) || x.base < 0) errors.push({ row: 'Set ' + x.name, field: 'base', rule: 'Whole number, 0 or more' });
       if (!isInt(x.quota) || x.quota < 1) errors.push({ row: 'Set ' + x.name, field: 'quota', rule: 'Whole number, 1 or more' });
+      if (x.min != null && x.min !== '' && (!isInt(x.min) || x.min < 0 || x.min > x.quota)) errors.push({ row: 'Set ' + x.name, field: 'minimum', rule: 'Whole number from 0 to the quota (' + x.quota + ')' });
       if (x.method != null && x.method !== 'AUCTION' && x.method !== 'CHIT') errors.push({ row: 'Set ' + x.name, field: 'method', rule: 'Auction or Chit' });
     });
     if (!setNames.Owner) errors.push({ row: 'Sets', field: 'Owner', rule: 'An Owner set is required' });
@@ -1455,8 +1471,9 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
     state.setOrder.forEach(function (n) {
       var count = 0;
       state.lots.forEach(function (lot) { if (state.players[lot].set === n) count++; });
-      var slots = nTeams * state.sets[n].quota;
-      rows.push({ set: n, players: count, slots: slots, diff: count - slots });
+      var slots = nTeams * state.sets[n].quota, mn = setMin(state, n), need = nTeams * mn, flex = mn < state.sets[n].quota;
+      // exact set: players = slots. Flex set: at least the minimum slots; more than the maximum slots means spare players.
+      rows.push({ set: n, players: count, slots: slots, quota: state.sets[n].quota, min: mn, need: need, flex: flex, extra: Math.max(0, count - slots), diff: flex ? (count < need ? count - need : 0) : count - slots });
     });
     var quotaSum = state.setOrder.reduce(function (a, n) { return a + state.sets[n].quota; }, 0);
     return { rows: rows, balanced: rows.every(function (r) { return r.diff === 0; }), quotaSum: quotaSum, squadOk: quotaSum === state.season.squadSize };
@@ -1496,12 +1513,24 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
     var a = requireAdmin(state, cmd); if (a) return a;
     if (!reasonOk(cmd.reason)) return fail('VALIDATION_FAILED', 'A reason of 3 to 300 characters is required.');
     if (state.sales.some(function (x) { return x.status === 'ACTIVE'; })) return fail('SETUP_LOCKED', 'Undo the recorded allotments (Sales page) before changing the player list, then record them again.');
-    var input = { season: state.season, sets: state.setOrder.map(function (n) { var x = state.sets[n]; return { name: n, base: x.base, quota: x.quota, method: x.method }; }),
+    var setMins = null;
+    if (cmd.setMins) {
+      setMins = {};
+      for (var sn in cmd.setMins) {
+        if (!state.sets[sn]) return fail('VALIDATION_FAILED', 'Unknown set ' + sn + '.');
+        var mv = cmd.setMins[sn];
+        if (!isInt(mv) || mv < 0 || mv > state.sets[sn].quota) return fail('VALIDATION_FAILED', sn + ' minimum must be a whole number from 0 to ' + state.sets[sn].quota + '.');
+        setMins[sn] = mv;
+      }
+    }
+    var input = { season: state.season, sets: state.setOrder.map(function (n) { var x = state.sets[n]; return { name: n, base: x.base, quota: x.quota, min: setMins && setMins[n] != null ? setMins[n] : setMin(state, n), method: x.method }; }),
       teams: state.teams.map(function (t) { return { id: t.id, name: t.name, color: t.color, owner: t.owner }; }), players: cmd.players || [], fixtures: state.fixtures.map(function (f) { return { no: f.no, round: f.round, t1: f.t1, t2: f.t2 }; }) };
     var errors = validateSeasonInput(input);
     if (errors.length) return fail('VALIDATION_FAILED', errors.length + ' problem(s) in the new player list.', errors);
     var players = orderedPlayers(input.players, input.sets, state.season.callOrderSeed || 'kpl');
-    return { ok: true, events: [{ type: 'PLAYERS_UPDATED', reason: cmd.reason.trim(), payload: { players: players, summary: cmd.summary || '' } }] };
+    var payload = { players: players, summary: cmd.summary || '' };
+    if (setMins) payload.setMins = setMins;
+    return { ok: true, events: [{ type: 'PLAYERS_UPDATED', reason: cmd.reason.trim(), payload: payload }] };
   };
 
   commands.CREATE_SEASON = function (state, cmd) {
@@ -1548,17 +1577,18 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
       if (!p) return fail('VALIDATION_FAILED', 'Unknown lot ' + cmd.lot + '.');
       if (p.status === 'ASSIGNED') return fail('LOT_NOT_AVAILABLE', p.name + ' is a team owner and is never auctioned.');
       if (p.status === 'SOLD') return fail('ALREADY_SOLD', p.name + ' is already sold to ' + state.teamById[p.team].name + ' for ' + fmt(p.amount) + '.');
-      if (p.status !== 'PENDING' && p.status !== 'PASSED') return fail('LOT_NOT_AVAILABLE', 'Lot ' + cmd.lot + ' cannot be opened now.');
+      if (p.status !== 'PENDING' && p.status !== 'PASSED' && p.status !== 'UNSOLD') return fail('LOT_NOT_AVAILABLE', 'Lot ' + cmd.lot + ' cannot be opened now.');
+      if (isFlexSet(state, p.set) && !setHasOpenSlot(state, p.set)) return fail('QUOTA_FULL', 'Every team already has its maximum of ' + state.sets[p.set].quota + ' ' + p.set + ' players.');
       if (p.status === 'PENDING' && !cmd.confirm) {
         var nl = nextLot(state);
         if (nl && state.players[nl.lot].status === 'PENDING' && state.sets[state.players[nl.lot].set].order < state.sets[p.set].order) {
           return fail('SET_ORDER', state.players[nl.lot].set + ' still has players to call before ' + p.set + '. Confirm to open ' + cmd.lot + ' anyway.');
         }
       }
-      target = cmd.lot; round = p.status === 'PASSED' ? 2 : 1;
+      target = cmd.lot; round = p.status === 'PENDING' ? 1 : 2;
     } else {
       var n = nextLot(state);
-      if (!n) return fail('NO_LOTS_LEFT', 'Every player has been placed.');
+      if (!n) return fail('NO_LOTS_LEFT', 'No players are left to call. Close the auction from Records.');
       target = n.lot; round = n.round;
     }
     return { ok: true, events: [{ type: 'LOT_OPENED', payload: { lot: target, round: round } }], result: { lot: target, round: round } };
@@ -1610,7 +1640,7 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
     e = amountCheck(state, cmd.amount, base); if (e) return e;
     if (cmd.amount > st.remaining) return fail('OVER_PURSE', st.name + ' has only ' + fmt(st.remaining) + ' left.');
     var open = openQuotaTeams(state, set, stats), saleType = 'AUCTION', reason = null;
-    if (open.length === 1) {
+    if (open.length === 1 && !isFlexSet(state, set)) {
       // BR-09 sends the player to the last team at base. An Admin correction (EC-10) may record the agreed amount instead.
       if (!cmd.correction) return fail('USE_ALLOTMENT', 'Only ' + state.teamById[open[0]].name + ' can still take ' + set + ' players. Use Allot at base, or an Admin correction sale.');
       var ca = requireAdmin(state, cmd); if (ca) return ca;
@@ -1634,7 +1664,11 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
     if (!state.openLot) return fail('LOT_NOT_OPEN', 'Open a lot first.');
     var p = state.players[state.openLot];
     if (state.sets[p.set].method === 'CHIT') return fail('USE_CHIT', set_label(p) + ' players cannot be passed. Allot by chit.');
-    if (p.round === 2) return fail('PASS_LIMIT', p.name + ' has already been passed once. Use Allot by draw.');
+    if (p.round === 2) {
+      // a set with no minimum (e.g. Set D): a player nobody wants in the re-auction stays unsold
+      if (isFlexSet(state, p.set)) return { ok: true, events: [{ type: 'LOT_UNSOLD', payload: { lot: p.lot } }] };
+      return fail('PASS_LIMIT', p.name + ' has already been passed once. Use Allot by draw.');
+    }
     return { ok: true, events: [{ type: 'LOT_PASSED', payload: { lot: p.lot } }] };
   };
 
@@ -1652,6 +1686,7 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
       if (state.sets[set].method !== 'CHIT') return fail('VALIDATION_FAILED', set + ' is an auction set, not a chit set.');
       reason = 'Chit draw' + (cmd.note && String(cmd.note).trim() ? ': ' + String(cmd.note).trim().slice(0, 120) : '');
     } else if (cmd.method === 'LAST_TEAM') {
+      if (isFlexSet(state, set)) return fail('VALIDATION_FAILED', set + ' has no minimum, so this player is auctioned normally (sell or pass).');
       if (open.length !== 1) return fail('VALIDATION_FAILED', open.length + ' teams still have open ' + set + ' slots, so this player must be auctioned.');
     } else if (cmd.method === 'DRAW') {
       if (p.round !== 2) return fail('VALIDATION_FAILED', 'A draw is only for a player passed once already (round 2).');
@@ -1707,7 +1742,18 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
     var rc = reconcile(state, cmd._ledger || null, { atClose: true });
     var failed = rc.filter(function (r) { return !r.pass && r.id !== 'RC-11' && r.id !== 'RC-12'; });
     if (failed.length) return fail('CLOSE_BLOCKED', failed.map(function (r) { return r.id + ': ' + r.detail; }).join(' | '), rc);
-    return { ok: true, events: [{ type: 'AUCTION_CLOSED', payload: { checks: rc.map(function (r) { return { id: r.id, pass: r.pass }; }), headHash: state.lastHash } }] };
+    var left = leftOver(state), events = left.map(function (lot) { return { type: 'LOT_UNSOLD', payload: { lot: lot, atClose: true } }; });
+    events.push({ type: 'AUCTION_CLOSED', payload: { checks: rc.map(function (r) { return { id: r.id, pass: r.pass }; }), headHash: state.lastHash, unsold: left.length } });
+    return { ok: true, events: events };
+  };
+  // Players of a no-minimum set that no team can take any more (every team at its maximum). They close as unsold.
+  function leftOver(state) {
+    var stats = allStats(state), full = {};
+    state.setOrder.forEach(function (n) { full[n] = isFlexSet(state, n) && !setHasOpenSlot(state, n, stats); });
+    return state.lots.filter(function (l) { var p = state.players[l]; return full[p.set] && (p.status === 'PENDING' || p.status === 'PASSED'); });
+  }
+  function unplacedOk(state, p, stats) {
+    return isFlexSet(state, p.set) && (p.status === 'UNSOLD' || ((p.status === 'PENDING' || p.status === 'PASSED') && !setHasOpenSlot(state, p.set, stats)));
   };
 
   commands.REOPEN = function (state, cmd) {
@@ -1968,25 +2014,28 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
       var p = state.players[lot], n = activeByLot[lot] || 0;
       if (p.status === 'SOLD' && (n !== 1 || !p.team)) bad3.push(lot + ' sold with ' + n + ' active sales');
       if (p.status === 'ASSIGNED' && (n !== 0 || !p.team)) bad3.push(lot + ' owner record wrong');
-      if ((p.status === 'PENDING' || p.status === 'PASSED' || p.status === 'OPEN') && (n !== 0 || p.team)) bad3.push(lot + ' unsold but has a team or sale');
+      if ((p.status === 'PENDING' || p.status === 'PASSED' || p.status === 'OPEN' || p.status === 'UNSOLD') && (n !== 0 || p.team)) bad3.push(lot + ' unsold but has a team or sale');
     });
     add('RC-03', 'Each placed lot has exactly one owner', !bad3.length, bad3.slice(0, 5).join('; '));
     var bad4 = [];
     state.teams.forEach(function (t) {
       state.setOrder.forEach(function (n) {
-        var have = stats[t.id].bySet[n] || 0, q = state.sets[n].quota;
-        if (have > q || (opts.atClose && have !== q)) bad4.push(t.name + ' ' + n + ' ' + have + '/' + q);
+        var have = stats[t.id].bySet[n] || 0, q = state.sets[n].quota, mn = setMin(state, n);
+        if (have > q || (opts.atClose && have < mn)) bad4.push(t.name + ' ' + n + ' ' + have + '/' + (mn < q ? mn + ' to ' + q : q));
       });
     });
-    add('RC-04', opts.atClose ? 'Every team holds its exact quota in every set' : 'No team is over a set quota', !bad4.length, bad4.slice(0, 6).join('; '));
-    var size = state.season.squadSize, bad5 = state.teams.filter(function (t) { var n = stats[t.id].players; return n > size || (opts.atClose && n !== size); });
-    add('RC-05', opts.atClose ? 'Every squad has ' + size + ' players' : 'No squad above ' + size, !bad5.length, bad5.map(function (t) { return t.name + ' ' + stats[t.id].players; }).join('; '));
-    var placed = 0, unplaced = [];
-    state.lots.forEach(function (lot) { var p = state.players[lot]; if (p.status === 'SOLD' || p.status === 'ASSIGNED') placed++; else unplaced.push(lot); });
+    var anyFlex = state.setOrder.some(function (n) { return isFlexSet(state, n); });
+    add('RC-04', opts.atClose ? (anyFlex ? 'Every team holds its required players in every set' : 'Every team holds its exact quota in every set') : 'No team is over a set quota', !bad4.length, bad4.slice(0, 6).join('; '));
+    var size = state.season.squadSize, minSize = state.setOrder.reduce(function (a, n) { return a + setMin(state, n); }, 0);
+    var bad5 = state.teams.filter(function (t) { var n = stats[t.id].players; return n > size || (opts.atClose && n < minSize); });
+    add('RC-05', opts.atClose ? (minSize < size ? 'Every squad has ' + minSize + ' to ' + size + ' players' : 'Every squad has ' + size + ' players') : 'No squad above ' + size, !bad5.length, bad5.map(function (t) { return t.name + ' ' + stats[t.id].players; }).join('; '));
+    var placed = 0, unplaced = [], blocking = [];
+    state.lots.forEach(function (lot) { var p = state.players[lot]; if (p.status === 'SOLD' || p.status === 'ASSIGNED') placed++; else { unplaced.push(lot); if (!unplacedOk(state, p, stats)) blocking.push(lot); } });
     var squadsTotal = state.teams.reduce(function (a, t) { return a + stats[t.id].players; }, 0);
-    add('RC-06', opts.atClose ? 'All ' + state.lots.length + ' players placed' : 'Squads + unplaced = ' + state.lots.length,
-      squadsTotal === placed && placed + unplaced.length === state.lots.length && (!opts.atClose || unplaced.length === 0),
-      unplaced.length ? unplaced.length + ' unplaced: ' + unplaced.slice(0, 8).join(', ') + (unplaced.length > 8 ? ' ...' : '') : '');
+    var nUnsold = unplaced.length - blocking.length;
+    add('RC-06', opts.atClose ? (anyFlex ? 'Every player placed or unsold in a no-minimum set' : 'All ' + state.lots.length + ' players placed') : 'Squads + unplaced = ' + state.lots.length,
+      squadsTotal === placed && placed + unplaced.length === state.lots.length && (!opts.atClose || blocking.length === 0),
+      (opts.atClose ? blocking : unplaced).length ? (opts.atClose ? blocking : unplaced).length + ' unplaced: ' + (opts.atClose ? blocking : unplaced).slice(0, 8).join(', ') + ((opts.atClose ? blocking : unplaced).length > 8 ? ' ...' : '') : (opts.atClose && nUnsold ? nUnsold + ' left unsold' : ''));
     if (ledger) {
       var ch = verifyChain(ledger);
       add('RC-07', 'Ledger sequence and hash chain intact', ch.ok && ch.head === state.lastHash, ch.ok ? (ch.head === state.lastHash ? 'Head ' + ch.head.slice(0, 12) : 'Head differs from live state') : 'Seq ' + ch.seq + ': ' + ch.problem);
@@ -2221,7 +2270,7 @@ if (typeof module !== 'undefined') module.exports = KPL_SEED;
 
   var KPL = {
     sha256: sha256, ZERO_HASH: ZERO_HASH, eventHash: eventHash, emptyState: emptyState, apply: apply, replay: replay, verifyChain: verifyChain,
-    execute: execute, commands: commands, teamStats: teamStats, allStats: allStats, maxBid: maxBid, openQuotaTeams: openQuotaTeams,
+    execute: execute, commands: commands, teamStats: teamStats, allStats: allStats, maxBid: maxBid, openQuotaTeams: openQuotaTeams, setMin: setMin, isFlexSet: isFlexSet, leftOver: leftOver,
     nextBid: nextBid, prevBid: prevBid, incrementOk: incrementOk, nextLot: nextLot, upcoming: upcoming, setProgress: setProgress,
     latestActiveSale: latestActiveSale, poolCheck: poolCheck, validateSeasonInput: validateSeasonInput, pinOk: pinOk,
     oversParts: oversParts, oversToDecimal: oversToDecimal, validateResult: validateResult, computeStandings: computeStandings, latestResult: latestResult, playoffPlan: playoffPlan, playoffByNo: playoffByNo,
@@ -2440,7 +2489,7 @@ var KPL_IMPORT = (function () {
       ['set', 'base', 'quota'].forEach(function (c, i) { var al = [['set', 'name'], ['base', 'base points', 'base price'], ['quota', 'quota per team', 'slots']][i]; if (!has(so.headers, al)) miss.push(c); });
       if (miss.length) res.errors.push({ row: 'Sets sheet', field: 'Header', rule: 'Missing column(s): ' + miss.join(', ') + '. Expected Set, Base points, Quota per team.' });
       else {
-        res.pkg.sets = so.rows.map(function (r) { return { name: col(r, ['set', 'name']), base: num(col(r, ['base', 'base points', 'base price'])), quota: num(col(r, ['quota', 'quota per team', 'slots'])), method: /chit|draw/i.test(String(col(r, ['allotted by', 'method', 'how', 'allotment']) || '')) ? 'CHIT' : 'AUCTION' }; });
+        res.pkg.sets = so.rows.map(function (r) { var o = { name: col(r, ['set', 'name']), base: num(col(r, ['base', 'base points', 'base price'])), quota: num(col(r, ['quota', 'quota per team', 'slots'])), method: /chit|draw/i.test(String(col(r, ['allotted by', 'method', 'how', 'allotment']) || '')) ? 'CHIT' : 'AUCTION' }, mv = col(r, ['minimum', 'minimum per team', 'min', 'min per team']); if (mv !== undefined && mv !== null && String(mv).trim() !== '') o.min = num(mv); return o; });
         if (!res.pkg.sets.some(function (s) { return s.name === 'Owner'; })) res.pkg.sets.unshift({ name: 'Owner', base: 0, quota: 1 });
         res.found.sets = true;
       }
@@ -2494,7 +2543,7 @@ var KPL_IMPORT = (function () {
   // Combine an import with base settings into the input for CREATE_SEASON
   function assemble(pkg, base) {
     var season = Object.assign({}, base.season || {}, pkg.season || {});
-    var sets = (pkg.sets || base.sets).map(function (s) { return { name: s.name, base: s.base, quota: s.quota, method: s.method === 'CHIT' ? 'CHIT' : 'AUCTION' }; });
+    var sets = (pkg.sets || base.sets).map(function (s) { var o = { name: s.name, base: s.base, quota: s.quota, method: s.method === 'CHIT' ? 'CHIT' : 'AUCTION' }; if (s.min != null && s.min !== s.quota) o.min = s.min; return o; });
     var palette = ['#e0218a', '#e23b22', '#7c3aed', '#d6a10a', '#1d4ed8', '#f97316', '#0891b2', '#1e8449', '#a04000', '#5b2c6f', '#117864', '#7b241c'];
     var brand = (typeof KPL_BRAND !== 'undefined' && KPL_BRAND.colors) || {};
     var teams = (pkg.teams || []).map(function (t, i) { return { id: t.id, name: t.name, owner: t.owner, color: t.color || brand[t.id] || palette[i % palette.length] }; });
@@ -2513,10 +2562,10 @@ var KPL_IMPORT = (function () {
       ['Teams', 'One row per team (required)', 'Team Name (unique) | Short Code (2 to 4 capitals or digits, unique, e.g. UPW) | Owner Lot (a lot in the Owner set) | Colour (optional hex, e.g. #1D4ED8)'],
       ['Fixtures', 'League matches (optional)', 'Match, Round, Team 1, Team 2. Use the team Short Codes.'],
       ['Results (reference)', 'Match result layout, not imported', 'Results are entered in the app under Fixtures, Enter result. Overs are written overs.balls (3.4 = 3 overs 4 balls, max .5). 10 wickets = all out, charged the full quota.'],
-      ['Rules', 'Each team needs exactly its quota in every set', 'Players in a set = number of teams x quota. Squad size = sum of quotas (including the Owner). The app checks this before it creates the season.'],
+      ['Rules', 'Each team fills its quota in every set, except where a set has a lower minimum', 'Players in a set = number of teams x quota. A set with a lower minimum (KPL: Set D, up to 5, no minimum) may have spare players, who stay unsold if nobody picks them. Squad size = sum of quotas (including the Owner). The app checks this before it creates the season.'],
       ['Uploading', 'In the app: Data, then Upload', 'Upload this workbook, or the Players, Teams and Fixtures sheets saved as separate CSV files named players.csv, teams.csv, fixtures.csv.']];
     var settings = [['Setting', 'Value'], ['Season name', s.name], ['Purse per team', s.purse], ['Squad size', s.squadSize], ['Bid step up to threshold', s.stepLow], ['Threshold', s.threshold], ['Bid step above threshold', s.stepHigh], ['Overs per innings', s.oversPerInnings]];
-    var setRows = [['Set', 'Base points', 'Quota per team', 'Allotted by']].concat(sets.map(function (x) { return [x.name, x.base, x.quota, x.name === 'Owner' ? 'Owner' : (x.method === 'CHIT' ? 'Chit' : 'Auction')]; }));
+    var setRows = [['Set', 'Base points', 'Quota per team', 'Minimum per team', 'Allotted by']].concat(sets.map(function (x) { return [x.name, x.base, x.quota, x.min == null ? x.quota : x.min, x.name === 'Owner' ? 'Owner' : (x.method === 'CHIT' ? 'Chit' : 'Auction')]; }));
     var players = [['Lot', 'Name', 'Nickname', 'Skill', 'Age', 'Set']].concat(blank ? [] : data.players.map(function (p) { return [p.lot, p.name, p.nickname || '', p.skill, p.age, p.set]; }));
     var teams = [['Team Name', 'Short Code', 'Owner Lot', 'Colour']].concat(blank ? [] : data.teams.map(function (t) { return [t.name, t.id, t.owner, t.color || '']; }));
     var fixtures = [['Match', 'Round', 'Team 1', 'Team 2']].concat(blank ? [] : data.fixtures.map(function (f) { return [f.no, f.round, f.t1, f.t2]; }));
@@ -2963,9 +3012,9 @@ var KPL_RULES = (function () {
       threshold: SEED.season.threshold, oversPerInnings: SEED.season.oversPerInnings, source: 'builtin', sets: JSON.parse(JSON.stringify(SEED.sets)), pin: '', pin2: '' };
   }
   function seasonFromForm(f) { return { name: String(f.name || '').trim(), purse: Number(f.purse), squadSize: Number(f.squadSize), stepLow: Number(f.stepLow), stepHigh: Number(f.stepHigh), threshold: Number(f.threshold), oversPerInnings: Number(f.oversPerInnings) }; }
-  function setsFromForm(f) { return f.sets.map(function (x) { return { name: String(x.name).trim(), base: Number(x.base), quota: Number(x.quota), method: x.method === 'CHIT' ? 'CHIT' : 'AUCTION' }; }); }
+  function setsFromForm(f) { return f.sets.map(function (x) { var o = { name: String(x.name).trim(), base: Number(x.base), quota: Number(x.quota), method: x.method === 'CHIT' ? 'CHIT' : 'AUCTION' }; if (x.min !== '' && x.min != null && x.name !== 'Owner') o.min = Number(x.min); return o; }); }
   function seasonSettings(sea) { return { name: sea.name, purse: sea.purse, squadSize: sea.squadSize, stepLow: sea.stepLow, stepHigh: sea.stepHigh, threshold: sea.threshold, oversPerInnings: sea.oversPerInnings }; }
-  function currentSets(s) { return s.setOrder.map(function (n) { return { name: n, base: s.sets[n].base, quota: s.sets[n].quota, method: s.sets[n].method }; }); }
+  function currentSets(s) { return s.setOrder.map(function (n) { var o = { name: n, base: s.sets[n].base, quota: s.sets[n].quota, method: s.sets[n].method }; if (K.isFlexSet(s, n)) o.min = K.setMin(s, n); return o; }); }
   function inputFromState(s) {
     return { season: seasonSettings(s.season), sets: currentSets(s),
       teams: s.teams.map(function (t) { return { id: t.id, name: t.name, owner: t.owner, color: t.color }; }),
@@ -2983,7 +3032,7 @@ var KPL_RULES = (function () {
     var tmp = K.emptyState();
     K.apply(tmp, { seq: 1, type: 'SEASON_CREATED', at: '', hash: '', payload: { season: input.season, sets: input.sets, teams: input.teams, players: input.players.map(function (p, i) { return Object.assign({ callOrder: i + 1 }, p); }), fixtures: input.fixtures } });
     pool = K.poolCheck(tmp);
-    pool.rows.forEach(function (r) { if (r.diff !== 0) errors.push({ row: 'Set ' + r.set, field: 'Players', rule: r.players + ' players for ' + r.slots + ' slots (' + input.teams.length + ' teams x quota ' + tmp.sets[r.set].quota + '). ' + (r.diff > 0 ? r.diff + ' too many.' : (-r.diff) + ' short.') }); });
+    pool.rows.forEach(function (r) { if (r.diff !== 0) errors.push({ row: 'Set ' + r.set, field: 'Players', rule: r.flex ? r.players + ' players, but teams must take at least ' + r.need + ' (' + input.teams.length + ' teams x minimum ' + r.min + '). ' + (-r.diff) + ' short.' : r.players + ' players for ' + r.slots + ' slots (' + input.teams.length + ' teams x quota ' + tmp.sets[r.set].quota + '). ' + (r.diff > 0 ? r.diff + ' too many.' : (-r.diff) + ' short.') }); });
     if (!pool.squadOk) errors.push({ row: 'Settings', field: 'Squad size', rule: 'Squad size ' + input.season.squadSize + ' must equal the sum of set quotas (' + pool.quotaSum + ')' });
     return { errors: errors, pool: pool };
   }
@@ -3031,7 +3080,7 @@ var KPL_RULES = (function () {
   // ------------------------------------------------------------------ small view parts
   function poolTable(pc) {
     return '<div class="tablewrap" style="max-width:620px"><table><thead><tr><th>Set</th><th class="num">Players</th><th class="num">Slots</th><th>Check</th></tr></thead><tbody>' +
-      pc.rows.map(function (r) { return '<tr><td>' + setChip(r.set) + '</td><td class="num">' + r.players + '</td><td class="num">' + r.slots + '</td><td>' + (r.diff === 0 ? '<span class="chip OK">Balanced</span>' : '<span class="chip bad">' + (r.diff > 0 ? r.diff + ' too many' : -r.diff + ' short') + '</span>') + '</td></tr>'; }).join('') +
+      pc.rows.map(function (r) { return '<tr><td>' + setChip(r.set) + '</td><td class="num">' + r.players + '</td><td class="num">' + (r.flex ? r.need + ' to ' + r.slots : r.slots) + '</td><td>' + (r.diff === 0 ? (r.flex ? '<span class="chip OK">' + (r.extra ? r.extra + ' spare' : 'OK') + '</span> <span class="small muted">min ' + r.min + ', max ' + r.quota + ' per team</span>' : '<span class="chip OK">Balanced</span>') : '<span class="chip bad">' + (r.diff > 0 ? r.diff + ' too many' : -r.diff + ' short') + '</span>') + '</td></tr>'; }).join('') +
       '<tr><td><b>Quota total</b></td><td></td><td class="num">' + pc.quotaSum + '</td><td>' + (pc.squadOk ? '<span class="chip OK">Matches squad size</span>' : '<span class="chip bad">Does not match squad size</span>') + '</td></tr></tbody></table></div>';
   }
   function errorTable(errors) {
@@ -3083,8 +3132,8 @@ var KPL_RULES = (function () {
         (f.source === 'csv' ? '<div style="margin-top:16px">' + importCard('setup') + '<div class="row" style="margin-top:12px"><button class="btn" data-act="tplBlank">' + ic('download', 'sm') + 'Download blank template</button><button class="btn" data-act="tplBuiltin">' + ic('download', 'sm') + 'Download KPL Season 3 as a template</button></div></div>' : '') +
         '</div></div>' +
         '<div class="card step"><span class="n">2</span><div><h2>Season rules</h2><div class="formgrid">' + fld('name', 'Season name', 'text') + fld('purse', 'Purse per team (points)') + fld('squadSize', 'Squad size incl. owner') + fld('stepLow', 'Bid step up to threshold') + fld('threshold', 'Threshold (points)') + fld('stepHigh', 'Bid step above threshold') + fld('oversPerInnings', 'Overs per innings') + '</div>' +
-        '<h3>Sets</h3><div class="tablewrap" style="max-width:620px"><table><thead><tr><th>Set</th><th>Base points</th><th>Quota per team</th><th>Allotted by</th></tr></thead><tbody>' +
-        f.sets.map(function (x, i) { return '<tr><td><input id="su-sn' + i + '" type="text" data-bind="setup.sets.' + i + '.name" value="' + esc(x.name) + '"' + (x.name === 'Owner' ? ' readonly' : '') + ' style="width:100%"></td><td><input id="su-sb' + i + '" type="number" data-bind="setup.sets.' + i + '.base" value="' + esc(x.base) + '" style="width:100%"></td><td><input id="su-sq' + i + '" type="number" data-bind="setup.sets.' + i + '.quota" value="' + esc(x.quota) + '" style="width:100%"></td><td>' + (x.name === 'Owner' ? '<span class="muted small">Owner of the team</span>' : '<select id="su-sm' + i + '" data-bind="setup.sets.' + i + '.method" style="width:100%"><option value="AUCTION"' + (x.method !== 'CHIT' ? ' selected' : '') + '>Auction</option><option value="CHIT"' + (x.method === 'CHIT' ? ' selected' : '') + '>Chit draw</option></select>') + '</td></tr>'; }).join('') +
+        '<h3>Sets</h3><p class="small muted" style="margin-top:-4px">Quota is the most players a team can take from a set. Minimum is how many it must take; leave it blank to make it the same as the quota. A set with a lower minimum may have spare players, who stay unsold.</p><div class="tablewrap" style="max-width:720px"><table><thead><tr><th>Set</th><th>Base points</th><th>Quota per team</th><th>Minimum</th><th>Allotted by</th></tr></thead><tbody>' +
+        f.sets.map(function (x, i) { return '<tr><td><input id="su-sn' + i + '" type="text" data-bind="setup.sets.' + i + '.name" value="' + esc(x.name) + '"' + (x.name === 'Owner' ? ' readonly' : '') + ' style="width:100%"></td><td><input id="su-sb' + i + '" type="number" data-bind="setup.sets.' + i + '.base" value="' + esc(x.base) + '" style="width:100%"></td><td><input id="su-sq' + i + '" type="number" data-bind="setup.sets.' + i + '.quota" value="' + esc(x.quota) + '" style="width:100%"></td><td><input id="su-smin' + i + '" type="number" min="0" placeholder="= quota" data-bind="setup.sets.' + i + '.min" value="' + esc(x.min == null ? '' : x.min) + '" style="width:100%"' + (x.name === 'Owner' ? ' readonly' : '') + '></td><td>' + (x.name === 'Owner' ? '<span class="muted small">Owner of the team</span>' : '<select id="su-sm' + i + '" data-bind="setup.sets.' + i + '.method" style="width:100%"><option value="AUCTION"' + (x.method !== 'CHIT' ? ' selected' : '') + '>Auction</option><option value="CHIT"' + (x.method === 'CHIT' ? ' selected' : '') + '>Chit draw</option></select>') + '</td></tr>'; }).join('') +
         '</tbody></table></div></div></div>' +
         '<div class="card step"><span class="n">3</span><div><h2>Admin PIN</h2><p class="muted small" style="margin-top:-4px">Protects Start, Close, overrides, older-sale reversals, draws, resets and restore. Keep it with the organiser.</p><div class="formgrid" style="max-width:440px">' +
         '<div><label class="f" for="su-pin">Admin PIN (6 to 8 digits)</label><input id="su-pin" type="password" inputmode="numeric" data-bind="setup.pin" value="' + esc(f.pin) + '" autocomplete="off"></div>' +
@@ -3108,7 +3157,7 @@ var KPL_RULES = (function () {
     { sheet: 'Players', need: 'Required', cols: [['Lot', 'Required', 'Letter then 2 or 3 digits, unique', 'B07'], ['Name', 'Required', '2 to 60 characters', 'Afroz Khan'], ['Nickname', 'Optional', 'Up to 30 characters', 'Affu'], ['Skill', 'Required', 'Batsman, Bowler, All Rounder or Team Owner', 'Batsman'], ['Age', 'Required', 'Whole number 10 to 70', '31'], ['Set', 'Required', 'A name from the Sets sheet (Owner, Icon, Set A...)', 'Set B']] },
     { sheet: 'Teams', need: 'Required', cols: [['Team Name', 'Required', 'Unique, 2 to 40 characters', 'UP Warriors'], ['Short Code', 'Required', '2 to 4 capitals or digits, unique. Matches a built-in logo when it is DPL, UPW, APT, RNL, MRI, M59 or MMB', 'UPW'], ['Owner Lot', 'Required', 'A lot in the Owner set. Each Owner-set player owns exactly one team', 'O02'], ['Colour', 'Optional', 'Hex code', '#E23B22']] },
     { sheet: 'Fixtures', need: 'Optional', cols: [['Match', 'Optional', 'Number. Filled automatically if blank', '1'], ['Round', 'Optional', 'Number', '1'], ['Team 1', 'Required', 'A team Short Code', 'UPW'], ['Team 2', 'Required', 'A different team Short Code', 'MMB']] },
-    { sheet: 'Sets', need: 'Optional', cols: [['Set', 'Required', 'Unique name. The Owner set is added if missing', 'Set B'], ['Base points', 'Required', 'Whole number', '400'], ['Quota per team', 'Required', 'Players each team must get from this set', '3'], ['Allotted by', 'Optional', 'Auction (default) or Chit. Chit players are drawn by chit, not bid for', 'Chit']] },
+    { sheet: 'Sets', need: 'Optional', cols: [['Set', 'Required', 'Unique name. The Owner set is added if missing', 'Set B'], ['Base points', 'Required', 'Whole number', '400'], ['Quota per team', 'Required', 'Most players a team can take from this set', '3'], ['Minimum per team', 'Optional', 'Players a team must take. Blank means the same as the quota. Lower it (e.g. 0) to allow spare players who can stay unsold', '0'], ['Allotted by', 'Optional', 'Auction (default) or Chit. Chit players are drawn by chit, not bid for', 'Chit']] },
     { sheet: 'Settings', need: 'Optional', cols: [['Setting', 'Required', 'Season name, Purse per team, Squad size, Bid step up to threshold, Threshold, Bid step above threshold, Overs per innings', 'Purse per team'], ['Value', 'Required', 'Text or number', '10000']] }
   ];
   function formatDocs() {
@@ -3276,7 +3325,7 @@ var KPL_RULES = (function () {
       format: 1, practice: NS === 'practice', updatedAt: new Date().toISOString(), status: s.status,
       season: s.season ? { name: s.season.name, purse: s.season.purse, squadSize: s.season.squadSize, overs: s.season.oversPerInnings } : null,
       live: s.openLot ? { lot: s.openLot, bid: s.currentBid, leadingTeam: s.leadingTeam } : null,
-      sets: s.setOrder.map(function (n) { return { name: n, base: s.sets[n].base, quota: s.sets[n].quota, method: s.sets[n].method || 'AUCTION' }; }),
+      sets: s.setOrder.map(function (n) { return { name: n, base: s.sets[n].base, quota: s.sets[n].quota, min: K.setMin(s, n), method: s.sets[n].method || 'AUCTION' }; }),
       teams: s.teams.map(function (t) { var st = K.allStats(s)[t.id]; return { id: t.id, name: t.name, color: t.color, owner: t.owner, players: st.players, spent: st.spent, remaining: st.remaining }; }),
       players: s.lots.map(function (l) { var p = s.players[l]; return { lot: p.lot, name: p.name, nickname: p.nickname || '', skill: p.skill, age: p.age, set: p.set, status: p.status, team: p.team || null, amount: p.amount === undefined ? null : p.amount, role: p.role || null, jersey: p.jersey === undefined ? null : p.jersey, saleNo: p.saleNo || null }; }),
       sales: s.sales.filter(function (x) { return x.status === 'ACTIVE'; }).map(function (x) { return { no: x.saleNo, lot: x.lot, team: x.team, amount: x.amount, at: x.at }; }),
@@ -3359,6 +3408,11 @@ var KPL_RULES = (function () {
 
 
   // ------------------------------------------------------------------ console view
+  function mbText(s, mb, setName) {
+    if (mb === null) return K.isFlexSet(s, setName) ? 'Max reached' : 'Quota full';
+    if (mb < s.sets[setName].base) return 'Cannot buy';
+    return fmt(mb);
+  }
   function consoleCheck(s, p) {
     if (!s.leadingTeam) return { ok: false, msg: 'Tap the team that holds the bid' };
     var dry = K.execute(s, { type: 'SELL', team: s.leadingTeam, amount: s.currentBid });
@@ -3411,8 +3465,10 @@ var KPL_RULES = (function () {
     var anyResult = s.fixtures.concat(s.playoffs || []).some(function (f) { return f.results.length; });
     var players = s.status === 'SETUP' ? seedDiff(s) : null;
     var overs = !anyResult && SEED.season.oversPerInnings !== s.season.oversPerInnings ? { from: s.season.oversPerInnings, to: SEED.season.oversPerInnings } : null;
-    if (!players && !overs) return null;
-    return { players: players, overs: overs, count: (players ? players.count : 0) + (overs ? 1 : 0) };
+    var rules = s.status === 'SETUP' ? (SEED.sets || []).filter(function (x) { return s.sets[x.name] && s.sets[x.name].quota === x.quota && (x.min == null ? x.quota : x.min) !== K.setMin(s, x.name); })
+      .map(function (x) { return { set: x.name, quota: x.quota, from: K.setMin(s, x.name), to: x.min == null ? x.quota : x.min }; }) : [];
+    if (!players && !overs && !rules.length) return null;
+    return { players: players, overs: overs, rules: rules, count: (players ? players.count : 0) + (overs ? 1 : 0) + rules.length };
   }
   function playerUpdateCard(s) {
     var u = builtinUpdate(s); if (!u) return '';
@@ -3420,16 +3476,17 @@ var KPL_RULES = (function () {
     var nm = function (p) { return '<b>' + esc(p.name) + '</b>' + (p.nickname ? ' (' + esc(p.nickname) + ')' : ''); };
     var rows = [].concat(
       u.overs ? ['<tr><td><span class="chip warn">Setting</span></td><td><b>Overs per innings</b><div class="small muted">League and playoffs</div></td><td>' + u.overs.from + '</td><td>' + u.overs.to + '</td></tr>'] : [],
+      u.rules.map(function (r) { return '<tr><td><span class="chip warn">Set rule</span></td><td><b>' + esc(r.set) + ' players per team</b><div class="small muted">' + (r.to < r.quota ? 'Spare players can stay unsold' : 'Every team takes exactly ' + r.quota) + '</div></td><td>' + (r.from === r.quota ? 'Exactly ' + r.quota : r.from + ' to ' + r.quota) + '</td><td>' + (r.to === r.quota ? 'Exactly ' + r.quota : (r.to === 0 ? 'Up to ' + r.quota + ', no minimum' : r.to + ' to ' + r.quota)) + '</td></tr>'; }),
       d.removed.map(function (p) { return '<tr><td><span class="chip bad">Removed</span></td><td>' + nm(p) + '</td><td>' + setChip(p.set) + ' ' + esc(p.lot) + '</td><td></td></tr>'; }),
       d.added.map(function (p) { return '<tr><td><span class="chip OK">New</span></td><td>' + nm(p) + '<div class="small muted">' + esc(p.skill) + ', age ' + esc(p.age) + '</div></td><td></td><td>' + setChip(p.set) + ' ' + esc(p.lot) + '</td></tr>'; }),
       d.moved.map(function (x) { return '<tr><td><span class="chip warn">Moved</span></td><td>' + nm(x.p) + '</td><td>' + setChip(x.from) + '</td><td>' + setChip(x.p.set) + ' ' + esc(x.p.lot) + '</td></tr>'; }),
       d.changed.map(function (x) { return '<tr><td><span class="chip">Updated</span></td><td>' + nm(x.p) + '</td><td>' + esc(x.from.lot) + ', ' + esc(x.from.skill) + ', ' + esc(x.from.age) + '</td><td>' + esc(x.p.lot) + ', ' + esc(x.p.skill) + ', ' + esc(x.p.age) + '</td></tr>'; })).join('');
-    var sales = !!u.players && s.sales.some(function (x) { return x.status === 'ACTIVE'; });
+    var sales = (!!u.players || u.rules.length > 0) && s.sales.some(function (x) { return x.status === 'ACTIVE'; });
     return '<div class="card" style="margin-bottom:18px;border-left:7px solid var(--blue)"><div class="card-h">' + ic('info') + '<h3>Season update available</h3></div>' +
       '<p class="muted" style="margin-top:0">The built-in KPL data has ' + u.count + ' change' + (u.count > 1 ? 's' : '') + ' since this season was set up. Apply ' + (u.count > 1 ? 'them' : 'it') + ' now. Teams, fixtures, sales and your PIN stay the same.</p>' +
       '<div class="tablewrap"><table><thead><tr><th>Change</th><th>What</th><th>Was</th><th>Now</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      (sales ? '<p class="small" style="color:var(--bad)">First undo the recorded allotments on the Sales page (they come back with one click afterwards).</p>' : '') +
-      '<div class="actions"><button class="btn primary" data-act="applyPlayerUpdate"' + (sales ? ' disabled' : '') + '>' + ic('check', 'sm') + 'Apply season update</button></div></div>';
+      (sales ? '<p class="small muted">Icon chits already recorded are kept: the app undoes them, updates the list and records them again for the same teams.</p>' : '') +
+      '<div class="actions"><button class="btn primary" data-act="applyPlayerUpdate">' + ic('check', 'sm') + 'Apply season update</button></div></div>';
   }
   function viewConsole() {
     var s = S();
@@ -3465,13 +3522,13 @@ var KPL_RULES = (function () {
   function consoleIdle(s, writable) {
     var next = K.nextLot(s), up = K.upcoming(s, 7), live = s.status === 'LIVE' && writable;
     var nextP = next ? s.players[next.lot] : null;
-    var options = s.lots.filter(function (l) { var st = s.players[l].status; return st === 'PENDING' || st === 'PASSED'; }).map(function (l) { var p = s.players[l]; return '<option value="' + esc(l) + '">' + esc(l + ' ' + p.name + (p.nickname ? ' (' + p.nickname + ')' : '') + (p.status === 'PASSED' ? ' [passed]' : '')) + '</option>'; }).join('');
+    var options = s.lots.filter(function (l) { var st = s.players[l].status; return st === 'PENDING' || st === 'PASSED' || st === 'UNSOLD'; }).map(function (l) { var p = s.players[l]; return '<option value="' + esc(l) + '">' + esc(l + ' ' + p.name + (p.nickname ? ' (' + p.nickname + ')' : '') + (p.status === 'PASSED' ? ' [passed]' : '')) + '</option>'; }).join('');
     var hero;
     if (nextP) {
       hero = '<section class="lot idle-hero"><div class="lot-top"><span class="lot-code">NEXT UP</span><span class="lot-code" style="background:transparent;padding:4px 0">LOT ' + esc(nextP.lot) + '</span>' + setChip(nextP.set) + (next.round === 2 ? '<span class="badge">Re-auction</span>' : '') + '</div>' +
         '<div class="lot-id" style="margin-top:18px"><div class="avatar" style="--sc:' + setColor(nextP.set) + '">' + esc(initials(nextP.name)) + '</div><div style="min-width:0"><div class="lot-name">' + esc(nextP.name) + '</div>' + (nextP.nickname ? '<div class="lot-nick">' + esc(nextP.nickname) + '</div>' : '') + '<div class="lot-facts">' + factsHtml(nextP, s) + '</div></div></div>' +
         '<div class="bidctl"><button class="btn glass primary huge" data-act="openNext"' + (live ? '' : ' disabled') + '>Open next player <span class="kbd">N</span></button></div></section>';
-    } else hero = '<section class="lot idle-hero"><div class="lot-top"><span class="lot-code">ALL PLACED</span></div><div class="lot-name" style="margin-top:14px">Every player is placed</div><p style="color:#c6d1ff">Close the auction from Records when you are ready.</p><div class="bidctl"><a class="btn glass primary big" href="#records">Go to Records</a></div></section>';
+    } else hero = (function () { var left = K.leftOver(s).length + s.lots.filter(function (l) { return s.players[l].status === 'UNSOLD'; }).length; return '<section class="lot idle-hero"><div class="lot-top"><span class="lot-code">' + (left ? 'ALL CALLED' : 'ALL PLACED') + '</span></div><div class="lot-name" style="margin-top:14px">' + (left ? 'Every team has its players' : 'Every player is placed') + '</div><p style="color:#c6d1ff">' + (left ? left + ' spare player' + (left > 1 ? 's stay' : ' stays') + ' unsold. ' : '') + 'Close the auction from Records when you are ready.</p>'; })() + '<div class="bidctl"><a class="btn glass primary big" href="#records">Go to Records</a></div></section>';
     return hero +
       '<div class="card"><div class="card-h"><h3>Open a specific lot</h3></div><div class="row"><input id="openLotInput" list="lotlist" type="search" placeholder="Lot code or name, e.g. B07" data-bind="openLot" value="' + esc(ui.form.openLot || '') + '" style="flex:1 1 240px;max-width:340px"><datalist id="lotlist">' + options + '</datalist><button class="btn" data-act="openTyped"' + (live ? '' : ' disabled') + '>Open lot</button></div></div>' +
       (up.length ? '<div class="card"><div class="card-h"><h3>Up next</h3></div>' + up.map(function (p) { return '<div class="up-next"><b style="width:44px">' + esc(p.lot) + '</b><span style="min-width:0">' + playerLabel(p) + ' <span class="muted small">' + esc(p.skill) + '</span></span><span class="spacer"></span>' + setChip(p.set) + (p.status === 'PASSED' ? '<span class="badge">Re-auction</span>' : '') + '<button class="btn sm" data-act="openLot" data-lot="' + esc(p.lot) + '"' + (live ? '' : ' disabled') + '>Open</button></div>'; }).join('') + '</div>' : '');
@@ -3495,22 +3552,23 @@ var KPL_RULES = (function () {
   function consoleLot(s, stats, writable) {
     var p = s.players[s.openLot], set = s.sets[p.set], base = set.base, live = s.status === 'LIVE' && writable;
     if (set.method === 'CHIT') return consoleChit(s, stats, p, set, live);
-    var open = K.openQuotaTeams(s, p.set, stats), lastTeam = open.length === 1 ? open[0] : null, round2 = p.round === 2;
+    var flex = K.isFlexSet(s, p.set), open = K.openQuotaTeams(s, p.set, stats), lastTeam = !flex && open.length === 1 ? open[0] : null, round2 = p.round === 2;
     var chk = consoleCheck(s, p), pr = K.setProgress(s).filter(function (r) { return r.set === p.set; })[0];
     var up = K.nextBid(s, s.currentBid, base) - s.currentBid, down = s.currentBid - K.prevBid(s, s.currentBid, base);
     var teamsHtml = s.teams.map(function (t, i) {
       var st = stats[t.id], mb = K.maxBid(s, st, p.set), reason = '', warn = '';
-      if (mb === null) reason = 'Quota full';
+      if (mb === null) reason = flex ? 'Has its maximum ' + set.quota : 'Quota full';
+      else if (flex && mb < base) reason = 'Purse kept for other sets';
       else if (s.currentBid > st.remaining) reason = 'Cannot afford ' + fmt(s.currentBid);
       else if (lastTeam) reason = lastTeam === t.id ? 'Takes this player at base' : '';
       if (!reason && mb !== null && s.currentBid > mb) warn = 'Above Max Bid';
-      var dis = !live || mb === null || s.currentBid > st.remaining || !!lastTeam;
+      var dis = !live || mb === null || (flex && mb < base) || s.currentBid > st.remaining || !!lastTeam;
       return '<button class="tbtn' + (s.leadingTeam === t.id ? ' lead' : '') + '" style="--tc:' + teamColor(t.id) + '" data-act="pickTeam" data-team="' + esc(t.id) + '"' + (dis ? ' disabled' : '') + '>' +
         '<span class="kbd tkey">' + (i + 1) + '</span><div class="thead">' + logo(t.id, 'md') + '<span class="tname">' + esc(t.name) + '</span></div>' +
         '<div class="trem">' + fmt(st.remaining) + '<small>left</small></div><div class="pbar"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * st.remaining / s.season.purse))) + '%"></i></div>' +
         '<div class="tline" style="margin-top:6px"><span>Players</span><b>' + st.players + '/' + s.season.squadSize + '</b></div>' +
-        '<div class="tline"><span>' + esc(p.set) + ' quota</span><b>' + (st.bySet[p.set] || 0) + '/' + set.quota + '</b></div>' +
-        '<div class="tline"><span>Max bid</span><b>' + (mb === null ? '-' : fmt(mb)) + '</b></div>' +
+        '<div class="tline"><span>' + esc(p.set) + (flex ? ' (max)' : ' quota') + '</span><b>' + (st.bySet[p.set] || 0) + '/' + set.quota + '</b></div>' +
+        '<div class="tline"><span>Max bid</span><b>' + (mb === null || (flex && mb < base) ? '-' : fmt(mb)) + '</b></div>' +
         (st.canComplete !== 'OK' ? '<div class="treason" style="color:var(--bad)">' + esc(st.canComplete) + '</div>' : '') +
         (reason ? '<div class="treason" style="color:' + (lastTeam === t.id ? 'var(--good)' : 'var(--bad)') + '">' + esc(reason) + '</div>' : warn ? '<div class="treason" style="color:var(--warn)">' + warn + '</div>' : '') + '</button>';
     }).join('');
@@ -3519,7 +3577,7 @@ var KPL_RULES = (function () {
       actions = '<button class="btn" data-act="correctionSale"' + (live ? '' : ' disabled') + '>Admin correction sale</button>' +
         '<button class="btn sold" data-act="allotLast"' + (live ? '' : ' disabled') + '>Allot to ' + esc(tname(lastTeam)) + ' at ' + fmt(base) + '</button>';
     } else {
-      actions = (round2 ? '<button class="btn warn big" data-act="allotDraw"' + (live ? '' : ' disabled') + '>Allot by draw (Admin)</button>' : '<button class="btn warn big" data-act="pass"' + (live ? '' : ' disabled') + '>Pass, no bid <span class="kbd">P</span></button>') +
+      actions = (round2 && flex ? '<button class="btn warn big" data-act="pass"' + (live ? '' : ' disabled') + '>Leave unsold <span class="kbd">P</span></button>' : round2 ? '<button class="btn warn big" data-act="allotDraw"' + (live ? '' : ' disabled') + '>Allot by draw (Admin)</button>' : '<button class="btn warn big" data-act="pass"' + (live ? '' : ' disabled') + '>Pass, no bid <span class="kbd">P</span></button>') +
         (chk.code === 'OVER_MAX_BID' ? '<button class="btn warn big" data-act="soldOverride"' + (live ? '' : ' disabled') + '>Sell above Max Bid (Admin)</button>' : '') +
         '<button class="btn sold" data-act="sold"' + (live && chk.ok ? '' : ' disabled') + '>SOLD <span class="kbd">S</span></button>';
     }
@@ -3603,7 +3661,7 @@ var KPL_RULES = (function () {
       var bidSet = curSet && s.sets[curSet].method !== 'CHIT' ? curSet : null, st = stats[t.id], mb = bidSet ? K.maxBid(s, st, bidSet) : null;
       return '<div class="bd-team' + (s.leadingTeam === t.id ? ' lead' : '') + (curSet && mb === null ? ' full' : '') + '" style="--tc:' + teamColor(t.id) + '">' + logo(t.id, 'md') +
         '<div style="min-width:0"><div class="tn">' + esc(t.name) + '</div><div class="tsub"><span>' + st.players + '/' + s.season.squadSize + ' players</span>' + (curSet ? '<span>' + esc(curSet) + ' ' + (st.bySet[curSet] || 0) + '/' + s.sets[curSet].quota + '</span>' : '') + '</div></div>' +
-        '<div class="tr"><b>' + fmt(st.remaining) + '</b><small>' + (bidSet ? (mb === null ? 'Quota full' : 'Max bid ' + fmt(mb)) : 'purse left') + '</small></div></div>';
+        '<div class="tr"><b>' + fmt(st.remaining) + '</b><small>' + (bidSet ? (mb === null || mb < s.sets[bidSet].base ? mbText(s, mb, bidSet) : 'Max bid ' + fmt(mb)) : 'purse left') + '</small></div></div>';
     }).join('');
     var recent = active.slice().sort(function (a, b) { return b.seq - a.seq; }).slice(0, 5);
     var ov = '';
@@ -3632,8 +3690,8 @@ var KPL_RULES = (function () {
         return '<article class="tm" style="--tc:' + teamColor(t.id) + '"><div class="tm-head">' + logo(t.id, 'lg') + '<div style="flex:1;min-width:0"><h3>' + esc(t.name) + '</h3><div class="small muted">Owner: ' + esc(s.players[t.owner].name) + '</div></div>' +
           '<div class="ring" style="--p:' + pct + '"><span>' + st.players + '/' + s.season.squadSize + '</span></div></div>' +
           '<div class="tm-body"><div class="purse"><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700">Remaining purse</div><b>' + fmt(st.remaining) + '</b> <span class="muted small">of ' + fmt(st.purse) + ' · spent ' + fmt(st.spent) + '</span><div class="pbar"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * st.remaining / st.purse))) + '%"></i></div></div>' +
-          '<div class="quota">' + sets.map(function (n) { var h = st.bySet[n] || 0, q = s.sets[n].quota; return '<span class="q' + (h >= q ? ' full' : '') + '">' + esc(n) + ' ' + h + '/' + q + '</span>'; }).join('') + '</div>' +
-          '<dl class="kv"><div><dt>Reserve</dt><dd>' + fmt(st.reserve) + '</dd></div><div><dt>Max bid' + (cur ? ' (' + esc(cur) + ')' : '') + '</dt><dd>' + (cur ? (mb === null ? 'Quota full' : fmt(mb)) : '-') + '</dd></div>' +
+          '<div class="quota">' + sets.map(function (n) { var h = st.bySet[n] || 0, q = s.sets[n].quota; return '<span class="q' + (h >= q ? ' full' : '') + '"' + (K.isFlexSet(s, n) ? ' title="Up to ' + q + ', minimum ' + K.setMin(s, n) + '"' : '') + '>' + esc(n) + ' ' + h + '/' + q + (K.isFlexSet(s, n) ? ' max' : '') + '</span>'; }).join('') + '</div>' +
+          '<dl class="kv"><div><dt>Reserve</dt><dd>' + fmt(st.reserve) + '</dd></div><div><dt>Max bid' + (cur ? ' (' + esc(cur) + ')' : '') + '</dt><dd>' + (cur ? mbText(s, mb, cur) : '-') + '</dd></div>' +
           '<div><dt>Can complete</dt><dd><span class="chip ' + (st.canComplete === 'OK' ? 'OK' : 'bad') + '">' + esc(st.canComplete) + '</span></dd></div><div><dt>Bat / Bowl / AR</dt><dd>' + st.bat + ' / ' + st.bowl + ' / ' + st.ar + '</dd></div></dl></div></article>';
       }).join('') + '</div>';
   }
@@ -3665,13 +3723,13 @@ var KPL_RULES = (function () {
     });
     var canOpen = s.status === 'LIVE' && !s.openLot, upd = playerUpdateCard(s);
     return upd + '<div class="filters"><select data-act="pf" data-k="set" aria-label="Filter by set"><option value="">All sets</option>' + s.setOrder.map(function (n) { return '<option' + (f.set === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
-      '<select data-act="pf" data-k="status" aria-label="Filter by status"><option value="">All statuses</option>' + ['PENDING', 'OPEN', 'PASSED', 'SOLD', 'ASSIGNED'].map(function (n) { return '<option' + (f.status === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
+      '<select data-act="pf" data-k="status" aria-label="Filter by status"><option value="">All statuses</option>' + ['PENDING', 'OPEN', 'PASSED', 'UNSOLD', 'SOLD', 'ASSIGNED'].map(function (n) { return '<option' + (f.status === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
       '<div class="search">' + ic('search', 'sm') + '<input id="pq" type="search" placeholder="Search lot, name or nickname" data-act="pq" value="' + esc(f.q) + '"></div><span class="muted">' + list.length + ' shown</span></div>' +
       '<div class="tablewrap cards" style="max-height:76vh"><table class="rtable"><thead><tr><th>Lot</th><th>Name</th><th>Skill</th><th class="num">Age</th><th>Set</th><th class="num">Base</th><th class="num">Call</th><th>Status</th><th>Team</th><th class="num">Points</th><th class="num">Sale</th><th></th></tr></thead><tbody>' +
       list.map(function (p) {
         return '<tr>' + td('Lot', '<b>' + esc(p.lot) + '</b> ' + playerLabel(p), 'first') + td('Skill', esc(p.skill)) + td('Age', esc(p.age), 'num') + td('Set', setChip(p.set)) + td('Base', fmt(s.sets[p.set].base), 'num') + td('Call', esc(p.callOrder), 'num') +
           td('Status', '<span class="chip ' + p.status + '">' + p.status + '</span>') + td('Team', p.team ? tag(p.team, 'xs') : '') + td('Points', p.amount === null ? '' : fmt(p.amount), 'num') + td('Sale', p.saleNo || '', 'num') +
-          td('', ((p.status === 'PENDING' || p.status === 'PASSED') && canOpen ? '<button class="btn sm" data-act="openLot" data-lot="' + esc(p.lot) + '" data-go="1">Open</button> ' : '') + '<button class="btn sm ghost" data-act="editPlayer" data-lot="' + esc(p.lot) + '">Edit</button>') + '</tr>';
+          td('', ((p.status === 'PENDING' || p.status === 'PASSED' || p.status === 'UNSOLD') && canOpen ? '<button class="btn sm" data-act="openLot" data-lot="' + esc(p.lot) + '" data-go="1">Open</button> ' : '') + '<button class="btn sm ghost" data-act="editPlayer" data-lot="' + esc(p.lot) + '">Edit</button>') + '</tr>';
       }).join('') + '</tbody></table></div>';
   }
   function viewSales() {
@@ -3823,8 +3881,8 @@ var KPL_RULES = (function () {
       '<b>Icon players are not auctioned.</b> Pull a chit from the box, then tap the team written on it (keys 1 to 7) and confirm. The player goes to that team for 0 points.',
       'Auction sets: as bids come in, press <b>+</b> (key +) and tap the team holding the bid (keys 1 to 7). Teams that cannot buy are greyed out with the reason.',
       'When the status line says <b>Ready to sell</b>, press <b>SOLD</b> (key S) and confirm (Enter). The next player opens by itself.',
-      'No bid: press <b>Pass</b> (key P). Passed players come back at the end of their own set, before the next set starts. A player passed twice is allotted by draw with the Admin PIN.',
-      'When only one team still has a slot in a set, the app offers <b>Allot at base</b> for the rest of that set.',
+      'No bid: press <b>Pass</b> (key P). Passed players come back at the end of their own set, before the next set starts. A player passed twice is allotted by draw with the Admin PIN, except in <b>Set D</b> (up to 5 per team, no minimum), where the player is left <b>Unsold</b>.',
+      'When only one team still has a slot in a set, the app offers <b>Allot at base</b> for the rest of that set (not in Set D, which is auctioned normally). Once every team has 5 Set D players, the spare players are not called and close as Unsold.',
       'Mistake on the latest sale: <b>Undo last sale</b> (key U). Older sales: the <b>Sales</b> page, Reverse with Admin PIN and a reason.',
       'Breaks: <b>Pause</b>. When everyone is placed: <b>Records</b>, Close the auction, then print the report.']) + '</div>' +
       '<div class="stack"><div class="card"><div class="card-h"><h2>Keep the data safe</h2></div>' + li([
@@ -3938,7 +3996,7 @@ var KPL_RULES = (function () {
       var v = String(ui.form.openLot || '').trim(); if (!v) return toast('Type a lot code first.', 'bad');
       var lot = v.split(' ')[0].toUpperCase();
       if (!S().players[lot]) {
-        var low = v.toLowerCase(), hits = S().lots.filter(function (l) { var p = S().players[l]; return (p.status === 'PENDING' || p.status === 'PASSED') && (p.name + ' ' + p.nickname).toLowerCase().indexOf(low) >= 0; });
+        var low = v.toLowerCase(), hits = S().lots.filter(function (l) { var p = S().players[l]; return (p.status === 'PENDING' || p.status === 'PASSED' || p.status === 'UNSOLD') && (p.name + ' ' + p.nickname).toLowerCase().indexOf(low) >= 0; });
         if (hits.length !== 1) return toast(hits.length ? hits.length + ' players match. Type the lot code.' : 'No unsold player matches "' + v + '".', 'bad');
         lot = hits[0];
       }
@@ -4027,8 +4085,11 @@ var KPL_RULES = (function () {
       });
     },
     pass: function () {
-      var s = S(), p = s.players[s.openLot];
-      confirmBox({ title: 'Pass this player?', body: '<p><b>' + esc(p.name) + '</b> comes back in the re-auction round at the end of this set, before the next set starts. A second pass is not allowed (D-01).</p>', ok: 'Pass', okClass: 'warn' }).then(function (yes) {
+      var s = S(), p = s.players[s.openLot], flex = K.isFlexSet(s, p.set);
+      if (p.round === 2 && flex) return confirmBox({ title: 'Leave this player unsold?', body: '<p><b>' + esc(p.name) + '</b> was not picked in the re-auction either. ' + esc(p.set) + ' has no minimum, so the player stays <b>unsold</b>. You can still open the player later from Open a specific lot.</p>', ok: 'Leave unsold', okClass: 'warn' }).then(function (yes) {
+        if (yes && run({ type: 'PASS' }).ok) afterSale();
+      });
+      confirmBox({ title: 'Pass this player?', body: '<p><b>' + esc(p.name) + '</b> comes back in the re-auction round at the end of this set, before the next set starts.' + (flex ? ' If nobody takes the player then either, the player stays unsold (' + esc(p.set) + ' has no minimum).' : ' A second pass is not allowed (D-01).') + '</p>', ok: 'Pass', okClass: 'warn' }).then(function (yes) {
         if (yes && run({ type: 'PASS' }).ok) afterSale();
       });
     },
@@ -4076,7 +4137,7 @@ var KPL_RULES = (function () {
       });
     },
     closeAuction: function () {
-      adminBox({ title: 'Close the auction', body: '<p>Close checks that every player is placed, every squad is full and every reconciliation check passes. Squads are then frozen.</p>', ok: 'Close auction', okClass: 'good' }).then(function (a) {
+      adminBox({ title: 'Close the auction', body: '<p>Close checks that every player is placed (spare players of a set with no minimum, such as Set D, stay unsold), every squad has its required players and every reconciliation check passes. Squads are then frozen.</p>', ok: 'Close auction', okClass: 'good' }).then(function (a) {
         if (!a) return;
         var r = run({ type: 'CLOSE', pin: a.pin, role: 'Admin' }, { quiet: true });
         if (r.ok) { toast('Auction closed. Download a backup and print the report.', 'good'); location.hash = '#report'; }
@@ -4097,14 +4158,26 @@ var KPL_RULES = (function () {
       var s = S(), u = builtinUpdate(s); if (!u) return;
       var parts = [];
       if (u.overs) parts.push('overs per innings ' + u.overs.from + ' to ' + u.overs.to);
+      u.rules.forEach(function (r) { parts.push(r.set + ' ' + (r.to === 0 ? 'up to ' + r.quota + ' per team, no minimum' : r.to + ' to ' + r.quota + ' per team')); });
       if (u.players) parts.push(seedDiffSummary(u.players));
       var sum = parts.join('; ');
       adminBox({ title: 'Apply season update', needReason: true, reasonDefault: 'Season update: ' + sum, ok: 'Apply update',
-        body: '<p>' + esc(sum) + '.</p><p class="muted">All sets must still match their slots. Owners stay with their teams. Icon chits can be recorded afterwards from the Console.</p>' }).then(function (a) {
+        body: '<p>' + esc(sum) + '.</p><p class="muted">Owners stay with their teams. Icon chits already recorded are recorded again for the same teams.</p>' }).then(function (a) {
         if (!a) return;
         var ok = true;
         if (u.overs) ok = run({ type: 'AMEND', field: 'oversPerInnings', value: u.overs.to, pin: a.pin, reason: a.reason, role: 'Admin' }).ok;
-        if (ok && u.players) ok = run({ type: 'UPDATE_PLAYERS', players: SEED.players, summary: seedDiffSummary(u.players), pin: a.pin, reason: a.reason, role: 'Admin' }).ok;
+        if (ok && (u.players || u.rules.length)) {
+          // keep chit allotments made before the update: undo them (latest first), update the list, record them again
+          var keep = S().sales.filter(function (x) { return x.status === 'ACTIVE'; }).map(function (x) { return { saleNo: x.saleNo, key: playerKey(S().players[x.lot]), team: x.team, method: x.method }; });
+          keep.slice().sort(function (x, y) { return y.saleNo - x.saleNo; }).forEach(function (x) { if (ok) ok = run({ type: 'REVERSE', saleNo: x.saleNo, pin: a.pin, reason: 'Season update: recorded again after the update', role: 'Admin' }).ok; });
+          var mins = null; u.rules.forEach(function (r) { mins = mins || {}; mins[r.set] = r.to; });
+          if (ok) ok = run({ type: 'UPDATE_PLAYERS', players: SEED.players, setMins: mins || undefined, summary: u.players ? seedDiffSummary(u.players) : 'Set rules', pin: a.pin, reason: a.reason, role: 'Admin' }).ok;
+          if (ok && keep.length) {
+            var s2 = S(), byKey = {}; s2.lots.forEach(function (l) { byKey[playerKey(s2.players[l])] = l; });
+            var list = keep.filter(function (x) { return byKey[x.key] && s2.sets[s2.players[byKey[x.key]].set].method === 'CHIT'; }).map(function (x) { return { lot: byKey[x.key], team: x.team }; });
+            if (list.length) ok = run({ type: 'PREDRAWN', list: list }).ok;
+          }
+        }
         if (ok) toast('Season updated (' + u.count + ' change' + (u.count > 1 ? 's' : '') + ').', 'good');
       });
     },

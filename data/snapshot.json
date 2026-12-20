@@ -14,37 +14,43 @@
    "name": "Owner",
    "base": 0,
    "quota": 1,
-   "method": "AUCTION"
+   "method": "AUCTION",
+   "min": 1
   },
   {
    "name": "Icon",
    "base": 0,
    "quota": 1,
-   "method": "CHIT"
+   "method": "CHIT",
+   "min": 1
   },
   {
    "name": "Set A",
    "base": 500,
    "quota": 1,
-   "method": "AUCTION"
+   "method": "AUCTION",
+   "min": 1
   },
   {
    "name": "Set B",
    "base": 400,
    "quota": 3,
-   "method": "AUCTION"
+   "method": "AUCTION",
+   "min": 3
   },
   {
    "name": "Set C",
    "base": 300,
    "quota": 4,
-   "method": "AUCTION"
+   "method": "AUCTION",
+   "min": 4
   },
   {
    "name": "Set D",
    "base": 200,
    "quota": 5,
-   "method": "AUCTION"
+   "method": "AUCTION",
+   "min": 0
   }
  ],
  "teams": [
@@ -1575,6 +1581,34 @@
    "nickname": "Kallan",
    "skill": "Bowler",
    "age": 18,
+   "set": "Set D",
+   "status": "PENDING",
+   "team": null,
+   "amount": null,
+   "role": null,
+   "jersey": null,
+   "saleNo": null
+  },
+  {
+   "lot": "D36",
+   "name": "Rahul Yadav",
+   "nickname": "Rahul Biggi",
+   "skill": "Batsman",
+   "age": 20,
+   "set": "Set D",
+   "status": "PENDING",
+   "team": null,
+   "amount": null,
+   "role": null,
+   "jersey": null,
+   "saleNo": null
+  },
+  {
+   "lot": "D37",
+   "name": "Pratik Sharma",
+   "nickname": "Sharma G",
+   "skill": "Batsman",
+   "age": 22,
    "set": "Set D",
    "status": "PENDING",
    "team": null,
