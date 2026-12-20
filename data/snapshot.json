@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T15:11:56.477Z",
+ "updatedAt": "2026-12-20T18:47:43.124Z",
  "status": "CLOSED",
  "season": {
   "name": "KPL Season 3",
@@ -130,7 +130,7 @@
    "status": "ASSIGNED",
    "team": "DPL",
    "amount": 0,
-   "role": null,
+   "role": "VC",
    "jersey": null,
    "saleNo": null
   },
@@ -144,7 +144,7 @@
    "status": "ASSIGNED",
    "team": "UPW",
    "amount": 0,
-   "role": null,
+   "role": "VC",
    "jersey": null,
    "saleNo": null
   },
@@ -256,7 +256,7 @@
    "status": "SOLD",
    "team": "DPL",
    "amount": 0,
-   "role": null,
+   "role": "C",
    "jersey": null,
    "saleNo": 6
   },
@@ -284,7 +284,7 @@
    "status": "SOLD",
    "team": "UPW",
    "amount": 0,
-   "role": null,
+   "role": "C",
    "jersey": null,
    "saleNo": 5
   },
