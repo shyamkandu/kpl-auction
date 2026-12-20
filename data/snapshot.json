@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T14:04:49.698Z",
+ "updatedAt": "2026-12-20T14:05:04.256Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -11,8 +11,8 @@
  },
  "live": {
   "lot": "C16",
-  "bid": 1000,
-  "leadingTeam": "DPL"
+  "bid": 1200,
+  "leadingTeam": "MMB"
  },
  "sets": [
   {
