@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T12:37:24.225Z",
+ "updatedAt": "2026-12-20T12:37:29.669Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -11,8 +11,8 @@
  },
  "live": {
   "lot": "A06",
-  "bid": 2100,
-  "leadingTeam": "MRI"
+  "bid": 2300,
+  "leadingTeam": "M59"
  },
  "sets": [
   {
