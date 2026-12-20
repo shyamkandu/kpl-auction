@@ -73,7 +73,7 @@ All auction data (season, sales, results, Admin PIN) is saved in the browser of 
 
 1. Open the admin app on the auction laptop and press Ctrl + Shift + R to load the latest version.
 2. Data page: Download backup.
-3. Click Board window, drag it to the projector and press Full screen. Until the auction starts it shows the Krishna Nagar Premier League banner, the team logos and a countdown to Sunday 20 December 2026, 5:00 PM (Indian time). After that time it shows "Auction will start soon".
+3. Click Board window, drag it to the projector and press Full screen. Until the auction starts it shows the Krishna Nagar Premier League banner, the team logos and a countdown to Sunday 20 December 2026, 6:00 PM (Indian time). After that time it shows "Auction will start soon".
 4. Setup page: Lock setup and start the auction (Admin PIN). The board switches to the auction screen.
 5. Console page: run the auction.
 6. Share the owners' page link on WhatsApp. It updates about 1 to 2 minutes after each change while the laptop is online.
