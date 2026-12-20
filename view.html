@@ -278,6 +278,73 @@ html.neon .fx.final{border:1px solid transparent;background:var(--glass) padding
 html.neon .themebtn{border-radius:999px;padding:7px 14px}
 }
 .themebtn{margin-top:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600}
+
+/* match rules page (shared look; classic and neon both read the same tokens) */
+.kr { --kr-out: #d7263d; --kr-safe: #138a52; --kr-runs: #b07800; --kr-nb: #c25e00; --kr-final: #24346b; max-width: 1120px; }
+.kr[lang="hi"], .kr [lang="hi"] { font-family: var(--font), "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif; }
+.kr-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin: 4px 0 18px; }
+.kr-season { font-weight: 700; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.kr-title { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 4.2vw, 44px); line-height: 1.05; letter-spacing: .01em; margin: 4px 0 8px; color: var(--ink); }
+.kr[lang="hi"] .kr-title { font-family: var(--font), "Nirmala UI", "Noto Sans Devanagari", sans-serif; font-weight: 800; }
+.kr-intro { margin: 0; max-width: 62ch; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.kr-sw { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); }
+.kr-lang { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-weight: 700; font-size: 13.5px; padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+.kr-lang.on { background: var(--ink); color: var(--surface); }
+.kr-grid { columns: 3 320px; column-gap: 14px; }
+.kr-grid > .kr-card { break-inside: avoid; margin-bottom: 14px; display: block; }
+.kr-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 12px; position: relative; overflow: hidden; }
+.kr-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--kr-acc, var(--blue)); }
+.kr-basics { --kr-acc: #2f6bff; } .kr-bowl { --kr-acc: #e5243b; } .kr-bat { --kr-acc: #f39c12; } .kr-net { --kr-acc: #12a372; } .kr-dress { --kr-acc: #8e44ad; } .kr-fair { --kr-acc: #c9a227; }
+.kr-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.kr-h svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--kr-acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kr-h h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: 0; text-transform: none; }
+.kr-tag { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; color: #fff; background: var(--kr-acc); }
+.kr ul { list-style: none; margin: 0; padding: 0; }
+.kr-i { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+.kr-h + ul > .kr-i:first-child, .kr-grp + .kr-i { border-top: 0; }
+.kr-t { flex: 1; min-width: 0; }
+.kr-t b { font-weight: 700; }
+.kr-n { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.kr-grp { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 12px 0 2px; border-top: 1px solid var(--line); }
+.kr-h + ul > .kr-grp:first-child { border-top: 0; padding-top: 2px; }
+.kr-m { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; position: relative; font-style: normal; }
+.kr-m.dot::after { content: ""; position: absolute; left: 6px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--kr-acc); }
+.kr-m.yes { background: color-mix(in srgb, var(--kr-safe) 16%, transparent); }
+.kr-m.yes::after { content: ""; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid var(--kr-safe); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.kr-m.no { background: color-mix(in srgb, var(--kr-out) 16%, transparent); }
+.kr-m.no::before, .kr-m.no::after { content: ""; position: absolute; left: 8px; top: 4px; width: 2px; height: 10px; border-radius: 1px; background: var(--kr-out); transform: rotate(45deg); }
+.kr-m.no::after { transform: rotate(-45deg); }
+.kr-o { flex: none; align-self: center; font-weight: 800; font-size: 12.5px; letter-spacing: .04em; padding: 4px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor; }
+.kr-o.out { color: var(--kr-out); background: color-mix(in srgb, var(--kr-out) 10%, transparent); }
+.kr-o.safe { color: var(--kr-safe); background: color-mix(in srgb, var(--kr-safe) 10%, transparent); }
+.kr-o.runs { color: var(--kr-runs); background: color-mix(in srgb, var(--kr-runs) 12%, transparent); }
+.kr-o.nb { color: var(--kr-nb); background: color-mix(in srgb, var(--kr-nb) 10%, transparent); }
+.kr-o.final { color: var(--kr-final); background: color-mix(in srgb, var(--kr-final) 10%, transparent); }
+.kr-net .kr-i { padding: 11px 0; }
+.kr-net .kr-o { font-size: 13.5px; padding: 5px 12px; }
+.kr-foot { margin-top: 16px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line-2); text-align: center; color: var(--ink-2); font-size: 15px; }
+.kr-foot b { color: var(--ink); }
+.kr-foot span { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-3); }
+@media (max-width: 560px) { .kr-card { padding: 14px 14px 10px; } .kr-i { font-size: 14px; } .kr-hero { align-items: flex-start; } }
+@media screen {
+  html.neon .kr { --kr-out: #ff5a85; --kr-safe: #3dffa2; --kr-runs: #ffd23d; --kr-nb: #ffb547; --kr-final: #8ff4ff; }
+  html.neon .kr-season { color: #ff6aa3; }
+  html.neon .kr-title { background: linear-gradient(180deg, #fff 30%, #b9f6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  html.neon .kr-sw { border: 1px solid transparent; background: linear-gradient(#0b1130, #0b1130) padding-box, linear-gradient(140deg, rgba(120, 240, 255, .55), rgba(255, 255, 255, .07) 40%, rgba(255, 64, 140, .45)) border-box; }
+  html.neon .kr-lang.on { background: linear-gradient(180deg, #8ff6ff, #2ee6ff); color: #03121a; }
+  html.neon .kr-card { border: 1px solid transparent; border-radius: 16px; background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--kr-acc) 16%, transparent), transparent 60%) padding-box, linear-gradient(180deg, rgba(22, 32, 72, .9), rgba(11, 17, 42, .95)) padding-box, linear-gradient(140deg, color-mix(in srgb, var(--kr-acc) 70%, #fff), rgba(255, 255, 255, .06) 40%, rgba(255, 255, 255, .04)) border-box; }
+  html.neon .kr-card::before { left: 16px; right: 16px; top: 0; bottom: auto; width: auto; height: 2px; border-radius: 2px; box-shadow: 0 0 12px var(--kr-acc); }
+  html.neon .kr-basics { --kr-acc: #4d8bff; } html.neon .kr-bowl { --kr-acc: #ff4d6d; } html.neon .kr-bat { --kr-acc: #ffb547; } html.neon .kr-net { --kr-acc: #3dffa2; } html.neon .kr-dress { --kr-acc: #c77dff; } html.neon .kr-fair { --kr-acc: #ffd23d; }
+  html.neon .kr-h svg { filter: drop-shadow(0 0 6px var(--kr-acc)); }
+  html.neon .kr-tag { color: #04081a; }
+  html.neon .kr-i, html.neon .kr-grp { border-top-color: rgba(130, 165, 255, .12); }
+  html.neon .kr-o { box-shadow: 0 0 14px -4px currentColor; }
+  html.neon .kr-foot { border: 1px solid transparent; background: linear-gradient(90deg, rgba(46, 230, 255, .08), rgba(255, 47, 125, .08)) padding-box, linear-gradient(#0b1130, #0b1130) padding-box, linear-gradient(90deg, rgba(46, 230, 255, .5), rgba(255, 47, 125, .5)) border-box; }
+}
+
+.kr .kr-title { text-transform: none; }
+html .kr .kr-h h3, html.neon .page .kr .kr-h h3 { letter-spacing: 0; text-transform: none; color: var(--ink); font-size: 17px; }
+@media print { .kr-sw { display: none; } .kr-card { break-inside: avoid; } }
 </style></head>
 <body>
 <header class="top"><div class="top-in">
@@ -290,10 +357,121 @@ html.neon .themebtn{border-radius:999px;padding:7px 14px}
 <nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
 <main id="app"><div class="card empty">Loading...</div></main>
 <footer>Read-only view. Refreshes by itself every 30 seconds.<br><button class="themebtn" id="themebtn" type="button"></button></footer>
+<script>/* KPL Season 3 match rules and regulations (English and Hindi). Shared by the admin app and the owners page. */
+var KPL_RULES = (function () {
+  // item: [kind, label, text, outcome, note]; kind: info | yes | no | grp (small group heading)
+  var R = {
+    en: {
+      tab: 'Rules', title: 'Match Rules and Regulations', season: 'KPL Season 3',
+      intro: 'Let\u2019s keep it fun, fair, and easy to follow! Here\u2019s a quick breakdown of the rules. Read carefully and play with good spirit!',
+      outro: ['Let\u2019s make KPL S3 the best yet!', 'Play hard, play fair, and enjoy!', 'Questions? Ask before the match!'],
+      sections: [
+        { k: 'basics', h: 'Match basics', items: [
+          ['yes', 'Format', '4-over match (each team bowls 4 overs).'],
+          ['yes', 'Bowlers', 'Must use 4 different bowlers (overs may be reduced if needed).'],
+          ['yes', 'Toss and timing', 'Teams must be ready 15 mins before their match (toss happens during the innings break of the current game).']] },
+        { k: 'bowl', h: 'Bowling rules', items: [
+          ['no', '', 'No sidearm bowling (only standard action allowed).'],
+          ['grp', 'Crease / box rule'],
+          ['info', '', 'Bowler must deliver from the marked box.'],
+          ['info', '', 'Foot over the line', 'No Ball', 'Even if just touching.']] },
+        { k: 'bat', h: 'Batting and extras', items: [
+          ['grp', 'Crease / box rule'],
+          ['info', '', 'The batsman must remain inside the crease until the bowler releases the ball from their hand.'],
+          ['info', '', 'Only after the ball is released, the batsman is allowed to move forward or step out of the crease.'],
+          ['yes', 'Extras allowed', 'Byes, leg byes, overthrows.'],
+          ['grp', 'No-ball rules'],
+          ['yes', '', 'Runs scored off a no-ball count.'],
+          ['info', '', 'Run-outs and stumpings on a no-ball', 'OUT', 'Ball still counts.'],
+          ['grp', 'Wide ball rules'],
+          ['info', '', 'Stumping on a wide', 'OUT', 'Ball counts + runs scored.']] },
+        { k: 'net', h: 'Net rules', tag: 'Important', items: [
+          ['info', '', 'Side net hit', 'NOT OUT'],
+          ['info', '', 'Upper net hit and caught', 'OUT'],
+          ['info', '', 'Ball goes from upper net to front net', '4 runs'],
+          ['info', '', 'Straight net (back net) hit', '6 runs']] },
+        { k: 'dress', h: 'Dress code', tag: 'Mandatory', items: [
+          ['yes', '', 'Team jerseys and tracks must be worn by all 10 playing members.']] },
+        { k: 'fair', h: 'Umpire and fair play', items: [
+          ['info', '', 'Umpire\u2019s decision', 'FINAL', 'No arguments.'],
+          ['yes', '', 'Sportsmanship first!'],
+          ['no', '', 'No verbal or physical abuse. Play with respect.'],
+          ['info', '', 'Any extra rules will be explained on the ground if needed.']] }
+      ]
+    },
+    hi: {
+      tab: 'Rules', title: 'Match Rules \u0914\u0930 Regulations', season: 'KPL Season 3',
+      intro: '\u0916\u0947\u0932 \u0915\u094b fun, fair \u0914\u0930 \u0906\u0938\u093e\u0928 \u0930\u0916\u0947\u0902! \u0928\u0940\u091a\u0947 rules \u0927\u094d\u092f\u093e\u0928 \u0938\u0947 \u092a\u0922\u093c\u0947\u0902 \u0914\u0930 \u0905\u091a\u094d\u091b\u0940 spirit \u0915\u0947 \u0938\u093e\u0925 \u0916\u0947\u0932\u0947\u0902!',
+      outro: ['KPL S3 \u0915\u094b \u0938\u092c\u0938\u0947 best \u092c\u0928\u093e\u0924\u0947 \u0939\u0948\u0902!', 'Play hard, play fair, \u0914\u0930 enjoy \u0915\u0930\u0947\u0902!', '\u0915\u094b\u0908 question \u0939\u0948? Match \u0938\u0947 \u092a\u0939\u0932\u0947 \u092a\u0942\u091b \u0932\u0947\u0902!'],
+      sections: [
+        { k: 'basics', h: 'Match Basics', items: [
+          ['yes', 'Format', '4-over match (\u0939\u0930 team 4 overs bowl \u0915\u0930\u0947\u0917\u0940)'],
+          ['yes', 'Bowlers', '4 \u0905\u0932\u0917-\u0905\u0932\u0917 bowlers \u0938\u0947 bowling \u0915\u0930\u093e\u0928\u0940 \u0939\u094b\u0917\u0940 (\u091c\u0930\u0942\u0930\u0924 \u092a\u0921\u093c\u0928\u0947 \u092a\u0930 overs \u0915\u092e \u0939\u094b \u0938\u0915\u0924\u0947 \u0939\u0948\u0902)'],
+          ['yes', 'Toss & Timing', 'Teams \u0915\u094b \u0905\u092a\u0928\u0947 match \u0938\u0947 15 \u092e\u093f\u0928\u091f \u092a\u0939\u0932\u0947 ready \u0930\u0939\u0928\u093e \u0939\u094b\u0917\u093e (Toss current match \u0915\u0940 innings break \u092e\u0947\u0902 \u0939\u094b\u0917\u093e)']] },
+        { k: 'bowl', h: 'Bowling Rules', items: [
+          ['no', '', 'Sidearm bowling allowed \u0928\u0939\u0940\u0902 \u0939\u0948 (sirf standard bowling action allowed \u0939\u0948)'],
+          ['grp', 'Crease / Box Rule'],
+          ['info', '', 'Bowler \u0915\u094b marked box \u0915\u0947 \u0905\u0902\u0926\u0930 \u0938\u0947 \u0939\u0940 ball deliver \u0915\u0930\u0928\u0940 \u0939\u094b\u0917\u0940'],
+          ['info', '', 'Line \u0915\u0947 \u090a\u092a\u0930 foot \u0906\u092f\u093e (touch \u092d\u0940 \u0915\u093f\u092f\u093e)', 'No Ball']] },
+        { k: 'bat', h: 'Batting & Extras', items: [
+          ['grp', 'Crease / Box Rule'],
+          ['info', '', 'Batsman \u0915\u094b ball release \u0939\u094b\u0928\u0947 \u0924\u0915 crease \u0915\u0947 \u0905\u0902\u0926\u0930 \u0930\u0939\u0928\u093e \u0939\u094b\u0917\u093e'],
+          ['info', '', 'Ball release \u0939\u094b\u0928\u0947 \u0915\u0947 \u092c\u093e\u0926 \u0939\u0940 batsman \u0906\u0917\u0947 \u0906 \u0938\u0915\u0924\u093e \u0939\u0948 \u092f\u093e crease \u0938\u0947 \u092c\u093e\u0939\u0930 \u091c\u093e \u0938\u0915\u0924\u093e \u0939\u0948'],
+          ['yes', 'Extras allowed', 'Byes, Leg Byes, Overthrows'],
+          ['grp', 'No-Ball Rules'],
+          ['yes', '', 'No-ball \u092a\u0930 \u092c\u0928\u0947 runs count \u0939\u094b\u0902\u0917\u0947'],
+          ['info', '', 'No-ball \u092a\u0930 Run-out / Stumping', 'OUT', 'Ball count \u0939\u094b\u0917\u0940'],
+          ['grp', 'Wide Ball Rules'],
+          ['info', '', 'Wide \u092a\u0930 Stumping', 'OUT', 'Ball count \u0939\u094b\u0917\u0940 + runs count \u0939\u094b\u0902\u0917\u0947']] },
+        { k: 'net', h: 'Net Rules', tag: 'Important', items: [
+          ['info', '', 'Side net hit', 'NOT OUT'],
+          ['info', '', 'Upper net hit & caught', 'OUT'],
+          ['info', '', 'Ball upper net \u0938\u0947 front net \u091c\u093e\u090f', '4 runs'],
+          ['info', '', 'Straight net (back net) hit', '6 runs']] },
+        { k: 'dress', h: 'Dress Code', tag: 'Mandatory', items: [
+          ['yes', '', '\u0938\u092d\u0940 10 playing members \u0915\u0947 \u0932\u093f\u090f team jersey \u0914\u0930 tracks \u092a\u0939\u0928\u0928\u093e compulsory \u0939\u0948']] },
+        { k: 'fair', h: 'Umpire & Fair Play', items: [
+          ['info', '', 'Umpire \u0915\u093e decision', 'FINAL', '\u0915\u094b\u0908 argument \u0928\u0939\u0940\u0902'],
+          ['yes', '', 'Sportsmanship \u0938\u092c\u0938\u0947 \u092a\u0939\u0932\u0947'],
+          ['no', '', 'Verbal \u092f\u093e physical abuse allowed \u0928\u0939\u0940\u0902 \u0939\u0948, respect \u0915\u0947 \u0938\u093e\u0925 \u0916\u0947\u0932\u0947\u0902'],
+          ['info', '', '\u0905\u0917\u0930 \u091c\u0930\u0942\u0930\u0924 \u092a\u0921\u093c\u0940 \u0924\u094b extra rules ground \u092a\u0930 explain \u0915\u093f\u090f \u091c\u093e\u090f\u0902\u0917\u0947']] }
+      ]
+    }
+  };
+  var ICON = {
+    basics: '<path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0z"/><path d="M12 7v5l3 2"/>',
+    bowl: '<circle cx="12" cy="12" r="8"/><path d="M7 6.5c2.5 2.5 2.5 8.5 0 11M17 6.5c-2.5 2.5-2.5 8.5 0 11"/>',
+    bat: '<path d="M14.5 4.5l5 5-9 9a2 2 0 0 1-2.8 0l-2.2-2.2a2 2 0 0 1 0-2.8z"/><path d="M4 20l2.5-2.5"/>',
+    net: '<path d="M4 4h16v16H4z"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>',
+    dress: '<path d="M9 3l-5 3 2 4 2-1v12h8V9l2 1 2-4-5-3a3 3 0 0 1-6 0z"/>',
+    fair: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>'
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function oc(o) { return /NOT OUT/.test(o) ? 'safe' : /OUT/.test(o) ? 'out' : /run/i.test(o) ? 'runs' : /FINAL/.test(o) ? 'final' : 'nb'; }
+  function item(x) {
+    if (x[0] === 'grp') return '<li class="kr-grp">' + esc(x[1]) + '</li>';
+    var mark = x[0] === 'yes' ? '<i class="kr-m yes" aria-label="Allowed"></i>' : x[0] === 'no' ? '<i class="kr-m no" aria-label="Not allowed"></i>' : '<i class="kr-m dot"></i>';
+    return '<li class="kr-i' + (x[3] ? ' has-o' : '') + '">' + mark + '<div class="kr-t">' + (x[1] ? '<b>' + esc(x[1]) + ':</b> ' : '') + esc(x[2]) +
+      (x[4] ? '<span class="kr-n">' + esc(x[4]) + '</span>' : '') + '</div>' + (x[3] ? '<span class="kr-o ' + oc(x[3]) + '">' + esc(x[3]) + '</span>' : '') + '</li>';
+  }
+  function html(lang, actAttr) {
+    var L = R[lang] || R.en;
+    function sw(code, label) { return '<button type="button" class="kr-lang' + ((R[lang] ? lang : 'en') === code ? ' on' : '') + '" ' + actAttr + ' data-lang="' + code + '" lang="' + code + '">' + label + '</button>'; }
+    return '<div class="kr" lang="' + (L === R.hi ? 'hi' : 'en') + '"><div class="kr-hero"><div><div class="kr-season">' + esc(L.season) + '</div><h2 class="kr-title">' + esc(L.title) + '</h2><p class="kr-intro">' + esc(L.intro) + '</p></div>' +
+      '<div class="kr-sw" role="group" aria-label="Language">' + sw('en', 'English') + sw('hi', '\u0939\u093f\u0902\u0926\u0940') + '</div></div>' +
+      '<div class="kr-grid">' + L.sections.map(function (s) {
+        return '<section class="kr-card kr-' + s.k + '"><div class="kr-h"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[s.k] + '</svg><h3>' + esc(s.h) + '</h3>' + (s.tag ? '<span class="kr-tag">' + esc(s.tag) + '</span>' : '') + '</div><ul>' + s.items.map(item).join('') + '</ul></section>';
+      }).join('') + '</div><div class="kr-foot"><b>' + esc(L.outro[0]) + '</b> ' + esc(L.outro[1]) + '<span>' + esc(L.outro[2]) + '</span></div></div>';
+  }
+  function lang() { try { return localStorage.getItem('kpl.rulesLang') || 'en'; } catch (e) { return 'en'; } }
+  function setLang(v) { try { localStorage.setItem('kpl.rulesLang', v === 'hi' ? 'hi' : 'en'); } catch (e) {} }
+  return { data: R, html: html, lang: lang, setLang: setLang };
+})();
+</script>
 <script>(function(){var b=document.getElementById('themebtn'),h=document.documentElement;function lab(){b.textContent=h.classList.contains('neon')?'Switch to Classic look':'Switch to Neon look'}lab();b.onclick=function(){var on=!h.classList.contains('neon');h.classList.toggle('neon',on);try{localStorage.setItem('kplview.theme',on?'neon':'classic')}catch(e){}lab()}})();</script>
 <script>
 (function () {
-  var TABS = [['live', 'Live'], ['points', 'Points table'], ['squads', 'Squads'], ['teams', 'Teams'], ['players', 'Players'], ['fixtures', 'Fixtures']];
+  var TABS = [['live', 'Live'], ['points', 'Points table'], ['squads', 'Squads'], ['teams', 'Teams'], ['players', 'Players'], ['fixtures', 'Fixtures'], ['rules', 'Rules']];
   var SET_COLORS = { 'Owner': '#0e1946', 'Icon': '#d99a00', 'Set A': '#7c3aed', 'Set B': '#2563eb', 'Set C': '#0d9488', 'Set D': '#475569' };
   var PALETTE = ['#7c3aed', '#2563eb', '#0d9488', '#475569', '#c2410c', '#be185d', '#4d7c0f'];
   var LOGOS = ['DPL', 'UPW', 'APT', 'RNL', 'MRI', 'M59', 'MMB'];
@@ -344,6 +522,7 @@ html.neon .themebtn{border-radius:999px;padding:7px 14px}
   function draw() {
     tabs(); head();
     var a = document.getElementById('app'), y = window.scrollY, f = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null;
+    if (ui.tab === 'rules') { a.innerHTML = V.rules(); window.scrollTo(0, y); return; }
     if (!D) { a.innerHTML = '<div class="card empty"><div class="disp" style="font-size:24px;color:var(--ink)">No data yet</div><p>' + esc(fail || 'Loading...') + '</p></div>'; return; }
     a.innerHTML = (fail ? '<div class="banner bad">' + esc(fail) + '</div>' : '') + V[ui.tab]();
     window.scrollTo(0, y);
@@ -352,6 +531,7 @@ html.neon .themebtn{border-radius:999px;padding:7px 14px}
   }
 
   var V = {};
+  V.rules = function () { return KPL_RULES.html(KPL_RULES.lang(), 'data-lang-btn'); };
   V.live = function () {
     var h = champHtml() + '<div class="grid g-live"><div>';
     if (D.live) {
@@ -437,6 +617,7 @@ html.neon .themebtn{border-radius:999px;padding:7px 14px}
     }).join('') + '</div>';
   }
 
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-lang-btn]'); if (!b) return; KPL_RULES.setLang(b.getAttribute('data-lang')); draw(); });
   document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; ui.tab = b.getAttribute('data-t'); history.replaceState(null, '', '#' + ui.tab); window.scrollTo(0, 0); draw(); });
   document.getElementById('app').addEventListener('click', function (e) {
     var b = e.target.closest('[data-f]'); if (b) { ui[b.getAttribute('data-f')] = b.getAttribute('data-v'); draw(); return; }

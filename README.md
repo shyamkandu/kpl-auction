@@ -46,6 +46,10 @@ Icon chits drawn before the auction:
 | DP Lover's | Shubham Gupta (I06) |
 | APT Warriors | Yash Bhardwaj (I07) |
 
+## Match rules and regulations
+
+Shown on the **Rules** tab of the owners page (view.html#rules) and on **Match rules** in the admin app menu, in English and Hindi (switch at the top right of the page; the choice is remembered on each device). The page works even before any auction data is published. To change the wording, edit the `KPL_RULES` block in both index.html and view.html.
+
 ## Important: where the data lives
 
 All auction data (season, sales, results, Admin PIN) is saved in the browser of the laptop you use for the admin app. It is not on GitHub and not on any server.
