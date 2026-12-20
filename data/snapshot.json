@@ -1,57 +1,44 @@
 {
  "format": 1,
- "practice": false,
- "updatedAt": "2026-12-20T11:33:00.089Z",
+ "updatedAt": "2026-12-20T11:34:56.428Z",
  "status": "SETUP",
  "season": {
   "name": "KPL Season 3",
   "purse": 10000,
   "squadSize": 15,
-  "overs": 10
+  "overs": 4
  },
  "live": null,
  "sets": [
   {
    "name": "Owner",
    "base": 0,
-   "quota": 1,
-   "min": 1,
-   "method": "AUCTION"
+   "quota": 1
   },
   {
    "name": "Icon",
    "base": 0,
-   "quota": 1,
-   "min": 1,
-   "method": "CHIT"
+   "quota": 1
   },
   {
    "name": "Set A",
    "base": 500,
-   "quota": 1,
-   "min": 1,
-   "method": "AUCTION"
+   "quota": 1
   },
   {
    "name": "Set B",
    "base": 400,
-   "quota": 3,
-   "min": 3,
-   "method": "AUCTION"
+   "quota": 3
   },
   {
    "name": "Set C",
    "base": 300,
-   "quota": 4,
-   "min": 4,
-   "method": "AUCTION"
+   "quota": 4
   },
   {
    "name": "Set D",
    "base": 200,
-   "quota": 5,
-   "min": 5,
-   "method": "AUCTION"
+   "quota": 5
   }
  ],
  "teams": [
@@ -1592,66 +1579,6 @@
   }
  ],
  "sales": [],
- "playoffs": {
-  "champion": null,
-  "runnerUp": null,
-  "seeded": false,
-  "top": [],
-  "matches": [
-   {
-    "no": 22,
-    "stage": "Q1",
-    "label": "Qualifier 1",
-    "note": "1st v 2nd. Winner goes to the Final.",
-    "t1": null,
-    "t2": null,
-    "from": [
-     "1st in the league",
-     "2nd in the league"
-    ],
-    "result": null
-   },
-   {
-    "no": 23,
-    "stage": "EL",
-    "label": "Eliminator",
-    "note": "3rd v 4th. Loser is out.",
-    "t1": null,
-    "t2": null,
-    "from": [
-     "3rd in the league",
-     "4th in the league"
-    ],
-    "result": null
-   },
-   {
-    "no": 24,
-    "stage": "Q2",
-    "label": "Qualifier 2",
-    "note": "Loser of Qualifier 1 v winner of the Eliminator.",
-    "t1": null,
-    "t2": null,
-    "from": [
-     "Loser of Qualifier 1",
-     "Winner of Eliminator"
-    ],
-    "result": null
-   },
-   {
-    "no": 25,
-    "stage": "F",
-    "label": "Final",
-    "note": "Winner of Qualifier 1 v winner of Qualifier 2.",
-    "t1": null,
-    "t2": null,
-    "from": [
-     "Winner of Qualifier 1",
-     "Winner of Qualifier 2"
-    ],
-    "result": null
-   }
-  ]
- },
  "fixtures": [
   {
    "no": 1,
