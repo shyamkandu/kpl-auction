@@ -1,13 +1,13 @@
 {
  "format": 1,
  "practice": true,
- "updatedAt": "2026-12-20T10:24:04.975Z",
+ "updatedAt": "2026-12-20T10:25:44.570Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
   "purse": 10000,
   "squadSize": 15,
-  "overs": 10
+  "overs": 4
  },
  "live": {
   "lot": "A03",
