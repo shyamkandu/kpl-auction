@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T14:41:29.713Z",
+ "updatedAt": "2026-12-20T14:41:44.269Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,7 +10,7 @@
   "overs": 4
  },
  "live": {
-  "lot": "D11",
+  "lot": "D23",
   "bid": 200,
   "leadingTeam": null
  },
@@ -1181,7 +1181,7 @@
    "skill": "All Rounder",
    "age": 49,
    "set": "Set D",
-   "status": "OPEN",
+   "status": "PASSED",
    "team": null,
    "amount": null,
    "role": null,
@@ -1195,7 +1195,7 @@
    "skill": "All Rounder",
    "age": 17,
    "set": "Set D",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
