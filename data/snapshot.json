@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T13:22:29.683Z",
+ "updatedAt": "2026-12-20T13:22:44.241Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -11,8 +11,8 @@
  },
  "live": {
   "lot": "B20",
-  "bid": 900,
-  "leadingTeam": "MMB"
+  "bid": 1100,
+  "leadingTeam": "APT"
  },
  "sets": [
   {
