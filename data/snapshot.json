@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T14:39:09.713Z",
+ "updatedAt": "2026-12-20T14:39:24.269Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "D05",
-  "bid": 250,
-  "leadingTeam": "DPL"
+  "lot": "D13",
+  "bid": 200,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -64,9 +64,9 @@
    "name": "DP Lover's",
    "color": "#e0218a",
    "owner": "O01",
-   "players": 10,
-   "spent": 8900,
-   "remaining": 1100
+   "players": 11,
+   "spent": 9150,
+   "remaining": 850
   },
   {
    "id": "UPW",
@@ -1111,12 +1111,12 @@
    "skill": "All Rounder",
    "age": 26,
    "set": "Set D",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "DPL",
+   "amount": 250,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 64
   },
   {
    "lot": "D13",
@@ -1125,7 +1125,7 @@
    "skill": "Batsman",
    "age": 28,
    "set": "Set D",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -2064,6 +2064,13 @@
    "team": "MRI",
    "amount": 300,
    "at": "2026-12-20T14:29:59.094Z"
+  },
+  {
+   "no": 64,
+   "lot": "D05",
+   "team": "DPL",
+   "amount": 250,
+   "at": "2026-12-20T14:39:10.271Z"
   }
  ],
  "playoffs": {
