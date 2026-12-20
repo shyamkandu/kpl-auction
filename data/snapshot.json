@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T13:52:09.695Z",
+ "updatedAt": "2026-12-20T13:52:24.252Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "C03",
-  "bid": 350,
-  "leadingTeam": "MMB"
+  "lot": "C13",
+  "bid": 300,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -118,9 +118,9 @@
    "name": "Marol Master Blasters",
    "color": "#0891b2",
    "owner": "O07",
-   "players": 6,
-   "spent": 4400,
-   "remaining": 5600
+   "players": 7,
+   "spent": 4750,
+   "remaining": 5250
   }
  ],
  "players": [
@@ -817,12 +817,12 @@
    "skill": "Bowler",
    "age": 17,
    "set": "Set C",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "MMB",
+   "amount": 350,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 40
   },
   {
    "lot": "C13",
@@ -831,7 +831,7 @@
    "skill": "Batsman",
    "age": 25,
    "set": "Set C",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -1896,6 +1896,13 @@
    "team": "M59",
    "amount": 500,
    "at": "2026-12-20T13:50:00.452Z"
+  },
+  {
+   "no": 40,
+   "lot": "C03",
+   "team": "MMB",
+   "amount": 350,
+   "at": "2026-12-20T13:52:15.540Z"
   }
  ],
  "playoffs": {
