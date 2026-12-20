@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T14:59:09.718Z",
+ "updatedAt": "2026-12-20T14:59:24.275Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "D22",
-  "bid": 250,
-  "leadingTeam": "UPW"
+  "lot": "D31",
+  "bid": 200,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -73,9 +73,9 @@
    "name": "UP Warriors",
    "color": "#e23b22",
    "owner": "O02",
-   "players": 11,
-   "spent": 9250,
-   "remaining": 750
+   "players": 12,
+   "spent": 9500,
+   "remaining": 500
   },
   {
    "id": "APT",
@@ -1559,12 +1559,12 @@
    "skill": "All Rounder",
    "age": 25,
    "set": "Set D",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "UPW",
+   "amount": 250,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 82
   },
   {
    "lot": "D31",
@@ -1573,7 +1573,7 @@
    "skill": "All Rounder",
    "age": 25,
    "set": "Set D",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -2190,6 +2190,13 @@
    "team": "M59",
    "amount": 250,
    "at": "2026-12-20T14:58:25.896Z"
+  },
+  {
+   "no": 82,
+   "lot": "D22",
+   "team": "UPW",
+   "amount": 250,
+   "at": "2026-12-20T14:59:10.880Z"
   }
  ],
  "playoffs": {
