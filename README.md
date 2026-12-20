@@ -82,7 +82,7 @@ All auction data (season, sales, results, Admin PIN) is saved in the browser of 
 | B | Back to base price |
 | 1 to 7 | Pick the bidding team |
 | S | Sold (confirm with Enter) |
-| P | Pass (unsold in round 1, comes back in round 2) |
+| P | Pass (unsold in round 1; comes back at the end of the same set, before the next set starts) |
 | U | Undo the last sale |
 | Esc | Close a dialog |
 
