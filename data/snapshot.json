@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T12:37:49.669Z",
+ "updatedAt": "2026-12-20T12:38:09.668Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "A06",
-  "bid": 2700,
-  "leadingTeam": "M59"
+  "lot": "A04",
+  "bid": 500,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -109,9 +109,9 @@
    "name": "M59 Yoddha's",
    "color": "#f97316",
    "owner": "O06",
-   "players": 2,
-   "spent": 0,
-   "remaining": 10000
+   "players": 3,
+   "spent": 2700,
+   "remaining": 7300
   },
   {
    "id": "MMB",
@@ -355,12 +355,12 @@
    "skill": "All Rounder",
    "age": 19,
    "set": "Set A",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "M59",
+   "amount": 2700,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 10
   },
   {
    "lot": "A04",
@@ -369,7 +369,7 @@
    "skill": "Batsman",
    "age": 17,
    "set": "Set A",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -1686,6 +1686,13 @@
    "team": "RNL",
    "amount": 1800,
    "at": "2026-12-20T12:34:57.104Z"
+  },
+  {
+   "no": 10,
+   "lot": "A06",
+   "team": "M59",
+   "amount": 2700,
+   "at": "2026-12-20T12:38:06.753Z"
   }
  ],
  "playoffs": {
