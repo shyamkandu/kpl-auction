@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T13:17:49.682Z",
+ "updatedAt": "2026-12-20T13:18:24.239Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,7 +10,7 @@
   "overs": 4
  },
  "live": {
-  "lot": "B11",
+  "lot": "B16",
   "bid": 400,
   "leadingTeam": null
  },
@@ -649,7 +649,7 @@
    "skill": "Batsman",
    "age": 29,
    "set": "Set B",
-   "status": "OPEN",
+   "status": "PASSED",
    "team": null,
    "amount": null,
    "role": null,
@@ -663,7 +663,7 @@
    "skill": "Bowler",
    "age": 21,
    "set": "Set B",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
