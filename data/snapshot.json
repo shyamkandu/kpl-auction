@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T12:25:29.666Z",
+ "updatedAt": "2026-12-20T12:26:24.223Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -60,7 +60,7 @@
    "name": "DP Lover's",
    "color": "#e0218a",
    "owner": "O01",
-   "players": 1,
+   "players": 2,
    "spent": 0,
    "remaining": 10000
   },
@@ -69,7 +69,7 @@
    "name": "UP Warriors",
    "color": "#e23b22",
    "owner": "O02",
-   "players": 1,
+   "players": 2,
    "spent": 0,
    "remaining": 10000
   },
@@ -78,7 +78,7 @@
    "name": "APT Warriors",
    "color": "#7c3aed",
    "owner": "O03",
-   "players": 1,
+   "players": 2,
    "spent": 0,
    "remaining": 10000
   },
@@ -87,7 +87,7 @@
    "name": "Ranchi Lions",
    "color": "#d6a10a",
    "owner": "O04",
-   "players": 1,
+   "players": 2,
    "spent": 0,
    "remaining": 10000
   },
@@ -96,7 +96,7 @@
    "name": "Marol Indians",
    "color": "#1d4ed8",
    "owner": "O05",
-   "players": 1,
+   "players": 2,
    "spent": 0,
    "remaining": 10000
   },
@@ -105,7 +105,7 @@
    "name": "M59 Yoddha's",
    "color": "#f97316",
    "owner": "O06",
-   "players": 1,
+   "players": 2,
    "spent": 0,
    "remaining": 10000
   },
@@ -114,7 +114,7 @@
    "name": "Marol Master Blasters",
    "color": "#0891b2",
    "owner": "O07",
-   "players": 1,
+   "players": 2,
    "spent": 0,
    "remaining": 10000
   }
@@ -225,12 +225,12 @@
    "skill": "All Rounder",
    "age": 37,
    "set": "Icon",
-   "status": "PENDING",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "M59",
+   "amount": 0,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 2
   },
   {
    "lot": "I07",
@@ -239,12 +239,12 @@
    "skill": "All Rounder",
    "age": 21,
    "set": "Icon",
-   "status": "PENDING",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "APT",
+   "amount": 0,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 7
   },
   {
    "lot": "I06",
@@ -253,12 +253,12 @@
    "skill": "All Rounder",
    "age": 26,
    "set": "Icon",
-   "status": "PENDING",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "DPL",
+   "amount": 0,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 6
   },
   {
    "lot": "I03",
@@ -267,12 +267,12 @@
    "skill": "All Rounder",
    "age": 22,
    "set": "Icon",
-   "status": "PENDING",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "MMB",
+   "amount": 0,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 3
   },
   {
    "lot": "I05",
@@ -281,12 +281,12 @@
    "skill": "All Rounder",
    "age": 25,
    "set": "Icon",
-   "status": "PENDING",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "UPW",
+   "amount": 0,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 5
   },
   {
    "lot": "I01",
@@ -295,12 +295,12 @@
    "skill": "All Rounder",
    "age": 21,
    "set": "Icon",
-   "status": "PENDING",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "MRI",
+   "amount": 0,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 1
   },
   {
    "lot": "I04",
@@ -309,12 +309,12 @@
    "skill": "All Rounder",
    "age": 22,
    "set": "Icon",
-   "status": "PENDING",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "RNL",
+   "amount": 0,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 4
   },
   {
    "lot": "A05",
@@ -1619,7 +1619,57 @@
    "saleNo": null
   }
  ],
- "sales": [],
+ "sales": [
+  {
+   "no": 1,
+   "lot": "I01",
+   "team": "MRI",
+   "amount": 0,
+   "at": "2026-12-20T12:26:18.892Z"
+  },
+  {
+   "no": 2,
+   "lot": "I02",
+   "team": "M59",
+   "amount": 0,
+   "at": "2026-12-20T12:26:18.892Z"
+  },
+  {
+   "no": 3,
+   "lot": "I03",
+   "team": "MMB",
+   "amount": 0,
+   "at": "2026-12-20T12:26:18.892Z"
+  },
+  {
+   "no": 4,
+   "lot": "I04",
+   "team": "RNL",
+   "amount": 0,
+   "at": "2026-12-20T12:26:18.892Z"
+  },
+  {
+   "no": 5,
+   "lot": "I05",
+   "team": "UPW",
+   "amount": 0,
+   "at": "2026-12-20T12:26:18.892Z"
+  },
+  {
+   "no": 6,
+   "lot": "I06",
+   "team": "DPL",
+   "amount": 0,
+   "at": "2026-12-20T12:26:18.892Z"
+  },
+  {
+   "no": 7,
+   "lot": "I07",
+   "team": "APT",
+   "amount": 0,
+   "at": "2026-12-20T12:26:18.892Z"
+  }
+ ],
  "playoffs": {
   "champion": null,
   "runnerUp": null,
