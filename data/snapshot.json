@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T13:44:09.690Z",
+ "updatedAt": "2026-12-20T13:44:24.249Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "C25",
-  "bid": 350,
-  "leadingTeam": "MRI"
+  "lot": "C01",
+  "bid": 300,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -100,9 +100,9 @@
    "name": "Marol Indians",
    "color": "#1d4ed8",
    "owner": "O05",
-   "players": 6,
-   "spent": 5550,
-   "remaining": 4450
+   "players": 7,
+   "spent": 5900,
+   "remaining": 4100
   },
   {
    "id": "M59",
@@ -719,12 +719,12 @@
    "skill": "All Rounder",
    "age": 22,
    "set": "Set C",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "MRI",
+   "amount": 350,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 36
   },
   {
    "lot": "C01",
@@ -733,7 +733,7 @@
    "skill": "Batsman",
    "age": 18,
    "set": "Set C",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -1868,6 +1868,13 @@
    "team": "MMB",
    "amount": 400,
    "at": "2026-12-20T13:25:57.943Z"
+  },
+  {
+   "no": 36,
+   "lot": "C25",
+   "team": "MRI",
+   "amount": 350,
+   "at": "2026-12-20T13:44:16.670Z"
   }
  ],
  "playoffs": {
