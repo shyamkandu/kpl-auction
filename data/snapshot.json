@@ -1,7 +1,7 @@
 {
  "format": 1,
  "practice": false,
- "updatedAt": "2026-12-20T14:43:09.714Z",
+ "updatedAt": "2026-12-20T14:43:24.271Z",
  "status": "LIVE",
  "season": {
   "name": "KPL Season 3",
@@ -10,9 +10,9 @@
   "overs": 4
  },
  "live": {
-  "lot": "D23",
-  "bid": 850,
-  "leadingTeam": "APT"
+  "lot": "D30",
+  "bid": 200,
+  "leadingTeam": null
  },
  "sets": [
   {
@@ -82,9 +82,9 @@
    "name": "APT Warriors",
    "color": "#7c3aed",
    "owner": "O03",
-   "players": 11,
-   "spent": 7850,
-   "remaining": 2150
+   "players": 12,
+   "spent": 8700,
+   "remaining": 1300
   },
   {
    "id": "RNL",
@@ -1195,12 +1195,12 @@
    "skill": "All Rounder",
    "age": 17,
    "set": "Set D",
-   "status": "OPEN",
-   "team": null,
-   "amount": null,
+   "status": "SOLD",
+   "team": "APT",
+   "amount": 850,
    "role": null,
    "jersey": null,
-   "saleNo": null
+   "saleNo": 67
   },
   {
    "lot": "D30",
@@ -1209,7 +1209,7 @@
    "skill": "All Rounder",
    "age": 28,
    "set": "Set D",
-   "status": "PENDING",
+   "status": "OPEN",
    "team": null,
    "amount": null,
    "role": null,
@@ -2085,6 +2085,13 @@
    "team": "M59",
    "amount": 250,
    "at": "2026-12-20T14:41:17.803Z"
+  },
+  {
+   "no": 67,
+   "lot": "D23",
+   "team": "APT",
+   "amount": 850,
+   "at": "2026-12-20T14:43:13.004Z"
   }
  ],
  "playoffs": {
