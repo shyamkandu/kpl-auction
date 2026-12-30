@@ -2779,6 +2779,8 @@ var KPL_RULES = (function () {
   var ICONS = {
     rules: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/>',
     console: '<path d="m14.5 12.5-8 8a2.12 2.12 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>',
+    live: '<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.500a6.400 6.400 0 0 1 0 9M4.600 4.600a10.500 10.500 0 0 0 0 14.800M19.400 4.600a10.500 10.500 0 0 1 0 14.800"/>',
+    control: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-3.500v9L15 13"/>',
     board: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
     teams: '<path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z"/>',
     squads: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.5.3 4.5 2.4 4.5 5"/>',
@@ -2944,6 +2946,7 @@ var KPL_RULES = (function () {
   var NAV = [
     ['Auction', [['console', 'Console', 'console'], ['board', 'Projector board', 'board'], ['teams', 'Teams', 'teams'], ['squads', 'Squads', 'squads'], ['players', 'Players', 'players'], ['sales', 'Sales', 'sales']]],
     ['League', [['league', 'Fixtures', 'league'], ['points', 'Points table', 'points'], ['rules', 'Match rules', 'rules']]],
+    ['Live cricket', [['live/index.html', 'Live score', 'live'], ['live/control.html', 'Match control room', 'control'], ['live/board.html', 'Scoreboard', 'board']]],
     ['Admin', [['records', 'Records', 'records'], ['data', 'Data', 'data'], ['setup', 'Setup', 'setup'], ['help', 'Help', 'help']]]
   ];
   function titleFor(v) {
@@ -2956,6 +2959,7 @@ var KPL_RULES = (function () {
     var nav = NAV.map(function (g) {
       return '<div class="nav-h">' + g[0] + '</div>' + g[1].map(function (l) {
         if (l[0] === 'board') return '<a href="#" data-act="openBoard">' + ic(l[2]) + l[1] + '</a>';
+        if (l[0].indexOf('live/') === 0) return '<a href="' + l[0] + '" target="_blank" rel="noopener">' + ic(l[2]) + l[1] + '</a>';
         return '<a href="#' + l[0] + '" class="' + (ui.view === l[0] ? 'active' : '') + '">' + ic(l[2]) + l[1] + (l[0] === 'console' && s.status === 'LIVE' ? '<span class="badge-dot" title="Live"></span>' : '') + '</a>';
       }).join('');
     }).join('');

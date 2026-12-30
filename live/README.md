@@ -1,0 +1,69 @@
+# KPL Live
+
+Live cricket for KPL inside the auction site. Static files only: no server, no build step, works on GitHub Pages.
+
+| Page | For |
+|---|---|
+| `live/` | Everyone. Live score, video, scorecards, table, fixtures, squads, stats, rules. English and Hindi |
+| `live/control.html` | The organiser. Match setup, scoring, studio, go live, sharing, backup |
+| `live/join.html` | Camera, scorer and commentator phones. Opened from a QR code |
+| `live/board.html` | Projector or TV. Add `?overlay=1` for a clear-background graphic layer in OBS or vMix |
+
+Teams, squads and fixtures are read from the auction app's `data/snapshot.json`. This module never writes to it. The only folder it writes to is `live/data/`.
+
+## Match day
+
+1. `live/control.html`: Matches, **Set up match**, pick both sides.
+2. Match desk: toss, scorer phone, camera phones, commentator. Each phone scans its own QR code.
+3. Studio: tap a camera to make it next, then CUT or FADE. Two quick taps cut straight away. Keys: 1 to 7, space, F, R.
+4. **Go live**, paste the YouTube address, run the check, start. Look at the preview in YouTube Studio.
+5. End the stream here and in YouTube Studio.
+
+## One-time setup
+
+- **YouTube address.** studio.youtube.com, Create, Go live, Stream. Create a new stream key with the protocol **HLS**. Copy its Stream URL (`https://a.upload.youtube.com/http_upload_hls?cid=...`). A browser cannot send RTMP. A channel that never streamed needs up to 24 hours first.
+- **Results on the public page.** Share and publish: use the auction app's token, or a fine-grained token for this repository with Contents read and write. The first save makes that control room the official one. Until then use the link shown on that page (`?k=...`).
+- **Optional: YouTube sign-in.** Make an OAuth client ID (Web, origin `https://shyamkandu.github.io`) with the YouTube Data API on, and enter it in Settings. The app then makes and ends the broadcast itself.
+
+## Picture sizes
+
+480p, 720p, 1080p, 1440p and 4K, at 30 or 60 frames per second. Above 720p, and at 60, the device must first pass the built-in check. Default upload: 1.5, 4, 8, 15 and 30 Mbps at 30 frames per second. "Data use" lowers or raises it. HEVC at 1440p and 4K needs about a third less.
+
+4K needs all of these: a camera phone whose browser gives 4K, strong Wi-Fi between the phones, a control room that can encode 4K (a laptop with a recent graphics chip, or a recent top phone), and about 45 Mbps of upload. Each camera shows the size it really sends.
+
+## Which device can do what
+
+| | Camera, scorer, commentator, viewer | Control room with stream |
+|---|---|---|
+| Android | Chrome, Edge, Samsung Internet | Chrome or Edge |
+| iPhone, iPad | Safari | Safari 26 or later |
+| Windows, Mac | Chrome, Edge, Safari | Chrome or Edge, Safari 26 or later |
+| Linux | Chrome | Picture only: no AAC sound encoder in the browser |
+
+## How it works
+
+- Phones find each other through public MQTT relays (`data/config.json`). Messages are AES-256-GCM encrypted with keys from the QR code. Then video and scores go phone to phone (WebRTC). If the relays fail, scoring continues over the direct link. If that fails too, balls are kept and sent later, once each.
+- The control room mixes picture and sound once, encodes once and sends one stream. Camera phones never see the YouTube address.
+- Public scores are signed (ECDSA P-256). Viewers drop anything not signed by the official control room.
+- Every ball is written to disk before it counts. Closing the page loses nothing.
+- No TURN server: two phones on different strict mobile networks may not get a direct video link. Use one Wi-Fi or hotspot.
+
+## KPL rules built in
+
+4 overs, one over per bowler, ten a side, no free hit. A stumping or run out off a wide or no-ball is out and that ball counts. Win 2 points, tie or no result 1. Super over only in playoffs. The table and playoffs give the same result as the auction app's own code in 400 random seasons (`tests/league.test.mjs`).
+
+## Tests
+
+```
+npm i playwright-core aedes ws jsqr axe-core        # in any folder
+export TEST_MODULES=/that/folder/x.js PLAYWRIGHT=/that/folder/node_modules/playwright-core/index.mjs CHROME=/usr/bin/google-chrome OUT=/tmp/k
+sh tests/t.sh tests/*.test.mjs      # rules, league, stream format, relays, encryption
+node tests/smoke.mjs                # every page, three widths, both looks
+node tests/e2e.mjs                  # a match day with eight separate browsers
+node tests/extra.mjs                # results without play, backup, GitHub, YouTube account, forged scores, offline, 4K, accessibility
+node tests/webkit.mjs               # the iPhone browser engine (needs webkit2gtk-driver and xvfb)
+MIN=8 node tests/soak.mjs           # long run
+python3 tests/check_i18n.py         # every text exists in Hindi
+```
+
+See `STATUS.md` for what has and has not been tested. Licence: GPL-3.0-only (`LICENSE`), for this folder.

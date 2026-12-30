@@ -1,0 +1,3 @@
+// Runs before the page paints: same Neon and Classic looks as the auction site. The first visit follows the look chosen there.
+(function () { var v = null; try { v = localStorage.getItem('kplive.theme') || localStorage.getItem('kplapp.theme'); } catch (e) { /* private mode */ } if (v !== 'classic') document.documentElement.classList.add('neon');
+  window.kplTheme = function (n) { if (n) { document.documentElement.classList.toggle('neon', n !== 'classic'); try { localStorage.setItem('kplive.theme', n); } catch (e) { /* not saved */ } } return document.documentElement.classList.contains('neon') ? 'neon' : 'classic'; }; })();

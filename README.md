@@ -9,6 +9,9 @@ A player-auction and league app for KPL Season 3. It runs in a web browser, need
 | Admin app | https://shyamkandu.github.io/kpl-auction/ | Organiser only, on the auction laptop |
 | Projector board | https://shyamkandu.github.io/kpl-auction/#board | Projector screen (same browser as the admin app) |
 | Owners' page | https://shyamkandu.github.io/kpl-auction/view.html | Team owners and the public, on their phones |
+| Live cricket | https://shyamkandu.github.io/kpl-auction/live/ | Everyone: live score, video, scorecards |
+| Match control room | https://shyamkandu.github.io/kpl-auction/live/control.html | Organiser: scoring, cameras, live stream |
+| Scoreboard | https://shyamkandu.github.io/kpl-auction/live/board.html | Projector or TV during a match |
 | Test owners' page | https://shyamkandu.github.io/kpl-auction/view.html?practice | For trying things out with practice data |
 
 Repository: https://github.com/shyamkandu/kpl-auction (the site runs from the `gh-pages` branch, and `main` is kept the same).
@@ -19,6 +22,7 @@ Repository: https://github.com/shyamkandu/kpl-auction (the site runs from the `g
 |---|---|
 | `index.html` | The admin app: setup, auction console, projector board, squads, players, sales, fixtures, points table, records, data and help. Built-in data: 107 players, 7 teams, 6 sets, 21 fixtures, team logos. |
 | `view.html` | Read-only owners' page: Live, Points table, Squads, Teams, Players and Fixtures tabs. Refreshes every 30 seconds. |
+| `live/` | Live cricket: scoring, multi-phone studio, YouTube stream up to 4K, public scores and scoreboard. Reads the squads and fixtures from `data/snapshot.json` and never changes them. See `live/README.md`. |
 | `assets/logos/` | KPL and team logos used by the owners' page. |
 | `assets/fonts/` | Fonts used by the owners' page (Fira Sans, Anton). |
 | `assets/vendor/` | PDF tools used by the final exports (jsPDF, jsPDF-AutoTable) with their licences. |

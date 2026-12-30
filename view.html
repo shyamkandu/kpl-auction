@@ -355,6 +355,7 @@ html .kr .kr-h h3, html.neon .page .kr .kr-h h3 { letter-spacing: 0; text-transf
 </div></header>
 <div class="testbar" id="testbar" hidden>TEST PAGE: practice data only, not the real auction. <a href="view.html">Open the real page</a></div>
 <nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
+<div id="livestrip"></div>
 <main id="app"><div class="card empty">Loading...</div></main>
 <footer>Read-only view. Refreshes by itself every 30 seconds.<br><button class="themebtn" id="themebtn" type="button"></button></footer>
 <script>/* KPL Season 3 match rules and regulations (English and Hindi). Shared by the admin app and the owners page. */
@@ -517,7 +518,7 @@ var KPL_RULES = (function () {
     document.getElementById('upd').innerHTML = 'Updated ' + esc(ago(D.updatedAt)) + '<span class="t2"><br>' + esc(new Date(D.updatedAt).toLocaleTimeString()) + '</span>';
   }
   function tabs() {
-    document.getElementById('tabs').innerHTML = TABS.map(function (t) { return '<button class="tab' + (t[0] === ui.tab ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    document.getElementById('tabs').innerHTML = '<a class="tab" href="live/index.html" style="text-decoration:none">Live cricket</a>' + TABS.map(function (t) { return '<button class="tab' + (t[0] === ui.tab ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   }
   function draw() {
     tabs(); head();
@@ -631,4 +632,5 @@ var KPL_RULES = (function () {
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
 })();
 </script>
+<script type="module" src="live/js/embed.js"></script>
 </body></html>
