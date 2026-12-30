@@ -19,6 +19,7 @@
 ## Not tested yet
 
 - A real broadcast to YouTube. The upload was checked against a strict stand-in built from YouTube's HLS rules.
+- The public relays (EMQX, HiveMQ, Mosquitto). All relay tests ran against local MQTT brokers. Check that the control room shows Online.
 - Real phones, Android or iPhone: camera, heat, battery, 4K speed, sound.
 - Sound encoding for YouTube. The test computer's browser has no AAC encoder, so its stream was silent.
 - iPhone camera to control room video. The WebKit build used here has no WebRTC.
