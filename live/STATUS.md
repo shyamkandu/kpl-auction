@@ -1,20 +1,34 @@
-# Status, version 1.0.0 (31 December 2026)
+# Status, version 1.0.1 (31 December 2026)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
 | What | Result |
 |---|---|
-| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 61 automated tests pass |
+| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 70 automated tests pass |
 | Match day: control room, 2 cameras, scorer, commentator, viewer, projector | Pass |
 | Tap on the scorer phone to graphic in the picture | under 0.3 s |
 | Tap to the public page | about 0.4 s without video delay |
 | Live camera disappears | next camera in 1.1 s |
 | Scorer offline, relays down, upload down, control room reloaded while live | recovers, no ball lost or doubled |
 | 8 minutes of streaming | 30 frames per second, no gap, sound and picture stay together, memory flat |
+| Control room tab in the background while YouTube Studio is open | stream keeps 30 frames per second |
+| Next match on the same day | joined phones stay connected, no new QR code |
 | 4K | 3840 x 2160 camera picture in, 3840 x 2160 H.264 stream out. HEVC 4K stream file decodes cleanly |
 | Every page at 360, 768 and 1280 wide, both looks, automatic accessibility check | Pass |
 | WebKit (the engine in every iPhone browser) | Pages, storage, scoring and phone-to-phone scores work |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Fixed in the code review (1.0.1)
+
+- A removed scorer phone with a direct link was not told, and could go on scoring for nobody.
+- Starting a second recording could delete the first while the browser was still copying it.
+- A shared `?k=` link stayed remembered, so a phone could follow an unofficial score for good. Such scores are now labelled.
+- Every new match needed new QR codes on all phones.
+- Scorer phones could not be removed. All phones are now listed on the Match desk.
+- A one-time YouTube address replaced the saved one.
+- A failing sound encoder sent a burst of old sound. A failing video encoder restarted without end.
+- A camera joining during a 4K stream stayed at 1080p.
+- Only YouTube addresses are accepted for the stream.
 
 ## Not tested yet
 

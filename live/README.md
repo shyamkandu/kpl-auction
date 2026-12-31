@@ -14,7 +14,7 @@ Teams, squads and fixtures are read from the auction app's `data/snapshot.json`.
 ## Match day
 
 1. `live/control.html`: Matches, **Set up match**, pick both sides.
-2. Match desk: toss, scorer phone, camera phones, commentator. Each phone scans its own QR code.
+2. Match desk: toss, scorer phone, camera phones, commentator. Each phone scans its own QR code once and stays joined for the next matches. Remove phones on the Match desk.
 3. Studio: tap a camera to make it next, then CUT or FADE. Two quick taps cut straight away. Keys: 1 to 7, space, F, R.
 4. **Go live**, paste the YouTube address, run the check, start. Look at the preview in YouTube Studio.
 5. End the stream here and in YouTube Studio.

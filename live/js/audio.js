@@ -5,7 +5,7 @@ export async function canEncodeAac() { try { return !!globalThis.AudioEncoder &&
 /** Feed 16-bit stereo PCM with its capture time. Emits raw AAC frames with steady timestamps. */
 export class AacTrack {
   constructor(out, real) { this.out = out; this.real = real; this.base = null; this.n = 0; this.frames = 0; if (real) this.open(); }
-  open() { this.enc = new AudioEncoder({ output: c => { const d = new Uint8Array(c.byteLength); c.copyTo(d); this.out(d, c.timestamp); }, error: () => { this.real = false; } }); this.enc.configure(cfg); }
+  open() { this.enc = new AudioEncoder({ output: c => { const d = new Uint8Array(c.byteLength); c.copyTo(d); this.out(d, c.timestamp); }, error: () => { this.real = false; this.frames = Math.floor(this.n / 1024); this.onfail?.(); } }); this.enc.configure(cfg); }
   pcm(int16, us) {
     const count = int16.length / 2, want = this.base == null ? null : this.base + this.n / RATE * 1e6; if (want == null || Math.abs(us - want) > 120000) { this.base = us; this.n = 0; this.frames = 0; } const ts = this.base + this.n / RATE * 1e6; this.n += count;
     if (this.real) { if (this.enc.state === 'configured') { const a = new AudioData({ format: 's16', sampleRate: RATE, numberOfFrames: count, numberOfChannels: 2, timestamp: Math.round(ts), data: int16 }); this.enc.encode(a); a.close(); } return; }

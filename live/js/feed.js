@@ -3,10 +3,10 @@ import { Emitter, verified } from './util.js'; import { loadLeague } from './kpl
 export async function loadConfig() { const d = { relays: [], auctionData: '', publisher: '', stun: [], googleClientId: '' }; try { const r = await fetch('data/config.json', { cache: 'no-cache' }); if (r.ok) return { ...d, ...await r.json() }; } catch { /* offline */ } return d; }
 const getJson = async u => { const r = await fetch(u, { cache: 'no-cache' }); return r.ok ? r.json() : null; };
 export class Feed extends Emitter {
-  constructor({ key } = {}) { super(); Object.assign(this, { key, L: null, saved: {}, pub: null, live: null, t: 0, own: {}, stats: [], online: true, via: '' }); }
+  constructor({ key = '', follow = '' } = {}) { super(); Object.assign(this, { key, follow, L: null, saved: {}, pub: null, live: null, t: 0, own: {}, stats: [], online: true, via: '' }); }
   async start() {
     this.cfg = await loadConfig(); const l = globalThis.BroadcastChannel ? new BroadcastChannel('kplive') : null; if (l) { l.onmessage = e => { if (e.data?.t === 'pub') { this.localAt = Date.now(); this.take(e.data.state, 'local'); } }; l.postMessage({ t: 'ask' }); this.bc = l; }
-    await this.refresh(); this.id = this.cfg.publisher || this.key || this.saved.publisher || ''; if (this.id && this.cfg.relays.length) { this.bus = new Bus(this.cfg.relays); this.bus.subscribe(pubTopic(this.id), b => verified(b, this.id).then(o => this.take(o, 'relay')).catch(() => { this.refused = (this.refused || 0) + 1; })); this.bus.on('state', () => this.emit('change')); }
+    await this.refresh(); const official = this.cfg.publisher || this.saved.publisher || ''; this.id = this.cfg.publisher || this.key || official || this.follow; this.unofficial = !!official && this.id !== official;   /* a link can show another control room, but it is labelled and not remembered */ if (this.id && this.cfg.relays.length) { this.bus = new Bus(this.cfg.relays); this.bus.subscribe(pubTopic(this.id), b => verified(b, this.id).then(o => this.take(o, 'relay')).catch(() => { this.refused = (this.refused || 0) + 1; })); this.bus.on('state', () => this.emit('change')); }
     this.timer = setInterval(() => this.refresh(), 60000); return this;
   }
   async refresh() { try { const [L, s] = await Promise.all([loadLeague(this.cfg.auctionData), getJson('data/published.json').catch(() => null)]); this.L = L; if (s?.format === 1) this.saved = s; this.online = true; } catch { this.online = false; if (!this.L) this.fail = true; } this.merge(); }

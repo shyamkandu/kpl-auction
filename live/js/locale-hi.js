@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 export default {
+  "This link shows a score that is not from the official KPL control room.": "इस लिंक का स्कोर आधिकारिक KPL कंट्रोल रूम का नहीं है।",
+  "Phones": "फ़ोन",
+  "Phones stay joined for the next matches until you remove them.": "फ़ोन अगले मैचों के लिए भी जुड़े रहते हैं, जब तक आप उन्हें हटाएँ नहीं।",
+  "The video encoder keeps failing. End the stream and start again with a smaller picture size.": "वीडियो एन्कोडर बार-बार रुक रहा है। स्ट्रीम समाप्त करके छोटे आकार पर फिर शुरू करें।",
+  "Sound encoding failed, so the stream is silent now. End the stream and start it again.": "आवाज़ का एन्कोडर रुक गया, इसलिए स्ट्रीम बिना आवाज़ है। स्ट्रीम समाप्त करके फिर शुरू करें।",
   "This device films.": "यही डिवाइस फ़िल्मा रहा है।",
   "Turn the phone sideways. On an iPhone switch off the rotation lock first.": "फ़ोन आड़ा करें। iPhone में पहले रोटेशन लॉक बंद करें।",
   "Team Owner": "टीम मालिक",

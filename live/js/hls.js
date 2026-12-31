@@ -3,7 +3,7 @@
 import { TsMuxer } from './ts.js';
 const SEG_US = 1.9e6, MAX_LISTED = 5, MAX_WAIT = 3, KEEP = 2;
 /** Accepts the full Stream URL from YouTube Studio, or only the stream key. */
-export function ingestUrl(s) { s = String(s || '').trim(); if (/^[a-z0-9]{4}(-[a-z0-9]{4}){3,5}$/i.test(s)) return `https://a.upload.youtube.com/http_upload_hls?cid=${s}&copy=0&file=`; let u; try { u = new URL(s); } catch { return null; } if (/^rtmps?:$/.test(u.protocol)) return null; const local = ['127.0.0.1', 'localhost'].includes(u.hostname); if (u.protocol !== 'https:' && !local) return null; if (!/file=$/.test(s)) s = s.replace(/&?file=[^&]*$/, '') + (s.includes('?') ? '&' : '?') + 'file='; return s; }
+export function ingestUrl(s) { s = String(s || '').trim(); if (/^[a-z0-9]{4}(-[a-z0-9]{4}){3,5}$/i.test(s)) return `https://a.upload.youtube.com/http_upload_hls?cid=${s}&copy=0&file=`; let u; try { u = new URL(s); } catch { return null; } if (/^rtmps?:$/.test(u.protocol)) return null; const local = ['127.0.0.1', 'localhost'].includes(u.hostname); if (!local && (u.protocol !== 'https:' || !/(^|\.)youtube\.com$/.test(u.hostname))) return null; if (!/file=$/.test(s)) s = s.replace(/&?file=[^&]*$/, '') + (s.includes('?') ? '&' : '?') + 'file='; return s; }
 export class HlsSink {
   constructor(url, { seq = 0, onstate = () => {}, needKey = () => {}, timeout = 15000 } = {}) { Object.assign(this, { url, onstate, needKey, timeout, seq, run: Date.now().toString(36), mux: new TsMuxer(), v: [], a: [], listed: [], wait: [], active: 0, sent: 0, bytes: 0, dropped: 0, state: 'connecting', error: '', okAt: 0, startAt: Date.now(), marks: [], stopped: false, resumed: seq > 0 }); }
   config(c, hevc) { this.mux.config(c, hevc); } audioConfig() {}

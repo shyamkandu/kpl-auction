@@ -7,6 +7,8 @@ export class Publisher extends Emitter {
   async init() { let k = await this.db.get('signer'); if (!k) { k = await newSigner(); await this.db.set('signer', k); } this.key = k; this.id = await signerId(k); }
   set(state) { this.state = state; this.local?.postMessage({ t: 'pub', state: { ...state, t: Date.now() } }); clearTimeout(this.st); this.st = setTimeout(() => this.send(), 250); }
   async send() { await this.ready; if (!this.state) return; this.sentAt = Date.now(); try { this.ok = this.bus.publish(pubTopic(this.id), await signed(this.key, { ...this.state, t: Date.now() }), true); } catch { this.ok = false; } this.emit('state'); }
+  /** Removes the last public score from the relays. */
+  clear() { clearTimeout(this.st); clearInterval(this.timer); this.state = null; if (this.id) this.bus.publish(pubTopic(this.id), new Uint8Array(0), true); }
   /** Repeat now and then, so a relay that forgot the last message gets it again. */
   beat() { if (this.state && Date.now() - (this.sentAt || 0) > (this.state.live ? 20000 : 240000)) this.send(); }
   /** One commit for the results file and any finished scorecards. Pages allows about ten builds an hour, so this runs at breaks and results only. */
