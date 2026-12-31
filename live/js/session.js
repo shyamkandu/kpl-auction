@@ -19,11 +19,12 @@ export class ScoreSession extends EventTarget {
 
   receive(m) {
     if (m.t === 'state') {
-      const switched = !this.match || !m.match || this.match.id !== m.match.id;
+      const switched = !this.match || !m.match || this.match.id !== m.match.id, before = this.server, L = m.events || [];
+      /* A control room that took over may be a ball or two behind. The scorer's phone sends what is missing. */ const lost = !switched && m.lease?.holder === m.id && before.length > L.length && L.every((e, i) => e.eventId === before[i].eventId) ? before.slice(L.length).map(({ sequence, scorerDeviceId, ...e }) => (void sequence, void scorerDeviceId, e)) : [];
       this.clock = (m.now || Date.now()) - Date.now();
       Object.assign(this, { me: m.id, match: m.match, server: m.events || [], lease: m.lease, devices: m.devices || [], session: m.session });
       if (switched) this.pending = m.match ? store.get('pending.' + m.match.id, []) : [];
-      const have = new Set(this.server.map(e => e.eventId)); this.pending = this.pending.filter(e => !have.has(e.eventId));
+      const have = new Set(this.server.map(e => e.eventId)); if (lost.length) this.pending = [...lost, ...this.pending.filter(e => !lost.some(x => x.eventId === e.eventId))]; this.pending = this.pending.filter(e => !have.has(e.eventId));
       this.savePending(); this.save(); this.changed('state'); this.flush();
     } else if (m.t === 'fault') this.emit('fault');
     else if (m.t === 'ev') { this.merge(m.events); this.save(); this.changed('events', m.events); }

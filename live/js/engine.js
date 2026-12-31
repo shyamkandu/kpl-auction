@@ -408,6 +408,9 @@ export function fold(match, events) {
     // Official result entered by hand, for example a DLS or awarded match.
     result(e) { S.manualResult = { type: 'manual', kind: e.kind || 'text', team: e.team == null ? null : e.team, text: String(e.text || '').slice(0, 120) }; if (S.current && !S.current.closed) closeInnings(S.current, 'ended'); decide(); },
 
+    /** Where a ball went, as the bowler sees the ground: x to the right, y towards the bowler, 100 is the rope. A mark whose ball was deleted is simply left out. */
+    shot(e) { const b = S.innings.flatMap(I => I.balls).find(x => x.rootId === e.ballId), n = v => Math.max(-105, Math.min(105, Math.round(+v))); if (b && Number.isFinite(+e.x) && Number.isFinite(+e.y)) b.shot = [n(e.x), n(e.y)]; },
+
     note(e) { S.commentary.push({ kind: 'note', text: String(e.text || '').slice(0, 400), innings: S.current ? S.current.no : 0, createdAt: e.createdAt }); },
   };
 
@@ -461,7 +464,7 @@ export const inPowerplay = (S, I) => !I.isSuper && (S.rules.powerplays || []).so
 
 /** Build the last undo step: a void event for the latest effective event. */
 export function undoEvent(events, base = {}) {
-  const eff = resolve(events);
+  const eff = resolve(events).filter(e => e.type !== 'shot');   // a shot mark goes away together with its ball
   if (!eff.length) return null;
   const last = eff[eff.length - 1];
   return { ...base, eventId: uuid(), type: 'void', replacesEventId: last.eventId };
@@ -474,14 +477,14 @@ export function snapshot(match, S, extra = {}) {
   return {
     v: 1, id: match.id, code: match.code, updatedAt: S.lastAt || match.createdAt || 0,
     title: match.title, venue: match.venue, startsAt: match.startsAt, ballType: match.ballType, toss: match.toss,
-    fixture: match.fixture || null, stage: match.stage || null, teams: match.teams.map(t => ({ id: t.id || null, name: t.name, short: t.short, color: t.color, players: t.players.map(p => ({ id: p.id, name: p.name, ...(p.role ? { role: p.role } : {}) })) })),
+    fixture: match.fixture || null, stage: match.stage || null, potm: match.potm || null, teams: match.teams.map(t => ({ id: t.id || null, name: t.name, short: t.short, color: t.color, players: t.players.map(p => ({ id: p.id, name: p.name, ...(p.role ? { role: p.role } : {}) })) })),
     rules: S.rules, status: S.status, result: S.result, videoId: extra.videoId || match.videoId || null, streamStart: extra.streamStart || match.streamStart || null,
     innings: S.innings.map(I => ({
       no: I.no, batting: I.batting, isSuper: I.isSuper, runs: I.runs, wickets: I.wickets, legal: I.legal, overs: I.revisedOvers != null ? I.revisedOvers : I.overs,
       extras: I.extras, bat: I.batOrder.map(id => I.bat[id]), bowl: I.bowlOrder.map(id => { const { overNos, streak, ...b } = I.bowl[id]; return b; }),
       striker: I.striker, nonStriker: I.nonStriker, bowler: I.bowler, fow: I.fow, partnership: I.partnership, partnerships: I.partnerships,
-      overLog: I.overLog.map(o => ({ over: o.over, runs: o.runs, score: o.score, wickets: o.wickets, bowlers: o.bowlers, balls: o.balls.map(b => b.label) })),
-      thisOver: I.over.map(b => b.label), target: I.target, revised: I.revised != null, closed: I.closed, closeReason: I.closeReason, freeHit: I.freeHit, powerplay: inPowerplay(S, I), rates: rates(S, I),
+      overLog: I.overLog.map(o => ({ over: o.over + 1, runs: o.runs, score: o.score, wickets: o.wickets, bowlers: o.bowlers, balls: o.balls.map(b => b.label) })),
+      thisOver: I.over.map(b => b.label), target: I.target, revised: I.revised != null, closed: I.closed, closeReason: I.closeReason, freeHit: I.freeHit, shots: I.balls.filter(b => b.shot).map(b => [b.strikerId, b.batRuns, ...b.shot, b.wicketType ? 1 : 0]), powerplay: inPowerplay(S, I), rates: rates(S, I),
     })),
     commentary: S.commentary.slice(-400).map(c => { const { eventId, rootId, nonStrikerId, conceded, ...r } = c; return r; }),
     highlights: S.highlights,

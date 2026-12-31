@@ -14,8 +14,8 @@ export class Hub extends Emitter {
   cast(m, except, scoring) { for (const p of this.peers.values()) if (p.id !== except && (!scoring || p.role !== 'camera')) p.send(m); }
 
   // ---- join codes ----
-  async invite(role, label, minutes = 30) { if (!this.match) throw new Error('Open a match first'); if (!['camera', 'scorer', 'mic'].includes(role)) throw new Error('Unknown role'); const tid = randomId(12), secret = randomId(32); this.tokens[tid] = { secret, role, label, expires: Date.now() + minutes * 60000 }; await this.saveTokens(); this.listen(tid); return { tid, secret, role }; }
-  saveTokens() { return this.db.set('tokens', this.tokens); }
+  async invite(role, label, minutes = 30) { if (!this.match) throw new Error('Open a match first'); if (!['camera', 'scorer', 'mic', 'standby'].includes(role)) throw new Error('Unknown role'); const tid = randomId(12), secret = randomId(32); this.tokens[tid] = { secret, role, label, expires: Date.now() + minutes * 60000 }; await this.saveTokens(); this.listen(tid); return { tid, secret, role }; }
+  saveTokens() { this.emit('tokens'); return this.db.set('tokens', this.tokens); }
   listen(tid) { if (this.ends.has(tid)) return; const ch = new Channel(this.bus, tid, this.tokens[tid].secret, 'hub'), end = { ch, dev: null, alive: 0, hello: new Map() }; this.ends.set(tid, end); ch.on('raw', o => this.raw(tid, end, o)); ch.on('path', () => this.emit('path')); }
   raw(tid, end, { s, n, m, known }) {
     const T = this.tokens[tid]; if (!T) return; const ch = end.ch;

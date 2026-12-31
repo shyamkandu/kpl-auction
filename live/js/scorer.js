@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { h, put, btn, sheet, confirmSheet, field, seg, toggle, longPress, toast, device, crest, calm } from './ui.js';
+import { h, put, btn, sheet, confirmSheet, field, seg, toggle, longPress, toast, device, crest, calm, store } from './ui.js';
 import { t } from './i18n.js';
 import { allowedWickets, rates, snapshot, oversText, inPowerplay } from './engine.js';
-import { chip, inningsCard, resultText, situation } from './cards.js';
+import { chip, inningsCard, resultText, situation } from './cards.js'; import { PARTS, partOf } from './overlay.js';
+const svg = (n, a, ...k) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const [x, v] of Object.entries(a)) x.startsWith('on') ? e.addEventListener(x.slice(2), v) : e.setAttribute(x, v); e.append(...k); return e; };
 
 const chips = (values, value, onpick, label = v => v) => { const el = h('div.chips', { role: 'group' }); const draw = v => put(el, values.map(x => h('button', { type: 'button', 'aria-pressed': String(x === v), onclick: () => { draw(x); onpick(x); } }, label(x)))); draw(value); return el; };
 const pick = (list, value, on, empty) => h('select', { onchange: e => on(e.target.value || null) }, empty ? h('option', { value: '' }, empty) : null, list.map(p => h('option', { value: p.id, selected: p.id === value }, p.name)));
@@ -68,6 +69,12 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
     const b = I.bowl[p.id], why = ses.S.bowlerProblem(I, p.id); const fig = b ? `${oversText(b.balls, ses.S.rules.ballsPerOver)}-${b.maidens}-${b.runs}-${b.wickets}` : '';
     return h('button.item', { type: 'button', class: why && !all ? 'dim' : '', onclick: async () => { if (why && !all) { if (await confirmSheet(p.name, t(why === 'quota' ? 'This bowler has used the full quota. Allow another over? The override is saved in the match log.' : 'This bowler bowled the last over. Allow it? The override is saved in the match log.'), t('Allow'), true)) ses.add({ type: 'bowler', playerId: p.id, override: true, reason: why }); } else on(p.id); } }, h('span.grow', {}, p.name), why && !all ? h('small', {}, t(why === 'quota' ? 'Quota used' : 'Bowled last over')) : null, h('span.num', {}, fig));
   }));
+  /** The ground, for the shot map. Never in the way: the next ball can be scored without it. */
+  function field2(I) {
+    const b = I?.balls.at(-1); if (!b || store.get('shotmap', true) === false || !(b.batRuns || b.wicketType === 'caught')) return null; const mark = (x, y) => { const r = Math.hypot(x, y); if (r > 108) return; device.haptic(); ses.add({ type: 'shot', ballId: b.rootId, x: Math.round(r > 100 ? x * 100 / r : x), y: Math.round(r > 100 ? y * 100 / r : y) }); };
+    const far = b.batRuns >= 4 ? 98 : 60, at = (k, r) => [Math.sin(k * Math.PI / 4) * r, Math.cos(k * Math.PI / 4) * r], map = svg('svg', { viewBox: '-112 -112 224 224', class: 'ground', role: 'group', 'aria-label': t('Shot map'), 'data-t': 'ground', onclick: e => { const q = map.getBoundingClientRect(); if (e.detail) mark((e.clientX - q.left) / q.width * 224 - 112, (e.clientY - q.top) / q.height * 224 - 112); } }, svg('circle', { r: 106, class: 'gr' }), ...PARTS.map((p, k) => svg('path', { d: `M0 0L${at(k - .5, 106).join(' ')}A106 106 0 0 0 ${at(k + .5, 106).join(' ')}Z`, class: 'gz' + (b.shot && partOf(...b.shot) === k ? ' on' : ''), tabindex: 0, role: 'button', 'aria-label': t(p), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mark(...at(k, far)); } } })), svg('circle', { r: 56, class: 'gi' }), svg('rect', { x: -5, y: -17, width: 10, height: 34, class: 'gp' }), ...(b.shot ? [svg('line', { x1: 0, y1: -13, x2: b.shot[0], y2: b.shot[1], class: 'gl' }), svg('circle', { cx: b.shot[0], cy: b.shot[1], r: 6, class: 'gd' })] : []));
+    return h('div.shotbox', {}, h('div', {}, h('b', {}, b.shot ? t('Marked: {a}', { a: t(PARTS[partOf(...b.shot)]) }) : t('Where did it go?')), h('p.muted.small', {}, `${b.overBall}  ${N(b.strikerId)}, ${b.label}. `, b.shot ? t('Tap again to change it.') : t('Tap the ground. You can also skip this and score the next ball.')), h('p.muted.small', {}, t('Bowler at the bottom, wicketkeeper at the top.'))), map);
+  }
   function more() {
     const I = ses.S.current, open = I && !I.closed;
     const act = (label, f, cls) => h('button.item', { type: 'button', class: cls, onclick: () => { c(); f(); } }, h('span.grow', {}, label));
@@ -80,6 +87,7 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
       open ? act(t('Reduce overs in this innings'), () => sheet(t('Reduce overs in this innings'), close => { let o = I.revisedOvers ?? I.overs; return [field(t('Overs'), h('input', { type: 'number', min: 1, max: 100, value: o, oninput: e => { o = +e.target.value; } })), btn(t('Save'), () => { if (o > 0) { close(); ses.add({ type: 'overs', overs: o }); } }, 'primary')]; })) : null,
       ses.S.innings.length ? act(t('Edit an earlier ball'), editList) : null,
       act(t('Add a commentary note'), () => sheet(t('Add a commentary note'), close => { let s = ''; return [field(t('Note'), h('input', { type: 'text', maxlength: 300, oninput: e => { s = e.target.value; } })), btn(t('Add note'), () => { if (s.trim()) { close(); ses.add({ type: 'note', text: s.trim() }); } }, 'primary')]; })),
+      act(store.get('shotmap', true) === false ? t('Switch the shot map on') : t('Switch the shot map off'), () => { store.set('shotmap', store.get('shotmap', true) === false); render(); }),
       act(t('Show full scorecard'), () => sheet(t('Scorecard'), () => { const s = snapshot(ses.match, ses.S); return s.innings.length ? s.innings.map(x => inningsCard(s, x)) : h('p.empty', {}, t('No balls recorded yet')); }, { wide: true })),
       !onDirector && ses.lease.holder === ses.me ? act(t('Hand scoring to the control room'), () => ses.link.send({ t: 'give', to: 'director' })) : null,
       ses.S.innings.length ? act(t('Enter an official result'), () => sheet(t('Enter an official result'), close => { let s = '', w = null; return [h('p', {}, t('Use this for a DLS or awarded result. The app does not calculate DLS.')), field(t('Winner'), seg([[null, t('None')], [0, team(0).name], [1, team(1).name]], w, x => { w = x; })), field(t('Result text'), h('input', { type: 'text', maxlength: 120, oninput: e => { s = e.target.value; } })), btn(t('Save result'), () => { if (s.trim()) { close(); ses.add({ type: 'result', team: w, text: s.trim() }); } }, 'primary')]; })) : null,
@@ -138,6 +146,7 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
         key(t('UNDO'), 'undo', () => ses.undo(), editList), key(t('MORE'), 'undo', more, more)));
       if (!compact) kids.push(h('p.hint', {}, t('Hold a run key for overthrows and short runs. Hold an extra for more runs.')));
     }
+    if (can) kids.push(field2(I));
     put(el, kids);
   }
   let gone = false; const own = Symbol('scorer'), f = () => calm(own, () => { if (!gone) render(); }); ses.addEventListener('change', f);

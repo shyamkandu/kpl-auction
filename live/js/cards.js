@@ -29,6 +29,8 @@ export function situation(snap) {
   if (I.target != null) return I.rates.ballsLeft != null ? t('{team} need {n} from {b} balls', { team: snap.teams[I.batting].short, n: I.rates.need, b: I.rates.ballsLeft }) : t('{team} need {n} to win', { team: snap.teams[I.batting].short, n: I.rates.need });
   return snap.toss ? tossText(snap) : '';
 }
+/** Players of a match, best first: runs with a bonus for fours and sixes, twenty for a wicket, eight for a maiden. */
+export function topPlayers(s) { const P = {}, r = id => P[id] ||= { id, p: 0, a: [] }; for (const I of s.innings) if (!I.isSuper) { for (const b of I.bat) { const x = r(b.id); x.p += b.runs + b.fours + b.sixes * 2; if (b.runs) x.a.push(`${b.runs} (${b.balls})`); } for (const b of I.bowl) { const x = r(b.id); x.p += b.wickets * 20 + b.maidens * 8; if (b.balls) x.a.push(`${b.wickets}-${b.runs}`); } } return Object.values(P).filter(x => x.p).sort((a, b) => b.p - a.p); }
 export const tossText = s => s.toss ? t(s.toss.choice === 'bat' ? '{team} won the toss and chose to bat' : '{team} won the toss and chose to field', { team: s.teams[s.toss.team].name }) : '';
 
 const num = (v, d = 1) => Number.isFinite(v) ? v.toFixed(d) : '-';

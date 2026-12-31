@@ -16,7 +16,7 @@ Teams, squads and fixtures are read from the auction app's `data/snapshot.json`.
 | Page | What happens |
 |---|---|
 | `live/?practice` | A demo match plays by itself: score, scorecard, table, stats. Also the link "See a demo match" at the bottom of the public page |
-| `live/board.html?practice` | The same demo match on the scoreboard. Add `&overlay=1` for the graphic layer |
+| `live/board.html?practice` | The same demo match on the scoreboard. Add `&overlay=1` for the graphic layer. `still` switches the moving graphics off, `film` forces them on |
 | `live/control.html?practice` | A control room for training. **Play demo** scores a match, **Add camera** has demo cameras, and Go live can stream to nowhere |
 
 Practice keeps its own storage. It never touches real matches, saved results or GitHub, and every practice page carries a yellow label.
@@ -30,13 +30,25 @@ Practice keeps its own storage. It never touches real matches, saved results or 
 | Sound | Voices are evened out, the ground gets quieter while somebody talks, and a limiter stops distortion |
 | MUSIC GUARD | Closes the ground microphones while music plays, so YouTube does not cover the stream |
 | HOLD TO TALK | The director speaks to phones that tapped "Listen with earphones". Viewers never hear it. Written messages are under Cameras |
-| Highlights | A clip of every four, six and wicket, one reel, chapter times for the video description, and a copy of the whole stream |
+| Record | Nothing is saved on the device before you press Record. While it records, fours, sixes and wickets become clips. SAVE CLIP keeps the last 15 seconds at any time |
+| Highlights | The clips, one reel, chapter times for the video description, and the recordings |
+| TV graphics | New batter, new bowler, out, end of over, innings, target and result play by themselves. The same graphics can be played by hand under Graphics, also match opener and player of the match. Computers with fewer than 4 cores start with the small graphics, and any computer that falls behind changes to them by itself |
+| Split screen | SPLIT SCREEN: two halves, or a small window in the corner. CUT swaps them |
+| Shot map | After a scoring shot or a catch the scorer can tap where the ball went. It can always be skipped. Shown under Graphics and on the public page, Overs |
 | Sponsors | Logos in turn, "Brought to you by" on fours, sixes or wickets, a five second still card, and a report of what went on air |
 | Score bar | "Phone" size is readable when viewers hold the phone upright. "TV" size shows more numbers |
 
+### Standby laptop
+
+1. Match desk, Add standby laptop. Open the link on the second laptop in Chrome or Edge and press Start. Keep that page open.
+2. Paste the YouTube stream address there. It is never copied between devices.
+3. If the first laptop dies: press Take over now, wait for the cameras, press Resume stream.
+
+Phones and viewers follow by themselves. When the first laptop comes back it sees that it was replaced and stays quiet. The link gives full control of the match, so send it only to yourself.
+
 YouTube does not allow a sponsor's video advert inside a stream, so the app has none. When a sponsor pays, tick the paid promotion box in YouTube Studio.
 
-Keys in the studio: 1 to 7 next camera, Space cut, F fade, R replay, hold T talk, M music guard, C save a clip.
+Keys in the studio: 1 to 7 next camera, Space cut, F fade, R replay, S split screen, hold T talk, M music guard, C save a clip.
 
 ## Match day
 

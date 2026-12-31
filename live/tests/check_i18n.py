@@ -8,6 +8,7 @@ for f in glob.glob('js/*.js'):
     for a, b in re.findall(r"\bt\([^()'\"]*\?\s*" + Q + r'\s*:\s*' + Q, s): used |= {eval(a), eval(b)}
 c = open('js/control.js', encoding='utf8').read(); nav = c[c.index('const NAV'):c.index('const ICON')]; used |= set(re.findall(r"\['([A-Z][a-z]+)', \[\[", nav)) | set(re.findall(r"\['[a-z]+', '([^']+)', 'M", nav))
 v = open('js/viewer.js', encoding='utf8').read(); tabs = v[v.index('const TABS'):v.index('], q =')]; used |= set(re.findall(r"\['[a-z]+', '([^']+)'\]", tabs + ']')); lg = open('js/league.js', encoding='utf8').read(); used |= set(re.findall(r"(?:label|note): '([^']+)'", lg)) | set(re.findall(r"'?[RLW:Q1-4EF]+'?: '([^']+)'", lg[lg.index('const FROM'):lg.index('const dec')])); used |= {'Batsman', 'Bowler', 'All Rounder', 'Team Owner', 'Camera phone', 'Scorer phone', 'Commentator phone', 'Small'}
+ov = open('js/overlay.js', encoding='utf8').read(); used |= set(re.findall(r"'([^']+)'", ov[ov.index('export const PARTS'):ov.index('export const partOf')])) | {'Standby control room'}
 ear = open('js/earpiece.js', encoding='utf8').read(); used |= set(re.findall(r"'([A-Z][^']+)'", ear[ear.index('const CUES'):ear.index('export class')]))
 for f in glob.glob('*.html'): used |= set(re.findall(r'data-i="([^"]+)"', open(f, encoding='utf8').read()))
 bad = [k for k in sorted(used) if k not in D]; ph = lambda s: sorted(re.findall(r'\{\w+\}', s)); bad += ['placeholders differ: ' + k for k, x in D.items() if ph(k) != ph(x)]

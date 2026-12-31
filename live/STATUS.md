@@ -1,10 +1,10 @@
-# Status, version 1.2.0 (31 December 2026)
+# Status, version 1.3.0 (31 December 2026)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
 | What | Result |
 |---|---|
-| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 77 automated tests pass |
+| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 78 automated tests pass |
 | Match day: control room, 2 cameras, scorer, commentator, viewer, projector | Pass |
 | Tap on the scorer phone to graphic in the picture | under 0.35 s on a small test computer that also runs all the phones |
 | Tap to the public page | about 0.4 s without video delay |
@@ -20,9 +20,22 @@
 | Sound chain: ceiling, even voices, ground steps back, music guard | Pass, measured |
 | Director's voice reaches a camera phone and a commentator, not the stream; own voice does not come back | Pass, measured |
 | Clean replay from two cameras, clips, reel, chapters, match copy | Pass, files decode cleanly |
+| Standby: first laptop dies in the middle of an over, second takes over, scorer phone and viewers follow, no ball lost, first laptop stays quiet when it returns | Pass |
+| The stream address never leaves the first laptop | Pass |
+| Nothing is recorded before Record is pressed | Pass |
+| Every TV graphic plays at 30 frames per second in the studio (480p, one camera, 2 core computer without a graphics chip) | Pass |
 | Practice: demo match, demo cameras, stream to nowhere, real data untouched | Pass |
 | WebKit (the engine in every iPhone browser) | Pages, storage, scoring and phone-to-phone scores work |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.3.0
+
+- Recording starts only with the Record button. Clips are made only while recording.
+- Moving TV graphics in KPL's own design, on the stream, the scoreboard and the OBS layer.
+- Season stats in introductions, season leaders, fall of wickets, player of the match.
+- Split screen and small window. Shot map. Standby control room.
+- Fixed: the public page called the first over "Over 0".
+- Weak or overloaded computers fall back to the small graphics, so that the stream never suffers.
 
 ## Changed in 1.2.0
 
@@ -62,6 +75,8 @@ New: highlights with reel and chapters, replay from every camera, talkback and m
 - A real broadcast to YouTube. The upload was checked against a strict stand-in built from YouTube's HLS rules.
 - The public relays (EMQX, HiveMQ, Mosquitto). All relay tests ran against local MQTT brokers. Check that the control room shows Online.
 - Real phones, Android or iPhone: camera, heat, battery, 4K speed, sound, earphones for talkback.
+- The moving graphics at 1080p or 4K on a real laptop.
+- Standby with two real laptops and a real YouTube stream.
 - Replay from every camera on a real laptop with four or more phones. If the laptop falls behind it keeps fewer angles by itself.
 - Sound encoding for YouTube. The test computer's browser has no AAC encoder, so its stream was silent.
 - iPhone camera to control room video. The WebKit build used here has no WebRTC.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Mixes the program picture and sound once, encodes once, and hands the result to an output (see hls.js).
-import { drawBar, drawBanner, drawCard, cardData, drawSlate, drawReplayTag, drawStrap, drawTicker, drawDecision, drawChart, drawWipe, drawSponsor, logo, loadFonts } from './overlay.js'; import { CamBuffer } from './replay.js';
+import { drawBar, drawBanner, drawCard, cardData, drawSlate, drawReplayTag, drawStrap, drawTicker, drawDecision, drawChart, drawWipe, drawSponsor, drawShots, barTop, logo, loadFonts } from './overlay.js'; import { CamBuffer } from './replay.js'; import { Show } from './anim.js';
 import { AacTrack, canEncodeAac } from './audio.js';
 import { t } from './i18n.js';
 
@@ -26,7 +26,7 @@ export function park(v) { let p = document.getElementById('park'); if (!p) { p =
 
 export class Compositor extends EventTarget {
   constructor(canvas) {
-    super(); Object.assign(this, { canvas, size: 720, fps: 30, kbps: 3000, targetKbps: 3000, sources: new Map(), mics: new Map(), program: null, next: null, fade: null, snap: null, theme: 'night', bar: true, card: null, logo: null, banners: [], straps: [], mix: new Map(), ring: [], replay: null, stats: { state: 'off' }, encoding: false, frames: 0, slow: 0, good: 0, warned: false, aring: [], buffers: new Map(), reach: 2, size2: 'phone', sponsors: [], sponOn: true, sponI: 0, sponN: 0, air: {}, breakMute: true, levelVoices: true, duck: true, guard: false });
+    super(); Object.assign(this, { canvas, size: 720, fps: 30, kbps: 3000, targetKbps: 3000, sources: new Map(), mics: new Map(), program: null, next: null, fade: null, snap: null, theme: 'night', bar: true, card: null, logo: null, banners: [], straps: [], mix: new Map(), ring: [], replay: null, stats: { state: 'off' }, encoding: false, frames: 0, slow: 0, good: 0, warned: false, aring: [], buffers: new Map(), reach: 2, size2: 'phone', sponsors: [], sponOn: true, sponI: 0, sponN: 0, air: {}, breakMute: true, levelVoices: true, duck: true, guard: false, show: new Show(), anim: true, layout: 'full', second: null, layAt: 0 });
     this.g = canvas.getContext('2d', { alpha: false }); this.layer = new OffscreenCanvas(1280, 720); this.lg = this.layer.getContext('2d'); this.size = 0; this.setSize(720);
     logo.ready = () => { this.dirty = true; }; loadFonts().then(() => { this.dirty = true; });
     this.clock = new Worker('js/tick-worker.js'); this.clock.onmessage = () => this.tick(); this.clock.postMessage(this.fps); this.health = setInterval(() => this.checkSources(), 100);
@@ -50,15 +50,26 @@ export class Compositor extends EventTarget {
       const f = s.video.getVideoPlaybackQuality ? s.video.getVideoPlaybackQuality().totalVideoFrames : s.video.currentTime; if (f !== s.frames) { s.frames = f; s.at = n; }
       const ok = s.video.videoWidth > 0 && n - s.at < 1000; if (ok !== s.ok) { s.ok = ok; s.since = n; ch = true; }
     }
-    if (this.program && !this.sources.get(this.program)?.ok) this.failover(); if (ch) this.emit('sources');
+    if (this.layout !== 'full' && !this.sources.get(this.second)?.ok) this.setLayout('full'); if (this.program && !this.sources.get(this.program)?.ok) this.failover(); if (ch) this.emit('sources');
   }
   failover() {
     const best = [...this.sources.values()].filter(s => s.ok && s.id !== this.program).sort((a, b) => (b.id === this.next) - (a.id === this.next) || a.since - b.since)[0]; const lost = this.program, gap = Math.round(now() - (this.sources.get(lost)?.at ?? now()));
-    if (best) { this.program = best.id; if (this.next === best.id) this.next = null; this.emit('failover', { lost, to: best.id, gap }); this.emit('switch'); } else if (this.program) { this.lostProgram = lost; this.program = null; this.emit('failover', { lost, to: null, gap }); this.emit('switch'); }
+    if (best) { if (best.id === this.second) { this.layout = 'full'; this.second = null; } this.program = best.id; if (this.next === best.id) this.next = null; this.emit('failover', { lost, to: best.id, gap }); this.emit('switch'); } else if (this.program) { this.lostProgram = lost; this.program = null; this.emit('failover', { lost, to: null, gap }); this.emit('switch'); }
   }
   cut(id) { if (!this.sources.has(id) || id === this.program) return; this.fade = null; this.take(id); }
-  fadeTo(id, ms = 500) { if (!this.sources.has(id) || id === this.program) return; this.fade = this.program ? { from: this.program, t0: now(), ms } : null; this.take(id); }
-  take(id) { const old = this.program; this.program = id; this.next = old && this.sources.get(old)?.ok ? old : null; this.endReplay(); this.wipe = null; this.switchAt = now(); this.emit('switch'); }
+  fadeTo(id, ms = 500) { if (!this.sources.has(id) || id === this.program) return; if (this.layout !== 'full') return this.cut(id); this.fade = this.program ? { from: this.program, t0: now(), ms } : null; this.take(id); }
+  take(id) { const old = this.program; if (id === this.second) { if (this.sources.get(old)?.ok) this.second = old; else { this.layout = 'full'; this.second = null; } } this.program = id; this.next = old && this.sources.get(old)?.ok ? old : null; this.endReplay(); this.wipe = null; this.switchAt = now(); this.emit('switch'); }
+  // ---- two pictures at once ----
+  /** split: two halves. inset: the second camera in a corner. full: one camera. */
+  setLayout(mode, id = this.second) { if (mode !== 'full' && (!id || id === this.program || !this.sources.get(id)?.ok)) return false; this.layout = mode; this.second = mode === 'full' ? null : id; this.layAt = now(); this.fade = null; this.emit('switch'); return true; }
+  /** Is this camera seen by viewers now? */
+  airs(id) { return id === this.program || (this.layout !== 'full' && id === this.second); }
+  pair(n) {
+    const g = this.g, A = this.sources.get(this.program)?.video, B = this.sources.get(this.second)?.video, k = this.canvas.width / 1280, e = 1 - (1 - Math.min(1, (n - this.layAt) / 450)) ** 3; if (!A || !B) return; const put = (v, x, y, w, h) => { const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return; const s = Math.max(w / vw, h / vh); g.drawImage(v, x + (w - vw * s) / 2, y + (h - vh * s) / 2, vw * s, vh * s); }; g.save(); g.scale(k, k);
+    if (this.layout === 'split') { const m = 1280 - 640 * e, sl = 34 * e, cut = (x0, x1, f) => { g.save(); g.beginPath(); f(); g.clip(); put(x0 ? B : A, x0, 0, x1 - x0, 720); g.restore(); }; cut(0, m + sl, () => { g.moveTo(0, 0); g.lineTo(m + sl, 0); g.lineTo(m - sl, 720); g.lineTo(0, 720); }); cut(Math.max(1, m - sl), 1280, () => { g.moveTo(m + sl, 0); g.lineTo(1281, 0); g.lineTo(1281, 720); g.lineTo(m - sl, 720); }); for (const [o, w, col] of [[-5, 5, '#2ee6ff'], [0, 5, '#ff2f7d']]) { g.fillStyle = col; g.beginPath(); g.moveTo(m + sl + o, 0); g.lineTo(m + sl + o + w, 0); g.lineTo(m - sl + o + w, 720); g.lineTo(m - sl + o, 720); g.fill(); } }
+    else { const w = 372, h = 209, x = 64, y = 40 - (1 - e) * 290, r = g.createLinearGradient(x, y, x + w, y + h); r.addColorStop(0, '#2ee6ff'); r.addColorStop(1, '#ff2f7d'); g.fillStyle = r; g.beginPath(); g.roundRect(x - 5, y - 5, w + 10, h + 10, 15); g.fill(); g.beginPath(); g.roundRect(x, y, w, h, 11); g.clip(); put(B, x, y, w, h); }
+    g.restore();
+  }
   setNext(id) { this.next = id === this.program ? null : id; this.emit('switch'); }
 
   // ---- sound: a mixer that does not follow the picture, so camera switches never change it ----
@@ -88,21 +99,22 @@ export class Compositor extends EventTarget {
   get silent() { return !!this.muted || (!!this.slate && this.breakMute); }
   hush() { if (this.bus) this.bus.gain.setTargetAtTime(this.silent ? 0 : 1, this.ac.currentTime, .015); }
   setMuted(m) { this.muted = m; this.hush(); }
-  setBreak(on, until = null) { this.slate = !!on; this.countdown = on ? until : null; if (on) { this.banners = []; this.straps = []; this.endReplay(); } this.dirty = true; this.hush(); this.emit('switch'); }
+  setBreak(on, until = null) { this.slate = !!on; this.countdown = on ? until : null; if (on) { this.banners = []; this.straps = []; this.show.clear(); this.endReplay(); } this.dirty = true; this.hush(); this.emit('switch'); }
   pcm({ pcm, peak }) { this.level = Math.max(peak, (this.level || 0) * .8); this.peakHold = Math.max(peak, (this.peakHold || 0) * .97); if (this.encoding) this.aac?.pcm(new Int16Array(pcm), Math.round((now() - pcm.byteLength / 4 / 48) * 1000)); }
   /** The clean program picture and sound, for a recording or a second screen. */
   programStream() { const v = this.canvas.captureStream(30); return new MediaStream([...v.getVideoTracks(), ...(this.recOut ? this.recOut.stream.getAudioTracks() : [])]); }
 
   // ---- graphics ----
-  setSnapshot(snap) { this.snap = snap; this.dirty = true; }
-  look(o) { Object.assign(this, o); this.dirty = true; }
-  banner(g) { this.banners = this.banners.filter(b => b.eventId === g.eventId).concat({ ...g, sponsor: this.sponsors.find(s => s[g.kind]) || null, at: now(), t0: 0 }); }   // a newer ball replaces the graphic of an older one
-  cancelBanner(eventId) { this.banners = this.banners.filter(b => b.eventId !== eventId); }
+  setSnapshot(snap) { const a = this.snap?.innings.at(-1), b = snap?.innings.at(-1); if (a && b && this.snap.id === snap.id && a.no === b.no && (a.runs !== b.runs || a.wickets !== b.wickets)) this.popAt = now(); this.snap = snap; this.dirty = true; }
+  look(o) { if ('card' in o && (o.card || null) !== (this.card || null)) this.cardFx = { t0: now(), kind: o.card || this.card, close: !o.card }; Object.assign(this, o); this.dirty = true; }
+  paintCard(c, kind, q = 1) { const s = this.snap; if (kind === 'worm' || kind === 'manhattan') return drawChart(c, kind, s, this.theme, undefined, q); if (kind === 'shots' || kind === 'shotsall') { const I = s.innings.at(-1), all = I?.shots || [], id = I?.striker || I?.bat.at(-1)?.id, one = kind === 'shots', b = I?.bat.find(x => x.id === id), nm = s.teams.flatMap(x => x.players).find(p => p.id === id)?.name || ''; return I && drawShots(c, one ? all.filter(x => x[0] === id) : all, one ? nm : s.teams[I.batting].name, one && b ? `${t('Shot map')}: ${b.runs} (${b.balls})` : `${t('Shot map')}: ${I.runs}/${I.wickets}`, this.theme, undefined, q); } const d = cardData(kind, s, this.league); if (d) drawCard(c, d, s, this.theme, q); }
+  banner(g) { const sponsor = this.sponsors.find(s => s[g.kind]) || null; if (this.anim) return this.show.event(g, this.snap, sponsor); this.banners = this.banners.filter(b => b.eventId === g.eventId).concat({ ...g, sponsor, at: now(), t0: 0 }); }   // a newer ball replaces the graphic of an older one
+  cancelBanner(eventId) { this.show.cancel(eventId); this.banners = this.banners.filter(b => b.eventId !== eventId); }
   /** Lower-third: new batter, new bowler, end of over, or the organiser's own text. */
   strap(g) { this.straps = [{ ...g, t0: 0 }]; } clearStrap() { this.straps = []; }
   paintLayer() {
-    const c = this.lg, k = this.layer.width / 1280; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 1280, 720); this.dirty = false; if (!this.snap) return;
-    if (this.card === 'worm' || this.card === 'manhattan') drawChart(c, this.card, this.snap, this.theme); else { const d = this.card && cardData(this.card, this.snap, this.league); if (d) drawCard(c, d, this.snap, this.theme); } if (this.bar) drawBar(c, this.snap, this.theme, this.size2 === 'phone');
+    const c = this.lg, k = this.layer.width / 1280; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 1280, 720); this.dirty = false; this.painted = this.snap; if (!this.snap) return;
+    if (this.card && !this.cardFx) this.paintCard(c, this.card); if (this.bar) drawBar(c, this.snap, this.theme, this.size2 === 'phone', this.pop || 1);
     const lg = this.sponsorNow(); if (lg) { const k = Math.min(160 / lg.img.width, 80 / lg.img.height); c.drawImage(lg.img, 1216 - lg.img.width * k, 36, lg.img.width * k, lg.img.height * k); }
   }
 
@@ -121,12 +133,15 @@ export class Compositor extends EventTarget {
     if (n - (this.sponT || 0) >= 1000) { this.sponT = n; const s = this.sponsorNow(); if (this.slate) for (const x of this.sponsors.slice(0, 5)) this.count(x.id, 'sec'); else if (s && this.program) this.count(s.id, 'sec'); if (s && ++this.sponN >= (this.sponEvery || 20)) { this.sponN = 0; this.sponI++; this.dirty = true; } if (this.countdown && Date.now() > this.countdown && !this.over) { this.over = true; this.emit('breakover'); } else if (!this.countdown) this.over = false; }
     if (!drawn) {
       const p = this.sources.get(this.program), f = this.fade; if (f) { const a = (n - f.t0) / f.ms; const s = this.sources.get(f.from); if (a >= 1 || !s) this.fade = null; else { this.cover(s.video); g.globalAlpha = Math.max(0, a); } }
-      drawn = p ? this.cover(p.video) : false; g.globalAlpha = 1;
+      drawn = p ? this.cover(p.video) : false; g.globalAlpha = 1; if (drawn && this.layout !== 'full' && !this.slate) this.pair(n);
     }
     g.save(); g.scale(k, k);
     const slate = !drawn || this.slate, big = this.size2 === 'phone'; if (slate) drawSlate(g, this.snap, this.countdown ? '' : this.lostProgram && !this.slate ? t('Camera reconnecting') : '', this.countdown, this.sponsors.filter(s => s.img));
-    if (this.dirty) this.paintLayer(); if (!slate || this.card) g.drawImage(this.layer, 0, 0, 1280, 720); if (this.ticker) drawTicker(g, this.ticker, this.theme, n); if (this.decision && !slate) drawDecision(g, this.decision, n);
-    this.banners = this.banners.filter(b => b.t0 || n - b.at < 12000); const b = this.banners[0]; if (b && this.snap && !this.slate && !r?.on) { if (!b.t0) { b.t0 = n; if (b.sponsor) this.count(b.sponsor.id, b.kind); } const p = (n - b.t0) / 4500; if (p >= 1) this.banners.shift(); else drawBanner(g, b, this.snap, this.theme, p, big); } const w = this.straps[0]; if (!b && w && this.snap && !this.card && !slate && !r?.on && !this.spCard) { if (!w.t0) w.t0 = n; const p = (n - w.t0) / (w.ms || 6000); if (p >= 1) this.straps.shift(); else drawStrap(g, w, this.snap, this.theme, p, big); }
+    const pq = this.popAt ? (n - this.popAt) / 520 : 1; if (pq < 1) { this.pop = 1 + Math.sin(pq * Math.PI) * .26; this.dirty = true; } else if (this.popAt) { this.popAt = 0; this.pop = 1; this.dirty = true; }
+    if (this.dirty) this.paintLayer(); if (!slate || this.card) g.drawImage(this.layer, 0, 0, 1280, 720); if (this.cardFx && this.snap) { const x = this.cardFx, a = n - x.t0; if (a >= (x.close ? 260 : 1200)) { this.cardFx = null; this.dirty = true; } else { g.save(); if (x.close) { g.globalAlpha = 1 - a / 260; g.translate(0, a / 260 * 40); } this.paintCard(g, x.kind, x.close ? 1 : a / 1200); g.restore(); } }
+    if (pq < 1 && !slate && this.bar) { const y = barTop(this.theme, big), h = 684 - y; g.save(); g.beginPath(); g.rect(64, y, 1152, h); g.clip(); const x = 64 + pq * 1500 - 200, l = g.createLinearGradient(x, 0, x + 200, 0); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,.35)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.beginPath(); g.moveTo(x + 60, y); g.lineTo(x + 260, y); g.lineTo(x + 200, y + h); g.lineTo(x, y + h); g.fill(); g.restore(); } if (this.ticker) drawTicker(g, this.ticker, this.theme, n); if (this.decision && !slate) drawDecision(g, this.decision, n);
+    this.banners = this.banners.filter(b => b.t0 || n - b.at < 12000); const b = this.banners[0]; if (b && this.snap && !this.slate && !r?.on) { if (!b.t0) { b.t0 = n; if (b.sponsor) this.count(b.sponsor.id, b.kind); } const p = (n - b.t0) / 4500; if (p >= 1) this.banners.shift(); else drawBanner(g, b, this.snap, this.theme, p, big); } const w = this.straps[0]; if (!b && w && this.snap && !this.card && !slate && !r?.on && !this.spCard && !this.show.cur) { if (!w.t0) w.t0 = n; const p = (n - w.t0) / (w.ms || 6000); if (p >= 1) this.straps.shift(); else drawStrap(g, w, this.snap, this.theme, p, big); }
+    if (this.anim && this.snap && !this.slate && !r?.on) { const x = this.show.draw(g, n, { theme: this.theme, phone: big, bar: this.bar, card: !!this.card || !!this.spCard, banner: (c, b, p) => drawBanner(c, b, this.snap, this.theme, p, big) }); if (x?.kind === 'event' && x.d.sponsor) this.count(x.d.sponsor.id, x.d.g.kind); }
     if (this.spCard) { if (n - this.spCard.t0 >= 5000 || this.slate) this.spCard = null; else drawSponsor(g, this.spCard.s); } if (this.replay?.on) drawReplayTag(g); if (this.wipe) { const p = (n - this.wipe.t0) / this.wipe.ms; if (p >= 1) this.wipe = null; else drawWipe(g, p); } g.restore(); if (this.program) this.lostProgram = null; this.frames++;
     if (this.switchAt) { this.switchMs = now() - this.switchAt; this.switchAt = 0; } this.encodeFrame(n);
   }
@@ -161,8 +176,8 @@ export class Compositor extends EventTarget {
   // ---- replay ----
   /** Films every camera clean. When this device cannot keep up it keeps fewer angles, never a worse stream. */
   film(n) {
-    if (!this.lagAt || n - this.lagAt > 5000) { const d = (this.skipped || 0) - (this.lag0 || 0), drawn = this.frames - (this.lagF || 0), late = this.lagAt && drawn < this.fps * (n - this.lagAt) / 1000 * .85; this.lag0 = this.skipped || 0; this.lagF = this.frames; if (this.lagAt && (d > this.fps || late) && this.reach > 0) { this.reach--; this.emit('reach', this.reach); } this.lagAt = n; }
-    for (const s of this.sources.values()) { const want = this.reach > 1 || s.id === this.program || (this.reach && s.id === this.next); let b = this.buffers.get(s.id); if (!want) continue; if (!b) { b = new CamBuffer(s, this.size >= 1080 && this.reach > 0 ? 1080 : 720); this.buffers.set(s.id, b); } if (s.id === this.program) s.airAt = n; b.push(n); }
+    if (!this.lagAt || n - this.lagAt > 5000) { const d = (this.skipped || 0) - (this.lag0 || 0), drawn = this.frames - (this.lagF || 0), late = this.lagAt && drawn < this.fps * (n - this.lagAt) / 1000 * .85; this.lag0 = this.skipped || 0; this.lagF = this.frames; if (this.lagAt && (d > this.fps || late)) { if (this.reach > 1) { this.reach--; this.emit('reach', this.reach); } else if (this.anim && !this.animKeep) { this.anim = false; this.show.clear(); this.emit('calm'); } else if (this.reach > 0) { this.reach--; this.emit('reach', this.reach); } } this.lagAt = n; }
+    for (const s of this.sources.values()) { const want = this.reach > 1 || this.airs(s.id) || (this.reach && s.id === this.next); let b = this.buffers.get(s.id); if (!want) continue; if (!b) { b = new CamBuffer(s, this.size >= 1080 && this.reach > 0 ? 1080 : 720); this.buffers.set(s.id, b); } if (s.id === this.program) s.airAt = n; b.push(n); }
   }
   /** Cameras that can be shown again, the one on air first. */
   angles() { return [...this.sources.values()].filter(s => (this.buffers.get(s.id)?.ring.length || 0) > 15).sort((a, b) => (b.id === this.program) - (a.id === this.program) || (b.airAt || 0) - (a.airAt || 0)).map(s => s.id); }
