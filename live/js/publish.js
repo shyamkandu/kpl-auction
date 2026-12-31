@@ -5,7 +5,8 @@ export const pubTopic = id => `kplive/1/pub/${id}`;
 export class Publisher extends Emitter {
   constructor(bus, db, local) { super(); Object.assign(this, { bus, db, local, id: '', epoch: 1, by: randomId(6), born: Date.now(), last: null, gh: { state: 'off' }, ghAt: 0 }); this.ready = this.init(); this.timer = setInterval(() => this.beat(), 5000); bus.on('state', up => { if (up && !this.upAt) this.upAt = Date.now(); if (!up) this.upAt = 0; if (up) this.send(); }); if (bus.up) this.upAt = Date.now(); }
   async init() { let k = await this.db.get('signer'); if (!k) { k = await newSigner(); await this.db.set('signer', k); } this.key = k; this.epoch = await this.db.get('epoch', 1); this.id = await signerId(k); }
-  set(state) { this.state = state; this.local?.postMessage({ t: 'pub', state: { ...state, t: Date.now() } }); clearTimeout(this.st); this.st = setTimeout(() => this.send(), 250); }
+  /** near is what boards in this browser may see, for example a match that is not public yet. */
+  set(state, near = state) { this.state = state; this.local?.postMessage({ t: 'pub', state: { ...near, t: Date.now() } }); clearTimeout(this.st); this.st = setTimeout(() => this.send(), 250); }
   /** Listens for a moment after connecting, so a control room that was replaced meanwhile hears it before it speaks. */
   async send() { await this.ready; if (!this.state) return; const w = this.upAt ? this.upAt + 1200 - Date.now() : 0; if (w > 0) { clearTimeout(this.hold); this.hold = setTimeout(() => this.send(), w); return; } this.sentAt = Date.now(); try { this.ok = this.bus.publish(pubTopic(this.id), await signed(this.key, { ...this.state, t: Date.now(), ep: this.epoch, by: this.by }), true); } catch { this.ok = false; } this.emit('state'); }
   /** Stops without removing anything: another control room goes on with the same signature. */

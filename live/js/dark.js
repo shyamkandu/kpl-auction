@@ -1,0 +1,14 @@
+// Black screen for a phone that films or carries a commentator. The page stays open, so camera, microphone and link go on; a black picture uses little power on most phones. SPDX-License-Identifier: GPL-3.0-only
+import { h, put, device, seg, field, store } from './ui.js'; import { t } from './i18n.js';
+let shade = null, off = null, last = Date.now();
+export const isDark = () => !!shade;
+/** state() gives { text, live } for the few dim words. Two taps wake the phone, so a pocket or a hand does not. */
+export function goDark(state, onchange) {
+  if (shade) return; let tap = 0; const txt = h('div.darktext', {}), hint = h('p', {}, t('Tap twice to wake')); shade = h('div.darkshade', { role: 'button', tabindex: 0, 'aria-label': t('Black screen. Tap twice to wake.'), 'data-t': 'dark' }, txt); const wake = () => { clearInterval(iv); shade?.remove(); shade = null; off = null; last = Date.now(); onchange?.(false); };
+  const draw = () => { const s = state(); put(txt, h('span', { class: s.live ? 'live' : '' }, s.text), hint); shade?.classList.toggle('onair', !!s.live); }, move = () => { txt.style.left = 8 + Math.random() * 50 + '%'; txt.style.top = 12 + Math.random() * 66 + '%'; }; let n = 0; const iv = setInterval(() => { draw(); if (++n % 20 === 0) move(); }, 1500);   /* the words wander, so nothing burns in */
+  shade.addEventListener('pointerdown', e => { e.preventDefault(); const at = Date.now(); if (at - tap < 600) return wake(); tap = at; hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 1500); }); shade.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') wake(); }); shade.addEventListener('click', e => e.stopPropagation()); draw(); move(); document.body.append(shade); device.full(document.documentElement); shade.focus({ preventScroll: true }); off = wake; onchange?.(true);
+}
+export const wakeUp = () => off?.();
+/** Goes dark by itself after a time without a touch. Off unless somebody chooses it. */
+export function autoDark(state, onchange, allowed = () => true) { const mark = () => { last = Date.now(); }; addEventListener('pointerdown', mark, true); const iv = setInterval(() => { const m = store.get('dark', 0); if (m && !shade && allowed() && !document.querySelector('.scrim') && Date.now() - last > m * 60000) goDark(state, onchange); }, 2000); return () => { clearInterval(iv); removeEventListener('pointerdown', mark, true); wakeUp(); }; }
+export const darkField = () => field(t('Black screen by itself'), seg([[0, t('Off')], [1, t('{n} min', { n: 1 })], [3, t('{n} min', { n: 3 })], [10, t('{n} min', { n: 10 })]], store.get('dark', 0), v => { store.set('dark', v); last = Date.now(); }), t('Saves battery. The phone keeps filming. Do not press the power button: that would stop the camera.'));

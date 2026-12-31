@@ -66,7 +66,12 @@ export function longPress(el, tap, hold) {
   el.addEventListener('contextmenu', e => e.preventDefault()); return el;
 }
 export const fmtClock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + p(Math.floor(s / 60) % 60) + ':' + p(s % 60); };
+/** Settings that must not lie in the open once a passcode is set. */
+export const SECRETS = ['github', 'ingest', 'ingest.now']; let safe = null, keep = null;
+export const strongbox = { use(map, save) { safe = map; keep = save; }, get map() { return safe; } };
 export const store = {
-  get(k, d) { try { const v = localStorage.getItem(keyOf(k)); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { v == null ? localStorage.removeItem(keyOf(k)) : localStorage.setItem(keyOf(k), JSON.stringify(v)); return true; } catch { return false; } },
+  drop(k) { try { localStorage.removeItem(keyOf(k)); } catch { /* nothing to remove */ } },
+  get(k, d) { if (safe && SECRETS.includes(k)) return k in safe ? structuredClone(safe[k]) : d; try { const v = localStorage.getItem(keyOf(k)); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  keys(start) { try { const p = keyOf(start), cut = p.length - start.length; return Object.keys(localStorage).filter(k => k.startsWith(p)).map(k => k.slice(cut)); } catch { return []; } },
+  set(k, v) { if (safe && SECRETS.includes(k)) { if (v == null) delete safe[k]; else safe[k] = v; keep?.(safe); return true; } try { v == null ? localStorage.removeItem(keyOf(k)) : localStorage.setItem(keyOf(k), JSON.stringify(v)); return true; } catch { return false; } },
 };

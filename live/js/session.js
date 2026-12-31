@@ -5,7 +5,7 @@ import { store } from './ui.js';
 
 export class ScoreSession extends EventTarget {
   constructor(link) { super(); this.link = link; this.match = null; this.server = []; this.pending = []; this.lease = {}; this.me = null; this.devices = []; this.clock = 0; this.S = null;
-    link.on('msg', m => this.receive(m)); link.on('up', up => { if (up) this.flush(); this.changed('link'); }); setInterval(() => this.pending.length && this.flush(), 4000); }   // sends again until acknowledged
+    link.on('msg', m => this.receive(m)); link.on('up', up => { if (up) this.flush(); this.changed('link'); }); setInterval(() => (this.pending.length || this.old.length) && this.flush(), 4000); }   // sends again until acknowledged
   on(type, f) { this.addEventListener(type, e => f(e.detail)); return this; }
   emit(type, d) { this.dispatchEvent(new CustomEvent(type, { detail: d })); }
   changed(why, fresh) { if (this.match) this.S = fold(this.match, this.events); this.emit('change', { why, fresh }); }
@@ -31,13 +31,17 @@ export class ScoreSession extends EventTarget {
     else if (m.t === 'ack') {
       this.merge(m.events); const done = new Set([...m.ids, ...m.rejected]); this.pending = this.pending.filter(e => !done.has(e.eventId)); this.savePending(); this.save();
       if (m.rejected.length) this.emit('rejected', m.rejected.length); this.changed('ack', []);
+    } else if (m.t === 'latedone') { store.set('pending.' + m.mid, null); this.emit('late', m); this.changed('late');
     } else if (m.t === 'lease') { this.lease = m.lease; this.save(); this.changed('lease'); }
     else if (m.t === 'match') { this.match = m.match; this.save(); this.changed('match'); }
     else if (m.t === 'devices') { this.devices = m.devices; this.changed('devices'); }
     else this.emit('msg', m);
   }
   merge(list) { const have = new Set(this.server.map(e => e.eventId)); for (const e of list) if (!have.has(e.eventId)) this.server.push(e); }
-  flush() { if (this.pending.length && this.link.up) this.link.send({ t: 'ev', events: this.pending }); }
+  flush() { if (this.pending.length && this.link.up) this.link.send({ t: 'ev', events: this.pending }); this.flushOld(); }
+  /** Balls of an earlier match that never left this phone, for example because it was offline when the control room moved on. */
+  get old() { if (this.me === 'director') return []; const now = this.match?.id, out = []; for (const k of store.keys('pending.')) { const id = k.slice(8), l = store.get(k, []); if (id !== now && Array.isArray(l) && l.length) out.push([id, l]); } return out; }
+  flushOld() { if (this.link.up) for (const [mid, events] of this.old) this.link.send({ t: 'late', mid, events }); }
 
   /** Record one or more events. They show at once, are saved on this phone, and go to the Director when it is reachable. */
   add(...list) {

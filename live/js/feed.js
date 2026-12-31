@@ -5,7 +5,7 @@ const getJson = async u => { const r = await fetch(u, { cache: 'no-cache' }); re
 export class Feed extends Emitter {
   constructor({ key = '', follow = '' } = {}) { super(); Object.assign(this, { key, follow, L: null, saved: {}, pub: null, live: null, t: 0, own: {}, stats: [], online: true, via: '' }); }
   async start() {
-    this.cfg = await loadConfig(); const l = globalThis.BroadcastChannel ? new BroadcastChannel(NS) : null; if (l) { l.onmessage = e => { if (e.data?.t === 'pub') { this.localAt = Date.now(); this.take(e.data.state, 'local'); } }; l.postMessage({ t: 'ask' }); this.bc = l; }
+    this.cfg = await loadConfig(); const l = globalThis.BroadcastChannel ? new BroadcastChannel(NS) : null; if (l) { l.onmessage = e => { if (e.data?.t === 'pub') { this.localAt = Date.now(); this.take(e.data.state, 'local'); } else if (e.data?.t === 'sv') this.onscreen?.(e.data); }; l.postMessage({ t: 'ask' }); this.bc = l; }
     await this.refresh(); const official = this.cfg.publisher || this.saved.publisher || ''; this.id = this.cfg.publisher || this.key || official || this.follow; this.unofficial = !!official && this.id !== official;   /* a link can show another control room, but it is labelled and not remembered */ if (this.id && this.cfg.relays.length) { this.bus = new Bus(this.cfg.relays); this.bus.subscribe(pubTopic(this.id), b => verified(b, this.id).then(o => this.take(o, 'relay')).catch(() => { this.refused = (this.refused || 0) + 1; })); this.bus.on('state', () => this.emit('change')); }
     this.timer = setInterval(() => this.refresh(), 60000); if (PRACTICE) setTimeout(() => this.startDemo(), 900); return this;
   }

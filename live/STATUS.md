@@ -1,16 +1,16 @@
-# Status, version 1.3.0 (31 December 2026)
+# Status, version 1.4.0 (31 December 2026)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
 | What | Result |
 |---|---|
-| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 78 automated tests pass |
+| Scoring, KPL rules, table, playoffs, stream format, relays, encryption, downloads | 88 automated tests pass |
 | Match day: control room, 2 cameras, scorer, commentator, viewer, projector | Pass |
-| Tap on the scorer phone to graphic in the picture | under 0.35 s on a small test computer that also runs all the phones |
+| Tap on the scorer phone to graphic in the picture | under 0.45 s on a small test computer that also runs all the phones |
 | Tap to the public page | about 0.4 s without video delay |
 | Live camera disappears | next camera in 1.1 s |
 | Scorer offline, relays down, upload down, control room reloaded while live | recovers, no ball lost or doubled |
-| 8 minutes of streaming | 30 frames per second, no gap, sound and picture stay together, memory flat |
+| 3 minutes of streaming (8 minutes with 1.3) | 30 frames per second, no gap, sound and picture stay together, memory flat |
 | Control room tab in the background while YouTube Studio is open | stream keeps 30 frames per second |
 | Next match on the same day | joined phones stay connected, no new QR code |
 | 4K | 3840 x 2160 camera picture in, 3840 x 2160 H.264 stream out. HEVC 4K stream file decodes cleanly |
@@ -26,7 +26,33 @@
 | Every TV graphic plays at 30 frames per second in the studio (480p, one camera, 2 core computer without a graphics chip) | Pass |
 | Practice: demo match, demo cameras, stream to nowhere, real data untouched | Pass |
 | WebKit (the engine in every iPhone browser) | Pages, storage, scoring and phone-to-phone scores work |
+| Next match prepared during the running one, its toss, late balls of an offline scorer phone | Pass |
+| One video for the day: the stream goes on without a gap, one recording for each match. One video for each match: the stream ends first | Pass |
+| Pause from the scorer phone: break screen, board and public page show the reason, play goes on | Pass |
+| Recording without a stream, clips of threes and corrected balls, highlights film wide and tall | Pass, files decode cleanly, sound and picture equally long |
+| Live picture on the board, same browser and another laptop | Pass, on one network |
+| Black screen on a camera phone keeps filming | Pass with a browser standing in for the phone |
+| Passcode: secrets encrypted, page opens only with it, stream goes on while locked | Pass |
+| Excel, CSV, PDF and JSON files opened by other programs, totals equal to the scorecard | Pass |
+| About 20,000 random button presses on every page | no error left |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.4.0
+
+Fixed:
+- Batters and bowler chosen in Start innings went back to the first names when a phone joined.
+- Setting up the next match during a running one moved every phone to it.
+- Balls on an offline scorer phone were left out when the next match was opened.
+- The next match could not be prepared while the stream was running.
+- Overs taken off the first innings were not taken off the second.
+- Recording without a stream made no clips.
+- A ball corrected to four, six or wicket had no clip and no graphic. A ball corrected twice and then deleted kept its clip.
+- The player of the match stayed after the result was undone.
+- Half typed GitHub details could disappear on the Share page.
+- Runs with a no-ball or wide were hidden behind a long press.
+- SAVE CLIP said nothing when no stream was running.
+
+New: toss graphic, pause, next match, batting order, wicketkeeper and bowlers, fresh bowlers first, rectangular turf, net runs, highlights film, big screen with live picture, black screen for phones, downloads, passcode, approval of phones, activity log, player pages.
 
 ## Changed in 1.3.0
 
@@ -76,6 +102,9 @@ New: highlights with reel and chapters, replay from every camera, talkback and m
 - The public relays (EMQX, HiveMQ, Mosquitto). All relay tests ran against local MQTT brokers. Check that the control room shows Online.
 - Real phones, Android or iPhone: camera, heat, battery, 4K speed, sound, earphones for talkback.
 - The moving graphics at 1080p or 4K on a real laptop.
+- The highlights film, the toss and the live board picture on a real laptop and a real projector. The film took about as long as it runs on a computer without a graphics chip.
+- How much battery the black screen saves. It depends on the phone.
+- One YouTube video for a whole day on YouTube itself.
 - Standby with two real laptops and a real YouTube stream.
 - Replay from every camera on a real laptop with four or more phones. If the laptop falls behind it keeps fewer angles by itself.
 - Sound encoding for YouTube. The test computer's browser has no AAC encoder, so its stream was silent.

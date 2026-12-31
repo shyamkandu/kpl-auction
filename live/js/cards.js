@@ -23,7 +23,11 @@ export function resultText(snap) {
   if (r.superOver) return t('{team} won the super over', { team });
   return r.unit === 'runs' ? t(r.by === 1 ? '{team} won by {n} run' : '{team} won by {n} runs', { team, n: r.by }) : t(r.by === 1 ? '{team} won by {n} wicket' : '{team} won by {n} wickets', { team, n: r.by });
 }
-export function situation(snap) {
+const PAUSE = { rain: 'Rain has stopped play', drinks: 'Drinks break', injury: 'Play stopped: injury', ball: 'Play stopped: lost ball', light: 'Bad light has stopped play', other: 'Play is stopped' };
+/** Why play is held up, in words. */
+export const pauseText = p => p ? p.note || t(PAUSE[p.reason] || PAUSE.other) : '';
+export function situation(snap) { const s = chase(snap); return snap.paused && !snap.result ? [pauseText(snap.paused), snap.innings.length ? s : ''].filter(Boolean).join(' · ') : s; }
+function chase(snap) {
   const I = snap.innings.at(-1); if (snap.result) return resultText(snap); if (!I) return snap.toss ? tossText(snap) : t('Match has not started');
   if (I.closed) return t('Innings break');
   if (I.target != null) return I.rates.ballsLeft != null ? t('{team} need {n} from {b} balls', { team: snap.teams[I.batting].short, n: I.rates.need, b: I.rates.ballsLeft }) : t('{team} need {n} to win', { team: snap.teams[I.batting].short, n: I.rates.need });
@@ -56,7 +60,7 @@ export function commentary(snap, c) {
       else if (c.extraType === 'wd') line.push(c.total > 1 ? t('{n} wides', { n: c.total }) : t('wide'));
       else if (c.extraType === 'nb') line.push(t('no-ball') + (r ? `, ${r} ` + t('off the bat') : x ? `, ${x} ` + t(c.nbExtra === 'b' ? 'byes' : 'leg-byes') : ''));
       else if (c.extraType) line.push(`${x} ` + t(c.extraType === 'b' ? (x === 1 ? 'bye' : 'byes') : x === 1 ? 'leg-bye' : 'leg-byes'));
-      else line.push(r === 0 ? t('no run') : c.boundary ? t(r === 6 ? 'SIX' : 'FOUR') : r === 1 ? t('1 run') : t('{n} runs', { n: r }));
+      else if (c.net) line.push(t(c.net === 'front' ? 'FOUR, upper net to front net' : 'SIX, straight net')); else line.push(r === 0 ? t('no run') : c.boundary ? t(r === 6 ? 'SIX' : 'FOUR') : r === 1 ? t('1 run') : t('{n} runs', { n: r }));
       if (c.freeHit) line.push(' · ' + t('free hit')); if (c.penaltyRuns) line.push(' · ' + t('{n} penalty runs', { n: c.penaltyRuns })); if (c.note) line.push(' · ' + c.note); return line.join('');
     }
     case 'over': return t('End of over {o}: {r} runs. {s}/{w}', { o: c.over, r: c.runs, s: c.score, w: c.wickets }) + (c.maiden ? ' · ' + t('Maiden') : '');
@@ -66,6 +70,7 @@ export function commentary(snap, c) {
     case 'leave': return n(c.playerId) + ': ' + t({ hurt: 'retired hurt', retiredout: 'retired out', timedout: 'timed out' }[c.how]);
     case 'penalty': return t('{n} penalty runs to {team}', { n: c.runs, team: T[c.team].name });
     case 'target': return t('Revised target: {n}', { n: c.runs }) + (c.overs ? ` (${c.overs} ${t('overs')})` : '');
+    case 'pause': return pauseText(c); case 'resume': return t('Play goes on');
     case 'note': return c.text; default: return '';
   }
 }

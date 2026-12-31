@@ -17,8 +17,10 @@ export const DEFAULT_RULES = {
   players: 0,             // players per side; 0 = size of the listed squad
   stumpedOffNoBall: false, // KPL: a stumping off a no-ball is out
   wicketCountsBall: false, // KPL: when a wicket falls on a wide or no-ball, that ball counts in the over
+  nets: false,             // net cricket: straight net 6, upper net to front net 4
 };
 
+export const PAUSES = ['rain', 'drinks', 'injury', 'ball', 'light', 'other'];
 export const WICKETS = ['bowled', 'caught', 'lbw', 'runout', 'stumped', 'hitwicket', 'obstruct', 'hittwice'];
 export const BOWLER_WICKETS = new Set(['bowled', 'caught', 'lbw', 'stumped', 'hitwicket']);
 const ON_NOBALL = new Set(['runout', 'obstruct', 'hittwice']);
@@ -92,7 +94,7 @@ export function fold(match, events) {
   const squads = match.teams.map(t => t.players.map(p => p.id));
   const S = {
     rules, innings: [], current: null, issues: [], commentary: [], highlights: [],
-    result: null, status: 'upcoming', penaltyBank: [0, 0], toss: match.toss || null, overrides: [], abandoned: false, strikeFixes: 0,
+    result: null, status: 'upcoming', penaltyBank: [0, 0], toss: match.toss || null, overrides: [], abandoned: false, strikeFixes: 0, paused: null, pauses: [],
   };
   const issue = (e, code, extra) => S.issues.push({ eventId: e.eventId, code, ...(extra || {}) });
   const teamTotal = t => S.innings.filter(i => !i.isSuper && i.batting === t).reduce((a, i) => a + i.runs, 0);
@@ -212,7 +214,8 @@ export function fold(match, events) {
       const sq = squads[e.battingTeam];
       if (!sq || !sq.includes(e.strikerId) || !sq.includes(e.nonStrikerId) || e.strikerId === e.nonStrikerId) return issue(e, 'bad-openers');
       if (!squads[1 - e.battingTeam].includes(e.bowlerId)) return issue(e, 'bowler-not-in-team');
-      const I = newInnings(no, e, match, rules);
+      const I = newInnings(no, e, match, rules); unpause(e);
+      if (no === 2 && prev.revisedOvers != null) I.revisedOvers = prev.revisedOvers;   // both sides get the same overs
       S.innings.push(I); S.current = I; S.result = null; S.status = 'live';
       bringIn(I, e.strikerId, 'striker'); bringIn(I, e.nonStrikerId, 'nonStriker');
       I.bowler = e.bowlerId; ensureBowler(I, e.bowlerId);
@@ -226,6 +229,7 @@ export function fold(match, events) {
       if (!I || I.closed) return issue(e, 'no-innings');
       if (I.vacancy || !I.striker) return issue(e, 'need-batter');
       if (I.needBowler || !I.bowler) return issue(e, 'need-bowler');
+      unpause(e);                                       // a ball means that play goes on
       const x = e.extraType || null, wk = e.wicketType || null;
       const batRuns = x === 'wd' || x === 'b' || x === 'lb' ? 0 : (e.batRuns | 0);
       const xr = e.extraRuns | 0;                       // runs beyond the wide or no-ball value, or the byes or leg-byes
@@ -298,6 +302,7 @@ export function fold(match, events) {
         strikerId, nonStrikerId, bowlerId, batRuns, extraType: x, extraRuns: xr, nbExtra: nbKind, penaltyRuns: pen, total, conceded,
         isLegal: legal, wicketType: wk, dismissedPlayerId: wk ? I.fow[I.fow.length - 1].id : null, fielderIds: e.fielderIds || [],
         label: ballLabel, freeHit: wasFreeHit, boundary: boundary && batRuns >= 4, score: I.runs, wickets: I.wickets, innings: I.no, createdAt: e.createdAt, note: e.note || null, streamMs: e.streamMs,
+        ...(e.net ? { net: e.net === 'front' ? 'front' : 'straight', shot: [0, 100] } : {}),
       };
       I.balls.push(rec); I.over.push(rec); I.overRuns += total + pen;
       S.commentary.push({ kind: 'ball', ...rec });
@@ -411,9 +416,14 @@ export function fold(match, events) {
     /** Where a ball went, as the bowler sees the ground: x to the right, y towards the bowler, 100 is the rope. A mark whose ball was deleted is simply left out. */
     shot(e) { const b = S.innings.flatMap(I => I.balls).find(x => x.rootId === e.ballId), n = v => Math.max(-105, Math.min(105, Math.round(+v))); if (b && Number.isFinite(+e.x) && Number.isFinite(+e.y)) b.shot = [n(e.x), n(e.y)]; },
 
+    /** Play is held up: rain, drinks, an injury. Nothing can be lost by it, and the first ball after it ends it by itself. */
+    pause(e) { if (S.manualResult || S.abandoned) return issue(e, 'match-over'); unpause(e); const reason = PAUSES.includes(e.reason) ? e.reason : 'other', note = String(e.note || '').slice(0, 60); S.paused = { reason, note, since: e.createdAt || 0 }; S.commentary.push({ kind: 'pause', reason, note, innings: S.current ? S.current.no : 0, createdAt: e.createdAt }); },
+    resume(e) { if (!S.paused) return issue(e, 'not-paused'); unpause(e); S.commentary.push({ kind: 'resume', innings: S.current ? S.current.no : 0, createdAt: e.createdAt }); },
+
     note(e) { S.commentary.push({ kind: 'note', text: String(e.text || '').slice(0, 400), innings: S.current ? S.current.no : 0, createdAt: e.createdAt }); },
   };
 
+  function unpause(e) { if (!S.paused) return; S.pauses.push({ ...S.paused, until: e.createdAt || 0, innings: S.current ? S.current.no : 0 }); S.paused = null; }
   function ensureBowler(I, id) { if (!I.bowl[id]) { I.bowl[id] = newBowl(id); I.bowlOrder.push(id); } }
 
   /** With last batter stands, the survivor bats alone once nobody is left to come in. */
@@ -430,7 +440,7 @@ export function fold(match, events) {
     const h = H[e.type];
     if (h) h(e); else issue(e, 'unknown-type');
   }
-  decide();
+  decide(); if (S.result) S.paused = null;
   if (S.result && !(S.result.type === 'tie' && !S.result.superOver && rules.superOver && !S.abandoned)) S.status = 'completed';
   else if (S.result) S.status = 'tied';
   else if (S.current && S.current.closed) S.status = 'break';
@@ -477,8 +487,8 @@ export function snapshot(match, S, extra = {}) {
   return {
     v: 1, id: match.id, code: match.code, updatedAt: S.lastAt || match.createdAt || 0,
     title: match.title, venue: match.venue, startsAt: match.startsAt, ballType: match.ballType, toss: match.toss,
-    fixture: match.fixture || null, stage: match.stage || null, potm: match.potm || null, teams: match.teams.map(t => ({ id: t.id || null, name: t.name, short: t.short, color: t.color, players: t.players.map(p => ({ id: p.id, name: p.name, ...(p.role ? { role: p.role } : {}) })) })),
-    rules: S.rules, status: S.status, result: S.result, videoId: extra.videoId || match.videoId || null, streamStart: extra.streamStart || match.streamStart || null,
+    fixture: match.fixture || null, stage: match.stage || null, potm: match.potm || null, teams: match.teams.map(t => ({ id: t.id || null, name: t.name, short: t.short, color: t.color, players: t.players.map(p => ({ id: p.id, name: p.name, ...(p.role ? { role: p.role } : {}), ...(p.wk ? { wk: true } : {}) })) })),
+    rules: S.rules, status: S.status, result: S.result, ...(S.paused ? { paused: S.paused } : {}), ...(match.ground ? { ground: match.ground } : {}), ...(match.hidden ? { hidden: true } : {}), videoId: extra.videoId || match.videoId || null, streamStart: extra.streamStart || match.streamStart || null,
     innings: S.innings.map(I => ({
       no: I.no, batting: I.batting, isSuper: I.isSuper, runs: I.runs, wickets: I.wickets, legal: I.legal, overs: I.revisedOvers != null ? I.revisedOvers : I.overs,
       extras: I.extras, bat: I.batOrder.map(id => I.bat[id]), bowl: I.bowlOrder.map(id => { const { overNos, streak, ...b } = I.bowl[id]; return b; }),
@@ -486,7 +496,7 @@ export function snapshot(match, S, extra = {}) {
       overLog: I.overLog.map(o => ({ over: o.over + 1, runs: o.runs, score: o.score, wickets: o.wickets, bowlers: o.bowlers, balls: o.balls.map(b => b.label) })),
       thisOver: I.over.map(b => b.label), target: I.target, revised: I.revised != null, closed: I.closed, closeReason: I.closeReason, freeHit: I.freeHit, shots: I.balls.filter(b => b.shot).map(b => [b.strikerId, b.batRuns, ...b.shot, b.wicketType ? 1 : 0]), powerplay: inPowerplay(S, I), rates: rates(S, I),
     })),
-    commentary: S.commentary.slice(-400).map(c => { const { eventId, rootId, nonStrikerId, conceded, ...r } = c; return r; }),
+    commentary: S.commentary.slice(extra.all ? 0 : -400).map(c => { const { eventId, rootId, nonStrikerId, conceded, ...r } = c; return r; }),
     highlights: S.highlights,
   };
 }

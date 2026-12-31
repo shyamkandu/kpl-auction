@@ -13,6 +13,8 @@ export async function unpack(b, max = 4e6) {
   if (!b[0]) return JSON.parse(text(b.subarray(1))); const r = new Blob([b.subarray(1)]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = []; let n = 0;
   for (;;) { const { value, done } = await r.read(); if (done) break; n += value.length; if (n > max) { r.cancel(); throw new Error('Message too large'); } parts.push(value); } const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } return JSON.parse(text(all));
 }
+/** Four digits that the phone and the control room both show, so the organiser lets in the phone in front of him and no other. */
+export async function pairCode(secret, dev) { const b = new DataView(await S().digest('SHA-256', utf8(`kplive1|pair|${secret}|${dev}`))); return String(b.getUint32(0) % 10000).padStart(4, '0'); }
 /** One AES-256-GCM key per direction, derived from the secret in the QR code. The secret itself is never sent. */
 export async function deriveKeys(secret, id) { const k = await S().importKey('raw', unb64(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const mk = async l => S().importKey('raw', await S().sign('HMAC', k, utf8(`kplive1|${id}|${l}`)), 'AES-GCM', false, ['encrypt', 'decrypt']); return { up: await mk('up'), down: await mk('down') }; }
 export async function seal(key, o) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await S().encrypt({ name: 'AES-GCM', iv }, key, await pack(o))), out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return out; }
@@ -26,4 +28,4 @@ export const fingerprint = async pub => b64((await S().digest('SHA-256', pub)).s
 export const signerId = async jwk => fingerprint(await rawPub(jwk));
 export async function signed(jwk, o) { const d = await pack(o), k = await S().importKey('jwk', { ...jwk, key_ops: ['sign'] }, EC, false, ['sign']); return utf8(JSON.stringify({ k: b64(await rawPub(jwk)), s: b64(await S().sign(SIG, k, d)), d: b64(d) })); }
 /** Returns the object only when it was signed by the expected key. */
-export async function verified(bytes, id) { const m = JSON.parse(text(bytes)), pub = unb64(m.k); if (await fingerprint(pub) !== id) throw new Error('Wrong signer'); const d = unb64(m.d); if (!await S().verify(SIG, await S().importKey('raw', pub, EC, false, ['verify']), unb64(m.s), d)) throw new Error('Bad signature'); return unpack(d); }
+export async function verified(bytes, id) { if (bytes.length > 3e6) throw new Error('Too large'); const m = JSON.parse(text(bytes)), pub = unb64(m.k); if (await fingerprint(pub) !== id) throw new Error('Wrong signer'); const d = unb64(m.d); if (!await S().verify(SIG, await S().importKey('raw', pub, EC, false, ['verify']), unb64(m.s), d)) throw new Error('Bad signature'); return unpack(d); }

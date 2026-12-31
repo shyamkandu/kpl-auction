@@ -30,10 +30,15 @@ Practice keeps its own storage. It never touches real matches, saved results or 
 | Sound | Voices are evened out, the ground gets quieter while somebody talks, and a limiter stops distortion |
 | MUSIC GUARD | Closes the ground microphones while music plays, so YouTube does not cover the stream |
 | HOLD TO TALK | The director speaks to phones that tapped "Listen with earphones". Viewers never hear it. Written messages are under Cameras |
-| Record | Nothing is saved on the device before you press Record. While it records, fours, sixes and wickets become clips. SAVE CLIP keeps the last 15 seconds at any time |
+| Record | Nothing is saved on the device before you press Record. While it records, with or without a stream, threes, fours, sixes and wickets become clips. A corrected ball corrects its clip. SAVE CLIP keeps the last 15 seconds |
+| Highlights film | After the result a film is made from the clips: opener, best moments, scorecard, winner. 1, 3 or 5 minutes, wide for YouTube or tall for WhatsApp and Reels. Under Highlights it can be switched off or made again |
+| Toss | When the toss is saved, both captains walk to the pitch, the coin has a team logo on each side, and the winner fills the screen. Also under Graphics |
+| Pause | Scoring, PAUSE. Rain, drinks and bad light bring the break screen by themselves. Injury and lost ball keep the picture and show the reason. The board and the public page show it too |
+| Big screen | Match desk or Graphics: Score, Score and video, or Video. The scoreboard then shows the live picture and the replays with no YouTube delay and no sound. Another laptop or TV joins with Add a big screen |
 | Highlights | The clips, one reel, chapter times for the video description, and the recordings |
 | TV graphics | New batter, new bowler, out, end of over, innings, target and result play by themselves. The same graphics can be played by hand under Graphics, also match opener and player of the match. Computers with fewer than 4 cores start with the small graphics, and any computer that falls behind changes to them by itself |
 | Split screen | SPLIT SCREEN: two halves, or a small window in the corner. CUT swaps them |
+| Ground | Match desk, Ground: a rectangular turf (100 x 60 feet until you change it) or a round field. The size can be corrected at any time |
 | Shot map | After a scoring shot or a catch the scorer can tap where the ball went. It can always be skipped. Shown under Graphics and on the public page, Overs |
 | Sponsors | Logos in turn, "Brought to you by" on fours, sixes or wickets, a five second still card, and a report of what went on air |
 | Score bar | "Phone" size is readable when viewers hold the phone upright. "TV" size shows more numbers |
@@ -50,10 +55,29 @@ YouTube does not allow a sponsor's video advert inside a stream, so the app has 
 
 Keys in the studio: 1 to 7 next camera, Space cut, F fade, R replay, S split screen, hold T talk, M music guard, C save a clip.
 
+### Next match
+
+Set up the next match while one is running: it is only saved, and nothing changes on the phones. Its toss can be recorded in the innings break. **Start next match** on the Match desk then moves every phone. In Go live choose one YouTube video for each match or one for the whole day. With one for the day the stream goes on. While you record, every match still gets its own file. Balls that were still on an offline scorer phone are added to their own match when it is back.
+
+## Downloads
+
+Downloads in the control room, and the Download buttons on the public page: whole season, one round, one team, one match, one player, or everything in one zip. Excel, PDF, CSV and JSON. Visitors get only what the page shows. The organiser can switch their downloads off.
+
+## Security
+
+| Part | How |
+|---|---|
+| Passcode | Security, Set a passcode. The GitHub token, the YouTube stream address, the signing key and the phone keys are then encrypted on the device (PBKDF2, AES-256-GCM). The control room locks by itself after 5, 15 or 30 minutes. Stream, scores and phones go on. Five wrong tries bring a waiting time. A forgotten passcode cannot be recovered: matches stay, keys must be set up again |
+| Phones | One code for one phone, once, 30 minutes. With "Ask me before a new phone joins" both screens show the same four digits. The standby laptop always asks. The key leaves the address bar at once |
+| Public page | Read only. Every score is signed in the control room and checked in the visitor's browser. "Official score" explains it. A match can be hidden from the public |
+| Activity | Who joined, who scored, streams, results, downloads and wrong passcodes, on this device |
+
+What it does not protect against: somebody who sits at the unlocked control room, or a harmful browser extension on that computer.
+
 ## Match day
 
 1. `live/control.html`: Matches, **Set up match**, pick both sides.
-2. Match desk: toss, scorer phone, camera phones, commentator. Each phone scans its own QR code once and stays joined for the next matches. Remove phones on the Match desk.
+2. Match desk: Order and bowlers (batting order, wicketkeeper, bowlers), toss, scorer phone, camera phones, commentator. Each phone scans its own QR code once and stays joined for the next matches. Remove phones on the Match desk.
 3. Studio: tap a camera to make it next, then CUT or FADE. Two quick taps cut straight away. Keys: 1 to 7, space, F, R.
 4. **Go live**, paste the YouTube address, run the check, start. Look at the preview in YouTube Studio.
 5. End the stream here and in YouTube Studio.
@@ -89,7 +113,7 @@ Keys in the studio: 1 to 7 next camera, Space cut, F fade, R replay, S split scr
 
 ## KPL rules built in
 
-4 overs, one over per bowler, ten a side, no free hit. A stumping or run out off a wide or no-ball is out and that ball counts. Win 2 points, tie or no result 1. Super over only in playoffs. The table and playoffs give the same result as the auction app's own code in 400 random seasons (`tests/league.test.mjs`).
+4 overs, one over per bowler, ten a side, no free hit. A stumping or run out off a wide or no-ball is out and that ball counts. Win 2 points, tie or no result 1. Super over only in playoffs. Straight net 6 and upper net to front net 4 have their own buttons. Overs taken off the first innings also hold for the second. The table and playoffs give the same result as the auction app's own code in 400 random seasons (`tests/league.test.mjs`).
 
 ## Tests
 
@@ -100,6 +124,7 @@ sh tests/t.sh tests/*.test.mjs      # rules, league, stream format, relays, encr
 node tests/smoke.mjs                # every page, three widths, both looks
 node tests/e2e.mjs                  # a match day with eight separate browsers
 node tests/extra.mjs                # results without play, backup, GitHub, YouTube account, forged scores, offline, 4K, accessibility
+node tests/new14.mjs                # next match, pause, film, big screen, passcode, downloads, toss
 node tests/webkit.mjs               # the iPhone browser engine (needs webkit2gtk-driver and xvfb)
 MIN=8 node tests/soak.mjs           # long run
 python3 tests/check_i18n.py         # every text exists in Hindi

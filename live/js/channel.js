@@ -26,7 +26,7 @@ export class DeviceLink extends Emitter {
   state(up) { if (up !== this.up) { this.up = up; this.emit('up', up); } }
   raw({ s, p, m, known }) {
     if (m.t === 'welcome' && p === this.ch.me) { this.alive = Date.now(); if (this.ch.peer !== s) this.ch.pair(s); this.state(true); this.emit('msg', m.state); return; }
-    if (m.t === 'refused' && p === this.ch.me) { this.close(); this.emit('refused', m.why); return; } if (m.t === 'who') { if (this.up) { this.state(false); } this.hello(); return; }
+    if (m.t === 'wait' && p === this.ch.me) { this.emit('wait'); return; } if (m.t === 'refused' && p === this.ch.me) { this.close(); this.emit('refused', m.why); return; } if (m.t === 'who') { if (this.up) { this.state(false); } this.hello(); return; }
     if (!known) return; this.alive = Date.now(); if (m.t === 'ka') return; if (m.t === 'removed') { this.close(); this.emit('refused', 'removed'); return; } this.emit('msg', m);
   }
   send(m) { if (!this.up) return false; this.ch.send(m); return true; } get path() { return this.up ? this.ch.path : 'off'; }

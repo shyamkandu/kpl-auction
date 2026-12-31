@@ -14,7 +14,7 @@ export function nextEvent(m, S, rnd = Math.random) {
 /** Where a shot of this kind usually goes, for the shot map. */
 export function shotFor(e, rnd = Math.random) { if (e.type !== 'ball' || (!e.batRuns && e.wicketType !== 'caught')) return null; const a = rnd() * Math.PI * 2, r = e.batRuns >= 4 ? 100 : e.batRuns === 1 ? 30 + rnd() * 35 : 55 + rnd() * 35; return { type: 'shot', x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) }; }
 /** Seconds before each kind of event, about the pace of a short highlight show. */
-export const pace = (e, n) => e.type === 'innings' ? (n ? 14 : 5) : e.type === 'batter' ? 4 : e.type === 'bowler' ? 3 : e.type === 'end' ? 1 : 4.5;
+export const pace = (e, n) => e.type === 'innings' ? (n ? 14 : 15) : e.type === 'batter' ? 4 : e.type === 'bowler' ? 3 : e.type === 'end' ? 1 : 4.5;
 function play(L, no, rnd) {
   const f = L.fixtures.find(x => x.no === no), ids = [f.t1, f.t2].map(id => squadOf(L, id).slice(0, 10).map(p => p.id)), m = { ...buildMatch(L, { ...f, label: `Match ${no}` }, ids, { id: 'demo-' + no, code: 'DEMO' + no }), createdAt: 0, startsAt: 0, toss: { team: rnd() < .5 ? 0 : 1, choice: rnd() < .5 ? 'bat' : 'field' } }, ev = []; let at = 0;
   for (let k = 0; k < 400; k++) { const e = nextEvent(m, fold(m, ev), rnd); if (!e) break; at += pace(e, ev.length); ev.push({ eventId: `d${no}-${k}`, matchId: m.id, at, ...e }); const s = shotFor(e, rnd); if (s) ev.push({ eventId: `d${no}-${k}s`, matchId: m.id, at, ballId: `d${no}-${k}`, ...s }); } return { m, ev, length: at };
