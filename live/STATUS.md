@@ -51,6 +51,7 @@ Fixed:
 - Half typed GitHub details could disappear on the Share page.
 - Runs with a no-ball or wide were hidden behind a long press.
 - SAVE CLIP said nothing when no stream was running.
+- Buttons under TV graphics did nothing on a weak computer, where the animations are off. They, and the toss, now play there too.
 
 New: toss graphic, pause, next match, batting order, wicketkeeper and bowlers, fresh bowlers first, rectangular turf, net runs, highlights film, big screen with live picture, black screen for phones, downloads, passcode, approval of phones, activity log, player pages.
 

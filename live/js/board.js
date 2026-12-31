@@ -6,8 +6,9 @@ const q = new URLSearchParams(location.search), key = /^[\w-]{16,40}$/.test(q.ge
 /** Finds out what changed since the last score and plays the graphics for it. After a long gap nothing old is played. */
 const show = new Show(); let was = null; const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('still'); let still = (navigator.hardwareConcurrency || 4) < 4 && !q.has('film'), picture = false;
 const follow = s => {
-  if (!s || s === was) return; const a = was; was = s; if (calm || still || picture) return;
-  if (!a || a.id !== s.id) { const I = s.innings[0]; if (!I && s.toss && (a || F.demo || Date.now() - (s.toss.at || 0) < 60000)) show.add('toss', scene.toss(s)); else if (s.innings.length === 1 && !I.legal && !I.runs && Date.now() - s.updatedAt < 15000) show.add('innings', scene.innings(s)); return; }
+  if (!s || s === was) return; const a = was; was = s; if (calm || picture) return;
+  if (!s.innings.length && s.toss && (a?.id === s.id ? JSON.stringify(a.toss) !== JSON.stringify(s.toss) : a || F.demo || Date.now() - (s.toss.at || 0) < 60000)) return void show.add('toss', scene.toss(s));   /* also on a weak computer: nothing else happens then */ if (still) return;
+  if (!a || a.id !== s.id) { const I = s.innings[0]; if (s.innings.length === 1 && !I.legal && !I.runs && Date.now() - s.updatedAt < 15000) show.add('innings', scene.innings(s)); return; }
   const have = new Set(a.highlights.map(x => x.eventId + x.kind)), fresh = s.highlights.filter(x => !have.has(x.eventId + x.kind)); if (fresh.length < 3) for (const g of fresh) show.event(g, s); if ((s.innings.at(-1)?.legal || 0) - (a.innings.at(-1)?.no === s.innings.at(-1)?.no ? a.innings.at(-1)?.legal || 0 : 0) < 3) for (const [k, d] of cues(a, s, F.stats || [])) show.add(k, d);
 };
 if (q.get('overlay')) {
