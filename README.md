@@ -10,7 +10,8 @@ A player-auction and league app for KPL Season 3. It runs in a web browser, need
 | Projector board | https://shyamkandu.github.io/kpl-auction/#board | Projector screen (same browser as the admin app) |
 | Owners' page | https://shyamkandu.github.io/kpl-auction/view.html | Team owners and the public, on their phones |
 | Live cricket | https://shyamkandu.github.io/kpl-auction/live/ | Everyone: live score, video, scorecards |
-| Match control room | https://shyamkandu.github.io/kpl-auction/live/control.html | Organiser: scoring, cameras, live stream |
+| Match control room | https://shyamkandu.github.io/kpl-auction/live/control.html | Organiser only, not linked from the public pages: scoring, cameras, live stream |
+| Practice match | https://shyamkandu.github.io/kpl-auction/live/?practice | A demo match that plays by itself. Practice control room: `live/control.html?practice` |
 | Scoreboard | https://shyamkandu.github.io/kpl-auction/live/board.html | Projector or TV during a match |
 | Test owners' page | https://shyamkandu.github.io/kpl-auction/view.html?practice | For trying things out with practice data |
 

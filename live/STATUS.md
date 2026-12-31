@@ -1,10 +1,10 @@
-# Status, version 1.0.1 (31 December 2026)
+# Status, version 1.1.0 (31 December 2026)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
 | What | Result |
 |---|---|
-| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 70 automated tests pass |
+| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 72 automated tests pass |
 | Match day: control room, 2 cameras, scorer, commentator, viewer, projector | Pass |
 | Tap on the scorer phone to graphic in the picture | under 0.3 s |
 | Tap to the public page | about 0.4 s without video delay |
@@ -15,8 +15,20 @@
 | Next match on the same day | joined phones stay connected, no new QR code |
 | 4K | 3840 x 2160 camera picture in, 3840 x 2160 H.264 stream out. HEVC 4K stream file decodes cleanly |
 | Every page at 360, 768 and 1280 wide, both looks, automatic accessibility check | Pass |
+| Text visibility measured on the picture itself: every public page, the board, every tab of the auction page, both looks | Pass |
+| No link from a public page to the control room or the auction admin | Pass |
+| Practice: demo match, demo cameras, stream to nowhere, real data untouched | Pass |
 | WebKit (the engine in every iPhone browser) | Pages, storage, scoring and phone-to-phone scores work |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.1.0
+
+- Public pages no longer link to the control room or the auction admin.
+- Scoreboard: points table and next matches were white text on cream when the Classic look was chosen. The board now always uses the dark look, with larger text.
+- Auction public page: pale grey text in the Classic look and the practice link in the Neon look are now readable.
+- Practice mode for the public page, the scoreboard and the control room (`?practice`), with its own storage.
+- Buttons redrawn while a finger was still on them could lose the tap. Redraws now wait until the tap is finished.
+- An update never mixes old and new files on a phone that opened the page before.
 
 ## Fixed in the code review (1.0.1)
 

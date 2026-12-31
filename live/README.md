@@ -11,6 +11,16 @@ Live cricket for KPL inside the auction site. Static files only: no server, no b
 
 Teams, squads and fixtures are read from the auction app's `data/snapshot.json`. This module never writes to it. The only folder it writes to is `live/data/`.
 
+## Practice
+
+| Page | What happens |
+|---|---|
+| `live/?practice` | A demo match plays by itself: score, scorecard, table, stats. Also the link "See a demo match" at the bottom of the public page |
+| `live/board.html?practice` | The same demo match on the scoreboard. Add `&overlay=1` for the graphic layer |
+| `live/control.html?practice` | A control room for training. **Play demo** scores a match, **Add camera** has demo cameras, and Go live can stream to nowhere |
+
+Practice keeps its own storage. It never touches real matches, saved results or GitHub, and every practice page carries a yellow label.
+
 ## Match day
 
 1. `live/control.html`: Matches, **Set up match**, pick both sides.

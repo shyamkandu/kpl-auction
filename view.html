@@ -345,6 +345,16 @@ html.neon .themebtn{border-radius:999px;padding:7px 14px}
 .kr .kr-title { text-transform: none; }
 html .kr .kr-h h3, html.neon .page .kr .kr-h h3 { letter-spacing: 0; text-transform: none; color: var(--ink); font-size: 17px; }
 @media print { .kr-sw { display: none; } .kr-card { break-inside: avoid; } }
+/* readable small text on every tab, in both looks */
+html:not(.neon){--ink-3:#5b5f66}
+html:not(.neon) .setchip{color:color-mix(in srgb,var(--sc) 58%,#000)}
+html:not(.neon) .lot .setchip{color:#fff}
+.testbar a,html.neon .testbar a{color:#3d2e00;font-weight:700}
+.role.C{background:#b3123a;color:#fff}
+html .kr-grp{color:var(--ink-2)}
+html:not(.neon) .kr-o.out{color:#a51226}html:not(.neon) .kr-o.safe{color:#0d6b3a}html:not(.neon) .kr-o.runs{color:#8a4b00}html:not(.neon) .kr-o.nb{color:#8a3b00}html:not(.neon) .kr-o.final{color:#5b21b6}html:not(.neon) .kr-tag{background:#8a4b00;color:#fff}
+html:not(.neon) .fx-t .mono{color:var(--ink)}
+html.neon .kpi b span{color:var(--ink-2)!important;-webkit-text-fill-color:currentColor}
 </style></head>
 <body>
 <header class="top"><div class="top-in">
@@ -518,7 +528,7 @@ var KPL_RULES = (function () {
     document.getElementById('upd').innerHTML = 'Updated ' + esc(ago(D.updatedAt)) + '<span class="t2"><br>' + esc(new Date(D.updatedAt).toLocaleTimeString()) + '</span>';
   }
   function tabs() {
-    document.getElementById('tabs').innerHTML = '<a class="tab" href="live/index.html" style="text-decoration:none">Live cricket</a>' + TABS.map(function (t) { return '<button class="tab' + (t[0] === ui.tab ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    document.getElementById('tabs').innerHTML = '<a class="tab" href="live/index.html' + (PRACTICE ? '?practice' : '') + '" style="text-decoration:none">Live cricket</a>' + TABS.map(function (t) { return '<button class="tab' + (t[0] === ui.tab ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   }
   function draw() {
     tabs(); head();

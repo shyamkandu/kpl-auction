@@ -1,5 +1,5 @@
 // Camera phone screen. SPDX-License-Identifier: GPL-3.0-only
-import { h, put, btn, toast, device, fmtClock, confirmSheet } from './ui.js'; import { t } from './i18n.js'; import { openCamera, CameraSender, caps, control } from './rtc.js'; import { Recorder, recordingsBox } from './recorder.js'; import { sheet, seg, field, store } from './ui.js';
+import { h, put, btn, toast, device, fmtClock, confirmSheet, calm } from './ui.js'; import { t } from './i18n.js'; import { openCamera, CameraSender, caps, control } from './rtc.js'; import { Recorder, recordingsBox } from './recorder.js'; import { sheet, seg, field, store } from './ui.js';
 const REC_MIN_MB = 1500;
 export function mountCamera(root, link, onexit) {
   let size = store.get('cam.size', 1080), fps = store.get('cam.fps', 30), stream, sender, facing = 'environment', tally = '', state = 'new', rec = null, recAt = 0, muted = false, st = {}, stopped = false; const screenOf = () => h('video', { autoplay: true, muted: true, playsInline: true }); let view = screenOf(); const say = m => link.send({ t: 'to', m }); const box = h('div.cam');
@@ -25,7 +25,8 @@ export function mountCamera(root, link, onexit) {
   const vis = () => { if (!document.hidden && stream && stream.getVideoTracks()[0]?.readyState === 'ended') open(); tell(); }; document.addEventListener('visibilitychange', vis);
   function cleanup() { clearInterval(timer); clearInterval(clock); document.removeEventListener('visibilitychange', vis); stopRec(); sender?.stop(); stream?.getTracks().forEach(x => { x.onended = null; x.stop(); }); device.keepOn(false); device.exitFull(); }
   async function leave() { if (tally === 'live' && !await confirmSheet(t('This camera is live'), t('If you leave now, the stream switches to another camera.'), t('Leave'), true)) return; stopped = true; link.close(); cleanup(); onexit(); }
-  function draw() {
+  function draw() { calm('cam', paint); }
+  function paint() {
     if (stopped) return; const label = { live: t('LIVE'), next: t('NEXT') }[tally] || (state === 'connected' ? t('Ready') : link.up ? t('Connecting') : t('Looking for the control room')); box.className = 'cam ' + (link.up && state === 'connected' ? tally : '');
     put(box, view, h('div.cam-top', {}, h('b.tally', { 'data-t': 'tally' }, state === 'connected' || !link.up ? label : t('Connecting')), rec ? h('span.rec', {}, '● ' + fmtClock(Date.now() - recAt)) : null, h('span.spacer'), muted ? h('span', {}, t('Muted')) : null, st.battery != null ? h('span', { class: st.battery <= 20 && !st.charging ? 'hotx' : '' }, st.battery + '%') : null),
       view.videoHeight > view.videoWidth ? h('p.turn', { role: 'status' }, t('Turn the phone sideways. On an iPhone switch off the rotation lock first.')) : null, h('div.cam-bar', {}, btn(t('Leave'), leave), btn(facing === 'environment' ? t('Front camera') : t('Back camera'), () => { facing = facing === 'environment' ? 'user' : 'environment'; stream?.getTracks().forEach(x => { x.onended = null; x.stop(); }); open(); }), btn(t('Settings'), options), document.documentElement.requestFullscreen ? btn(t('Full screen'), () => device.full(document.documentElement, 'landscape')) : null, btn(rec ? t('Stop and save') : t('Record on this phone'), () => rec ? stopRec() : startRec(), rec ? 'danger' : ''))); if (!box.isConnected) put(root, box);

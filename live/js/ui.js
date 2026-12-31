@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { t } from './i18n.js';
+import { t } from './i18n.js'; import { keyOf } from './mode.js';
 export const $ = (s, r = document) => r.querySelector(s);
 /** Element builder. Text always goes in as text nodes, never as HTML. */
 export function h(tag, attrs, ...kids) {
@@ -29,6 +29,11 @@ export const device = {
   freeMb: async () => { try { const e = await navigator.storage.estimate(); return Math.round((e.quota - e.usage) / 1048576); } catch { return null; } },
 };
 export function download(name, blob) { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+
+/** Redraws wait while a finger or the mouse is down. Replacing a button between press and release would lose the tap. */
+let held = 0; const waiting = new Map(), flush = () => { held = 0; const l = [...waiting.values()]; waiting.clear(); l.forEach(f => f()); }; let heldT = 0;
+if (typeof document !== 'undefined') { addEventListener('pointerdown', () => { held = 1; clearTimeout(heldT); heldT = setTimeout(flush, 5000); }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { clearTimeout(heldT); heldT = setTimeout(flush, 60); }, true); addEventListener('click', () => { held = 0; clearTimeout(heldT); heldT = setTimeout(flush, 0); }, true); }
+export const calm = (key, f) => { if (held) waiting.set(key, f); else { waiting.delete(key); f(); } };
 
 let toastTimer;
 export function toast(msg, kind = '') {
@@ -62,6 +67,6 @@ export function longPress(el, tap, hold) {
 }
 export const fmtClock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + p(Math.floor(s / 60) % 60) + ':' + p(s % 60); };
 export const store = {
-  get(k, d) { try { const v = localStorage.getItem('kplive.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { v == null ? localStorage.removeItem('kplive.' + k) : localStorage.setItem('kplive.' + k, JSON.stringify(v)); return true; } catch { return false; } },
+  get(k, d) { try { const v = localStorage.getItem(keyOf(k)); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(keyOf(k)) : localStorage.setItem(keyOf(k), JSON.stringify(v)); return true; } catch { return false; } },
 };

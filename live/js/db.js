@@ -1,6 +1,7 @@
 // Durable storage in this browser. The ball log is written to disk before it is acknowledged. SPDX-License-Identifier: GPL-3.0-only
 // This site shares its origin with the auction app, so every name starts with "kplive" and nothing else is ever touched.
-const NAME = 'kplive', P = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); let dbp;
+import { NS as NAME } from './mode.js';
+const P = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); let dbp;
 const conn = () => dbp ||= new Promise((ok, no) => { const r = indexedDB.open(NAME, 1); r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('matches', { keyPath: 'id' }); d.createObjectStore('events', { keyPath: ['mid', 'seq'] }); d.createObjectStore('kv'); }; r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = () => { dbp = null; no(r.error); }; r.onblocked = () => no(new Error('Storage is busy in another tab')); });
 async function tx(store, mode, f) { const d = await conn(); return new Promise((ok, no) => { const t = d.transaction(store, mode, mode === 'readwrite' ? { durability: 'strict' } : undefined); let out; Promise.resolve(f(t.objectStore(store), t)).then(v => { out = v; }, no); t.oncomplete = () => ok(out); t.onerror = t.onabort = () => no(t.error || new Error('Storage failed')); }); }
 export const db = {

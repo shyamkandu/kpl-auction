@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { h, put, btn, sheet, confirmSheet, field, seg, toggle, longPress, toast, device, crest } from './ui.js';
+import { h, put, btn, sheet, confirmSheet, field, seg, toggle, longPress, toast, device, crest, calm } from './ui.js';
 import { t } from './i18n.js';
 import { allowedWickets, rates, snapshot, oversText, inPowerplay } from './engine.js';
 import { chip, inningsCard, resultText, situation } from './cards.js';
@@ -140,7 +140,7 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
     }
     put(el, kids);
   }
-  const f = () => render(); ses.addEventListener('change', f);
+  let gone = false; const own = Symbol('scorer'), f = () => calm(own, () => { if (!gone) render(); }); ses.addEventListener('change', f);
   const rej = () => toast(t('Some balls were not accepted because another phone took over scoring.'), 'bad'); ses.addEventListener('rejected', rej);
-  render(); return () => { ses.removeEventListener('change', f); ses.removeEventListener('rejected', rej); };
+  render(); return () => { gone = true; ses.removeEventListener('change', f); ses.removeEventListener('rejected', rej); };
 }
