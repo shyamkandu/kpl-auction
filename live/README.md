@@ -21,6 +21,23 @@ Teams, squads and fixtures are read from the auction app's `data/snapshot.json`.
 
 Practice keeps its own storage. It never touches real matches, saved results or GitHub, and every practice page carries a yellow label.
 
+## What the control room does like a TV crew
+
+| Part | How |
+|---|---|
+| Replay | Studio, REPLAY. Tap the cameras in the order you want. Each plays clean, in slow motion, with a KPL wipe. A strong laptop keeps every camera ready. A weaker one keeps the camera on air and the next one. Change it under Cameras |
+| Break | BREAK SCREEN shows the score and sponsors and closes all sound. Commentators see "Break" on their phones |
+| Sound | Voices are evened out, the ground gets quieter while somebody talks, and a limiter stops distortion |
+| MUSIC GUARD | Closes the ground microphones while music plays, so YouTube does not cover the stream |
+| HOLD TO TALK | The director speaks to phones that tapped "Listen with earphones". Viewers never hear it. Written messages are under Cameras |
+| Highlights | A clip of every four, six and wicket, one reel, chapter times for the video description, and a copy of the whole stream |
+| Sponsors | Logos in turn, "Brought to you by" on fours, sixes or wickets, a five second still card, and a report of what went on air |
+| Score bar | "Phone" size is readable when viewers hold the phone upright. "TV" size shows more numbers |
+
+YouTube does not allow a sponsor's video advert inside a stream, so the app has none. When a sponsor pays, tick the paid promotion box in YouTube Studio.
+
+Keys in the studio: 1 to 7 next camera, Space cut, F fade, R replay, hold T talk, M music guard, C save a clip.
+
 ## Match day
 
 1. `live/control.html`: Matches, **Set up match**, pick both sides.

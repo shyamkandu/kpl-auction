@@ -1,5 +1,5 @@
 // Long recordings go to the browser's private disk space in 20 second pieces, so a two hour 4K match does not fill memory and a crash loses seconds, not the match. SPDX-License-Identifier: GPL-3.0-only
-import { h, put, btn, download, toast, store, confirmSheet } from './ui.js'; import { t } from './i18n.js';
+import { h, put, btn, download, toast, store, confirmSheet } from './ui.js'; import { t } from './i18n.js'; import { Growing } from './mp4.js'; import { SILENCE } from './audio.js';
 const TYPES = ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=h264,opus', 'video/webm'], DIR = 'kplive-rec', MEM_MAX = 1.2e9, PIECE = 20000;
 const root = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create: true }), kind = n => n.endsWith('.mp4') ? 'video/mp4' : 'video/webm';
 async function whole(d, name) { const list = []; for await (const [n, h] of d.entries()) list.push([n, await h.getFile()]); return new Blob(list.sort((a, b) => a[0] < b[0] ? -1 : 1).map(x => x[1]), { type: kind(name) }); }
@@ -15,6 +15,21 @@ export class Recorder {
   stop() { if (this.rec && this.rec.state !== 'inactive') this.rec.stop(); return this.done; }
   async finish() { if (this.over) return; this.over = true; try { if (this.dir) { this.flush(); await this.q; download(this.file, await whole(this.dir, this.file)); store.set('recdone', { ...done(), [this.file]: Date.now() }); } else if (this.parts.length) download(this.file, new Blob(this.parts, { type: kind(this.file) })); } catch (e) { toast(e.message, 'bad'); } this.onstop?.(); this.ok(); }
 }
+/** The match copy: exactly what goes to YouTube, written to disk while it is sent. It costs no second encoder. */
+export class LiveCopy {
+  constructor(name, onfail) { this.name = name; this.onfail = onfail; this.q = Promise.resolve(); this.v = []; this.a = []; this.out = []; this.bytes = 0; }
+  config(f) { if (this.f && this.f.w === f.w && this.f.cfg.length === f.cfg.length && this.f.cfg.every((x, i) => x === f.cfg[i])) return; if (this.f) this.close(); this.f = f; this.g = new Growing(f); this.k = 0; this.at = null; this.v = []; this.a = []; const file = this.file = `${this.name}_${new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)}.mp4`; this.q = this.q.then(async () => { await purge(); this.dir = await (await root()).getDirectoryHandle(file, { create: true }); }).catch(e => this.fail(e)); this.out = [this.g.head()]; this.write(); }
+  video(d, key, us) { if (!this.f || this.dead) return; if (!this.v.length && !key) return; if (key && this.v.length && us - this.v[0].us >= 1.9e6) this.cut(us); this.v.push({ d, key, us }); if (this.at == null) this.at = us; }
+  audio(d, us) { if (this.at == null || this.dead) return; const step = 1024 / 48000 * 1e6; while (us - this.at > step * 1.5 && this.a.length < 500) { this.a.push(SILENCE); this.at += step; } if (us - this.at < -step * 1.5) return; if (us - this.at > step * 1.5) this.at = us; this.a.push(d); this.at += step; }
+  cut(end) { const v = this.v, v0 = this.t0 ??= v[0].us, tick = us => Math.round((us - v0) * .09); this.out.push(this.g.piece({ v: v.map((x, i) => ({ d: x.d, key: x.key, dur: Math.max(1, tick(v[i + 1]?.us ?? end) - tick(x.us)) })), a: this.a })); this.v = []; this.a = []; if (this.out.length >= 5) this.write(); }
+  write() { const l = this.out, n = String(this.k++).padStart(5, '0'); this.out = []; if (!l.length || this.dead) return; const b = new Blob(l); this.bytes += b.size; this.q = this.q.then(async () => { if (this.dead) return; const w = await (await this.dir.getFileHandle(n, { create: true })).createWritable(); await w.write(b); await w.close(); }).catch(e => this.fail(e)); }
+  fail(e) { if (this.dead) return; this.dead = true; this.v = []; this.a = []; this.out = []; this.onfail?.(e.name === 'QuotaExceededError' ? t('storage is full') : e.message); }
+  close() { if (this.v.length && !this.dead) this.cut(this.v.at(-1).us + 33333); this.write(); this.t0 = null; }
+  stop() { if (this.f && !this.dead) this.close(); this.f = null; return this.q; }
+}
+/** Every recording and match copy on this device. */
+export async function wipeRecordings() { try { await (await navigator.storage.getDirectory()).removeEntry(DIR, { recursive: true }); } catch { /* there are none */ } }
+export async function canCopy() { try { const h = await (await root()).getFileHandle('probe', { create: true }), ok = !!h.createWritable; await (await root()).removeEntry('probe').catch(() => {}); return ok; } catch { return false; } }
 const done = () => { const d = store.get('recdone', {}); return d && !Array.isArray(d) ? d : {}; }, KEEP = 12 * 3600e3;
 /** A big file is still being copied to Downloads after the recording ends, so its source is cleared only half a day later. */
 async function purge() { try { const r = await root(), d = done(); for (const [n, at] of Object.entries(d)) if (Date.now() - at > KEEP) { await r.removeEntry(n, { recursive: true }).catch(() => {}); delete d[n]; } store.set('recdone', d); } catch { /* nothing to clear */ } }

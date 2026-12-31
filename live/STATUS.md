@@ -1,12 +1,12 @@
-# Status, version 1.1.0 (31 December 2026)
+# Status, version 1.2.0 (31 December 2026)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
 | What | Result |
 |---|---|
-| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 72 automated tests pass |
+| Scoring, KPL rules, table, playoffs, stream format, relays, encryption | 77 automated tests pass |
 | Match day: control room, 2 cameras, scorer, commentator, viewer, projector | Pass |
-| Tap on the scorer phone to graphic in the picture | under 0.3 s |
+| Tap on the scorer phone to graphic in the picture | under 0.35 s on a small test computer that also runs all the phones |
 | Tap to the public page | about 0.4 s without video delay |
 | Live camera disappears | next camera in 1.1 s |
 | Scorer offline, relays down, upload down, control room reloaded while live | recovers, no ball lost or doubled |
@@ -17,9 +17,24 @@
 | Every page at 360, 768 and 1280 wide, both looks, automatic accessibility check | Pass |
 | Text visibility measured on the picture itself: every public page, the board, every tab of the auction page, both looks | Pass |
 | No link from a public page to the control room or the auction admin | Pass |
+| Sound chain: ceiling, even voices, ground steps back, music guard | Pass, measured |
+| Director's voice reaches a camera phone and a commentator, not the stream; own voice does not come back | Pass, measured |
+| Clean replay from two cameras, clips, reel, chapters, match copy | Pass, files decode cleanly |
 | Practice: demo match, demo cameras, stream to nowhere, real data untouched | Pass |
 | WebKit (the engine in every iPhone browser) | Pages, storage, scoring and phone-to-phone scores work |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.2.0
+
+Fixed:
+- Microphones stayed open during the break screen.
+- Replays carried the old score and event graphics under the new ones.
+- FOUR, SIX and WICKET graphics covered the break screen.
+- Loud sound distorted. The old compressor did not limit it.
+- No copy of the match was kept unless somebody pressed Record.
+- The score bar was too small on a phone held upright.
+
+New: highlights with reel and chapters, replay from every camera, talkback and messages to the crew, sponsors with a report, music guard.
 
 ## Changed in 1.1.0
 
@@ -46,7 +61,8 @@
 
 - A real broadcast to YouTube. The upload was checked against a strict stand-in built from YouTube's HLS rules.
 - The public relays (EMQX, HiveMQ, Mosquitto). All relay tests ran against local MQTT brokers. Check that the control room shows Online.
-- Real phones, Android or iPhone: camera, heat, battery, 4K speed, sound.
+- Real phones, Android or iPhone: camera, heat, battery, 4K speed, sound, earphones for talkback.
+- Replay from every camera on a real laptop with four or more phones. If the laptop falls behind it keeps fewer angles by itself.
 - Sound encoding for YouTube. The test computer's browser has no AAC encoder, so its stream was silent.
 - iPhone camera to control room video. The WebKit build used here has no WebRTC.
 - Phones on different mobile networks. There is no TURN server.

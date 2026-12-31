@@ -18,10 +18,10 @@ const rank = c => ({ 'video/H265': 0, 'video/H264': 1, 'video/VP9': 2 })[c.mimeT
 export class CameraSender {
   constructor(stream, send) { this.stream = stream; this.send = send; this.quality = 'low'; }
   async start() {
-    this.stop(); const n = this.n = (this.n || 0) + 1; const pc = this.pc = new RTCPeerConnection(rtcConfig()); this.ondc?.(dataChannel(pc)); if (this.stream) this.addMedia(pc);
+    this.stop(); const n = this.n = (this.n || 0) + 1; const pc = this.pc = new RTCPeerConnection(rtcConfig()); this.ondc?.(dataChannel(pc)); if (this.stream) { this.addMedia(pc); this.back = pc.addTransceiver('audio', { direction: 'recvonly' }); pc.ontrack = e => { if (this.pc === pc) this.onback?.(new MediaStream([e.track])); }; }
     pc.onicecandidate = e => { if (e.candidate && this.pc === pc) this.send({ k: 'ice', n, c: e.candidate.toJSON() }); };
     pc.onconnectionstatechange = () => { if (this.pc !== pc) return; this.onstate?.(pc.connectionState); if (pc.connectionState === 'failed') this.again(500); if (pc.connectionState === 'disconnected') this.again(2500); };
-    await pc.setLocalDescription(await pc.createOffer()); if (this.pc === pc) { this.send({ k: 'offer', n, sdp: pc.localDescription.sdp }); this.again(7000); }   // tries again when the offer or answer was lost
+    await pc.setLocalDescription(await pc.createOffer()); if (this.pc === pc) { this.send({ k: 'offer', n, sdp: pc.localDescription.sdp, back: this.back?.mid ?? null }); this.again(7000); }   // tries again when the offer or answer was lost
   }
   addMedia(pc) {
     const v = this.stream.getVideoTracks()[0], a = this.stream.getAudioTracks()[0]; if (!v) { if (a) pc.addTransceiver(a, { direction: 'sendonly', streams: [this.stream] }); return; } v.contentHint = 'motion';
@@ -30,7 +30,7 @@ export class CameraSender {
   }
   again(ms) { clearTimeout(this.rt); this.rt = setTimeout(() => { if (this.isUp && !this.isUp()) return;   // the Director is away; a new offer goes out when it returns
     if (this.pc && this.pc.connectionState !== 'connected') this.start().catch(() => this.again(2000)); }, ms); }
-  encoding() { return this.quality === 'full' ? { scaleResolutionDownBy: 1, maxBitrate: this.rate(), maxFramerate: 60, priority: 'high' } : { scaleResolutionDownBy: Math.max(1, this.height() / 180), maxBitrate: 300e3, maxFramerate: 15 }; }
+  encoding() { if (this.quality === 'mid') return { scaleResolutionDownBy: Math.max(1, this.height() / 720), maxBitrate: 3e6, maxFramerate: 30 };   /* good enough to be shown again as a second angle */ return this.quality === 'full' ? { scaleResolutionDownBy: 1, maxBitrate: this.rate(), maxFramerate: 60, priority: 'high' } : { scaleResolutionDownBy: Math.max(1, this.height() / 180), maxBitrate: 300e3, maxFramerate: 15 }; }
   height() { const s = this.stream?.getVideoTracks()[0]?.getSettings() || {}; return Math.min(s.width || 1280, s.height || 720); }
   rate() { const h = this.height(); return h >= 2000 ? 28e6 : h >= 1400 ? 16e6 : h >= 1000 ? 10e6 : h >= 700 ? 5e6 : 2.5e6; }
   async setQuality(q) { this.quality = q; const s = this.v?.sender; if (!s) return; const p = s.getParameters(); if (!p.encodings?.length) return; Object.assign(p.encodings[0], this.encoding()); await s.setParameters(p).catch(() => {}); }
@@ -47,9 +47,11 @@ export class CameraReceiver {
       this.close(); const n = this.n = m.n; const pc = this.pc = new RTCPeerConnection(rtcConfig()); const early = (this.early || []).filter(x => x.n === n).map(x => x.c); this.early = null; this.ondc?.(dataChannel(pc));
       pc.onicecandidate = e => { if (e.candidate && this.pc === pc) this.send({ k: 'ice', n, c: e.candidate.toJSON() }); };
       pc.ontrack = e => { if ('jitterBufferTarget' in e.receiver) e.receiver.jitterBufferTarget = 60; const s = this.stream = e.streams[0] || new MediaStream([e.track]); this.onstream(s); };
-      await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); for (const c of early.concat((this.early || []).filter(x => x.n === n).map(x => x.c))) await pc.addIceCandidate(c).catch(() => {}); this.early = null; await pc.setLocalDescription(await pc.createAnswer()); if (this.pc === pc) this.send({ k: 'answer', n, sdp: pc.localDescription.sdp });
+      await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); for (const c of early.concat((this.early || []).filter(x => x.n === n).map(x => x.c))) await pc.addIceCandidate(c).catch(() => {}); this.early = null; const x = m.back != null && pc.getTransceivers().find(k => k.mid === String(m.back)); this.way = null; if (x) { x.direction = 'sendonly'; this.way = x.sender; await this.setReturn(this.ret); } await pc.setLocalDescription(await pc.createAnswer()); if (this.pc === pc) this.send({ k: 'answer', n, sdp: pc.localDescription.sdp });
     } else if (m.k === 'ice') { if (this.pc?.remoteDescription && this.n === m.n) await this.pc.addIceCandidate(m.c).catch(() => {}); else (this.early ??= []).push(m); }
   }
+  /** Sound for the phone's earphones: the director, and for a commentator also the ground. */
+  async setReturn(track) { this.ret = track || null; if (this.way && this.way.track !== this.ret) await this.way.replaceTrack(this.ret).catch(() => {}); }
   async delay() { if (!this.pc) return null; let rtt = null, jb = null; (await this.pc.getStats()).forEach(r => { if (r.type === 'candidate-pair' && r.nominated) rtt = r.currentRoundTripTime * 1000; if (r.type === 'inbound-rtp' && r.kind === 'video' && r.jitterBufferEmittedCount) jb = r.jitterBufferDelay / r.jitterBufferEmittedCount * 1000; }); return { rtt, jb }; }
   close() { const p = this.pc; this.pc = null; if (p) p.close(); }
 }
