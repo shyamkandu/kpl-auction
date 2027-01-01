@@ -12,7 +12,7 @@ export function chip(l) { const c = /W/.test(l) ? 'w' : /wd|nb/.test(l) ? 'x' : 
 const HOW = { bowled: 'b {b}', caught: 'c {f} b {b}', lbw: 'lbw b {b}', stumped: 'st {f} b {b}', hitwicket: 'hit wicket b {b}', runout: 'run out ({f})', obstruct: 'obstructing the field', hittwice: 'hit the ball twice', timedout: 'timed out', retiredout: 'retired out' };
 export function howOut(b, name) {
   if (b.status === 'hurt') return t('retired hurt'); if (!b.out) return t('not out');
-  const f = (b.out.fielders || []).map(name).filter(Boolean).join(' / ');
+  const f = (b.out.fielders || []).map(name).filter(Boolean).join(' / '); if (b.out.early) return t('run out by {f} before the ball', { f });
   if (b.out.kind === 'caught' && b.out.fielders?.[0] === b.out.bowler && b.out.bowler) return t('c & b {b}', { b: name(b.out.bowler) });
   if (!f && b.out.kind === 'caught') return t('caught b {b}', { b: name(b.out.bowler) }); if (!f && b.out.kind === 'stumped') return t('stumped b {b}', { b: name(b.out.bowler) }); if (!f && b.out.kind === 'runout') return t('run out');
   return t(HOW[b.out.kind] || b.out.kind, { b: name(b.out.bowler), f });
@@ -23,10 +23,14 @@ export function resultText(snap) {
   if (r.superOver) return t('{team} won the super over', { team });
   return r.unit === 'runs' ? t(r.by === 1 ? '{team} won by {n} run' : '{team} won by {n} runs', { team, n: r.by }) : t(r.by === 1 ? '{team} won by {n} wicket' : '{team} won by {n} wickets', { team, n: r.by });
 }
+/** How many balls were not needed, for a win by wickets. */
+export function spareText(snap) { const r = snap.result, n = r?.ballsLeft; return r?.type === 'won' && r.unit === 'wickets' && !r.superOver && n > 0 ? t(n === 1 ? 'with {n} ball left' : 'with {n} balls left', { n }) : ''; }
+/** The result with the balls that were left. */
+export const fullResult = snap => [resultText(snap), spareText(snap)].filter(Boolean).join(' ');
 const PAUSE = { rain: 'Rain has stopped play', drinks: 'Drinks break', injury: 'Play stopped: injury', ball: 'Play stopped: lost ball', light: 'Bad light has stopped play', other: 'Play is stopped' };
 /** Why play is held up, in words. */
 export const pauseText = p => p ? p.note || t(PAUSE[p.reason] || PAUSE.other) : '';
-export function situation(snap) { const s = chase(snap); return snap.paused && !snap.result ? [pauseText(snap.paused), snap.innings.length ? s : ''].filter(Boolean).join(' · ') : s; }
+export function situation(snap) { const s = snap.result ? fullResult(snap) : chase(snap); return snap.paused && !snap.result ? [pauseText(snap.paused), snap.innings.length ? s : ''].filter(Boolean).join(' · ') : s; }
 function chase(snap) {
   const I = snap.innings.at(-1); if (snap.result) return resultText(snap); if (!I) return snap.toss ? tossText(snap) : t('Match has not started');
   if (I.closed) return t('Innings break');
@@ -34,7 +38,9 @@ function chase(snap) {
   return snap.toss ? tossText(snap) : '';
 }
 /** Players of a match, best first: runs with a bonus for fours and sixes, twenty for a wicket, eight for a maiden. */
-export function topPlayers(s) { const P = {}, r = id => P[id] ||= { id, p: 0, a: [] }; for (const I of s.innings) if (!I.isSuper) { for (const b of I.bat) { const x = r(b.id); x.p += b.runs + b.fours + b.sixes * 2; if (b.runs) x.a.push(`${b.runs} (${b.balls})`); } for (const b of I.bowl) { const x = r(b.id); x.p += b.wickets * 20 + b.maidens * 8; if (b.balls) x.a.push(`${b.wickets}-${b.runs}`); } } return Object.values(P).filter(x => x.p).sort((a, b) => b.p - a.p); }
+/** Points for the list of best performances. Our own formula, so the organiser can change it. fielding: a catch, a stumping or a run out. */
+export const POINTS = { run: 1, four: 1, six: 2, wicket: 20, maiden: 8, fielding: 5 }; let own = { ...POINTS }; export const setPoints = o => { own = { ...POINTS }; for (const k of Object.keys(POINTS)) if (Number.isFinite(o?.[k])) own[k] = Math.max(0, Math.min(200, o[k])); }, points = () => ({ ...own });
+export function topPlayers(s) { const P = {}, r = id => P[id] ||= { id, p: 0, a: [] }, W = own; for (const I of s.innings) if (!I.isSuper) { for (const b of I.bat) { const x = r(b.id); x.p += b.runs * W.run + (b.fours || 0) * W.four + (b.sixes || 0) * W.six; if (b.runs) x.a.push(`${b.runs} (${b.balls})`); } for (const b of I.bowl) { const x = r(b.id); x.p += b.wickets * W.wicket + (b.maidens || 0) * W.maiden; if (b.balls) x.a.push(`${b.wickets}-${b.runs}`); } for (const b of I.bat) if (['caught', 'stumped', 'runout'].includes(b.out?.kind)) for (const f of (b.out.fielders || []).slice(0, 1)) if (f) r(f).p += W.fielding; } return Object.values(P).filter(x => x.p).sort((a, b) => b.p - a.p); }
 export const tossText = s => s.toss ? t(s.toss.choice === 'bat' ? '{team} won the toss and chose to bat' : '{team} won the toss and chose to field', { team: s.teams[s.toss.team].name }) : '';
 
 const num = (v, d = 1) => Number.isFinite(v) ? v.toFixed(d) : '-';

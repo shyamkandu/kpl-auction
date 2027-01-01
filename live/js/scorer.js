@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { h, put, btn, sheet, confirmSheet, field, seg, toggle, longPress, toast, device, crest, calm, store, fmtClock } from './ui.js';
 import { t } from './i18n.js';
-import { allowedWickets, rates, snapshot, oversText, inPowerplay } from './engine.js';
+import { allowedWickets, rates, snapshot, oversText, inPowerplay, countsInOver } from './engine.js';
 import { chip, inningsCard, resultText, situation, pauseText } from './cards.js'; import { PARTS, partOf, groundOf, geo, zone, spot, clampMark, isRect } from './ground.js';
 const svg = (n, a, ...k) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const [x, v] of Object.entries(a)) x.startsWith('on') ? e.addEventListener(x.slice(2), v) : e.setAttribute(x, v); e.append(...k); return e; };
 
@@ -12,18 +12,18 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
   let asked = false, ext = null, src = 'bat', sf = null, sig = '';
   const team = i => ses.match.teams[i], N = id => ses.player(id), nets = () => !!(ses.S?.rules.nets || ses.match?.league);
   const facts = I => ({ inningsNo: I.no, over: I.overNo, ballInOver: I.ballInOver + 1, strikerId: I.striker, nonStrikerId: I.nonStriker, bowlerId: I.bowler });
-  function ball(f) { const I = ses.S.current; if (ses.add({ type: 'ball', batRuns: 0, extraType: null, extraRuns: 0, penaltyRuns: 0, ...facts(I), ...f, isLegal: !['wd', 'nb'].includes(f.extraType) || !!(f.wicketType && ses.S.rules.wicketCountsBall) })) { const s = ses.S.current; if (s.over.at(-1)?.label === 'W') device.haptic(60); } }
+  function ball(f) { const I = ses.S.current; if (ses.add({ type: 'ball', batRuns: 0, extraType: null, extraRuns: 0, penaltyRuns: 0, ...facts(I), ...f, isLegal: countsInOver(ses.S.rules, f) })) { const s = ses.S.current; if (s.over.at(-1)?.label === 'W') device.haptic(60); } }
 
   /** Full delivery form. Used for long press, wickets, combinations, and editing an earlier ball. */
   function ballSheet(pre = {}, edit = null) {
-    const I = ses.S.current; const base = edit ? { x: edit.extraType, r: edit.extraType && !(edit.extraType === 'nb' && !edit.nbExtra && edit.batRuns) ? edit.extraRuns : edit.batRuns, src: edit.nbExtra || 'bat', wk: edit.wicketType, out: edit.dismissedPlayerId, pen: edit.penaltyRuns, note: edit.note || '', fielders: edit.fielderIds || [], free: edit.freeHit, st: edit.strikerId, ns: edit.nonStrikerId, bw: edit.bowlerId }
-      : { x: null, r: 0, src: 'bat', wk: null, out: I.striker, pen: 0, note: '', fielders: [], free: I.freeHit, st: I.striker, ns: I.nonStriker, bw: I.bowler };
+    const I = ses.S.current; const base = edit ? { x: edit.extraType, r: edit.extraType && !(edit.extraType === 'nb' && !edit.nbExtra && edit.batRuns) ? edit.extraRuns : edit.batRuns, src: edit.nbExtra || 'bat', wk: edit.wicketType, out: edit.dismissedPlayerId, pen: edit.penaltyRuns, note: edit.note || '', fielders: edit.fielderIds || [], free: edit.freeHit, counts: edit.countsSet ?? null, st: edit.strikerId, ns: edit.nonStrikerId, bw: edit.bowlerId }
+      : { x: null, r: 0, src: 'bat', wk: null, out: I.striker, pen: 0, note: '', fielders: [], free: I.freeHit, counts: null, st: I.striker, ns: I.nonStriker, bw: I.bowler };
     const v = { ran: null, bd: null, face: null, ...base, ...pre }; const inn = edit ? ses.S.innings[edit.innings - 1] : I; const fielding = team(inn.bowling).players;
-    const src = edit ? ses.effective().find(e => (e.rootId || e.eventId) === edit.rootId) : null; if (src) { v.ran = src.ran ?? null; v.bd = src.boundary ?? null; v.face = src.newBatterOnStrike ?? null; }
+    const src = edit ? ses.effective().find(e => (e.rootId || e.eventId) === edit.rootId) : null; if (src) { v.ran = src.ran ?? null; v.bd = src.boundary ?? null; v.counts = src.counts ?? null; v.face = src.newBatterOnStrike ?? null; }
     const fields = () => {
       const f = { batRuns: 0, extraRuns: 0, extraType: v.x, nbExtra: null, penaltyRuns: v.pen, note: v.note.trim() || undefined };
       if (!v.x || (v.x === 'nb' && v.src === 'bat')) f.batRuns = v.r; else f.extraRuns = v.r; if (v.x === 'nb' && v.src !== 'bat') f.nbExtra = v.src;
-      if (v.ran != null) f.ran = v.ran; if (v.bd != null) f.boundary = v.bd;
+      if (v.counts != null) f.counts = v.counts; if (v.ran != null) f.ran = v.ran; if (v.bd != null) f.boundary = v.bd;
       if (v.wk) { f.wicketType = v.wk; f.dismissedPlayerId = ['runout', 'obstruct'].includes(v.wk) ? v.out : v.st; f.fielderIds = v.fielders.filter(Boolean); if (['runout', 'obstruct'].includes(v.wk) && v.face != null) f.newBatterOnStrike = v.face; }
       return f;
     };
@@ -44,12 +44,13 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
         ask ? field(t('Who is out?'), seg([v.st, v.ns].filter(Boolean).map(id => [id, N(id)]), v.out, x => { v.out = x; })) : null,
         ask ? field(t('Who faces the next ball?'), seg([[true, t('New batter')], [false, t('Batter who stays')]], v.face, x => { v.face = x; })) : null,
         v.wk && !['bowled', 'lbw', 'hitwicket', 'hittwice'].includes(v.wk) ? field(v.wk === 'stumped' ? t('Wicketkeeper') : t('Fielder'), pick(fielding, v.fielders[0], x => { v.fielders = [x]; }, t('Not recorded'))) : null,
+        v.x === 'wd' || v.x === 'nb' || v.counts != null ? field(t('Counts as a ball of the over'), seg([[null, t('By the rules')], [true, t('Yes')], [false, t('No')]], v.counts, x => { v.counts = x; }), t('Change it only when the umpire decided otherwise')) : null,
         toggle(t('5 penalty runs to the batting side'), !!v.pen, x => { v.pen = x ? 5 : 0; }),
         field(t('Note for commentary'), h('input', { type: 'text', maxlength: 120, value: v.note, oninput: e => { v.note = e.target.value; } })),
         h('div.row', {}, edit ? btn(t('Delete ball'), () => { close(); commitEdit({ type: 'void', replacesEventId: edit.eventId }); }, 'danger') : null,
           btn(edit ? t('Save changes') : t('Record ball'), () => {
             if (ask && v.face == null && !edit) return toast(t('Choose who faces the next ball'), 'bad');
-            close(); if (edit) commitEdit({ type: 'ball', replacesEventId: edit.eventId, inningsNo: edit.innings, strikerId: v.st, nonStrikerId: v.ns, bowlerId: v.bw, createdAt: src?.createdAt, ...fields() }); else ball(fields());
+            close(); if (edit) commitEdit({ type: 'ball', replacesEventId: edit.eventId, inningsNo: edit.innings, strikerId: v.st, nonStrikerId: v.ns, bowlerId: v.bw, createdAt: src?.createdAt, ...(src?.startedAt ? { startedAt: src.startedAt } : {}), ...fields() }); else ball(fields());
           }, 'primary')),
       ];
     });
@@ -95,12 +96,15 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
       ses.S.status !== 'completed' ? ses.S.paused ? act(t('Play goes on'), resume) : act(t('Pause the match'), pauseSheet) : null,
       open && I.nonStriker && I.striker ? act(t('Change who is on strike'), () => ses.add({ type: 'strike', playerId: I.nonStriker })) : null,
       open && I.bowler ? act(t('Change bowler during the over'), () => changeBowler(true)) : null,
+      open && I.ballInOver > 0 && !I.needBowler ? act(t('The umpire has called over'), () => endOver(I)) : null,
+      open && I.nonStriker && I.striker && I.bowler && !I.needBowler ? act(t('Non-striker run out by the bowler before the ball'), async () => { if (await confirmSheet(t('Run out before the ball?'), t('{a} is out. The ball was not bowled, so it does not count in the over.', { a: N(I.nonStriker) }), t('Yes, out'), true)) { ses.add({ type: 'leave', kind: 'early', playerId: I.nonStriker }); device.haptic(60); } }) : null,
       open ? act(t('Batter retires'), () => sheet(t('Batter retires'), close => { let id = I.striker || I.nonStriker, k = 'hurt'; return [field(t('Batter'), seg([I.striker, I.nonStriker].filter(Boolean).map(x => [x, N(x)]), id, x => { id = x; })), field(t('Type'), seg([['hurt', t('Retired hurt')], ['retiredout', t('Retired out')]], k, x => { k = x; }), t('Retired hurt can return. Retired out counts as a wicket.')), btn(t('Confirm'), () => { close(); ses.add({ type: 'leave', kind: k, playerId: id }); }, 'primary')]; })) : null,
       I ? act(t('Penalty runs'), () => sheet(t('Penalty runs'), close => { let tm = 0, r = 5; return [field(t('Awarded to'), seg([0, 1].map(x => [x, team(x).name]), tm, x => { tm = x; })), field(t('Runs'), chips([1, 2, 3, 4, 5, 10], r, x => { r = x; })), btn(t('Add penalty runs'), () => { close(); ses.add({ type: 'penalty', team: tm, runs: r }); }, 'primary')]; })) : null,
       open && I.no === 2 ? act(t('Enter a revised target'), () => target()) : null,
       open ? act(t('Reduce overs in this innings'), () => sheet(t('Reduce overs in this innings'), close => { let o = I.revisedOvers ?? I.overs; return [I.no === 1 ? h('p.muted', {}, t('The second innings then gets the same number of overs.')) : null, field(t('Overs'), h('input', { type: 'number', min: 1, max: 100, value: o, oninput: e => { o = +e.target.value; } })), btn(t('Save'), () => { if (o > 0) { close(); ses.add({ type: 'overs', overs: o }); } }, 'primary')]; })) : null,
       ses.S.innings.length ? act(t('Edit an earlier ball'), editList) : null,
       act(t('Add a commentary note'), () => sheet(t('Add a commentary note'), close => { let s = ''; return [field(t('Note'), h('input', { type: 'text', maxlength: 300, oninput: e => { s = e.target.value; } })), btn(t('Add note'), () => { if (s.trim()) { close(); ses.add({ type: 'note', text: s.trim() }); } }, 'primary')]; })),
+      act(store.get('ballkey', true) ? t('Hide the BOWLER STARTS key') : t('Show the BOWLER STARTS key'), () => { store.set('ballkey', !store.get('ballkey', true)); render(); }),
       act(store.get('shotmap', true) === false ? t('Switch the shot map on') : t('Switch the shot map off'), () => { store.set('shotmap', store.get('shotmap', true) === false); render(); }),
       act(t('Show full scorecard'), () => sheet(t('Scorecard'), () => { const s = snapshot(ses.match, ses.S); return s.innings.length ? s.innings.map(x => inningsCard(s, x)) : h('p.empty', {}, t('No balls recorded yet')); }, { wide: true })),
       !onDirector && ses.lease.holder === ses.me ? act(t('Hand scoring to the control room'), () => ses.link.send({ t: 'give', to: 'director' })) : null,
@@ -108,6 +112,11 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
       open ? act(t('End this innings'), () => sheet(t('End this innings'), close => h('div.list', {}, [['declared', t('Declared')], ['allout', t('All out, no batter available')], ['time', t('Time or overs lost')]].map(([k, l]) => h('button.item', { type: 'button', onclick: () => { close(); ses.add({ type: 'end', reason: k }); } }, l)))), 'red') : null,
       ses.S.status !== 'completed' ? act(t('Abandon the match'), async () => { if (await confirmSheet(t('Abandon the match?'), t('The match ends with no result. You can undo this.'), t('Abandon'), true)) ses.add({ type: 'end', reason: 'abandoned' }); }, 'red') : null));
   }
+  /** The umpire's count of the over stands, also when it is wrong (Law 17.5). */
+  const lastBall = () => ses.S.innings.at(-1)?.balls.at(-1)?.rootId;
+  async function endOver(I) { const n = I.ballInOver, id = lastBall(); if (id && await confirmSheet(t('Over finished?'), t('Only {n} balls are counted so far. The count of the umpire stands, so the over ends here.', { n }), t('Over finished'))) ses.add({ type: 'over', call: 'end', ballId: id }); }
+  /** The umpire lets another ball be bowled although six are counted. */
+  const oneMore = () => { const id = lastBall(); return id ? btn(t('One more ball in this over'), () => { ses.add({ type: 'over', call: 'more', ballId: id }); toast(t('The next ball belongs to the same over')); }, 'ghost', { 'data-t': 'onemore', title: t('When the umpire has counted differently') }) : null; };
   function target() { const I = ses.S.current; let r = I.target, o = I.revisedOvers ?? I.overs; sheet(t('Enter a revised target'), close => [h('p', {}, t('Type the target given by the umpires. This is not a DLS calculation.')), field(t('Target'), h('input', { type: 'number', min: 1, value: r, oninput: e => { r = +e.target.value; } })), field(t('Overs'), h('input', { type: 'number', min: 1, value: o, oninput: e => { o = +e.target.value; } })), btn(t('Save target'), () => { if (r > 0 && o > 0) { close(); ses.add({ type: 'target', runs: r, overs: o }); } }, 'primary')]); }
 
   /** The choices stay when the screen is drawn again, for example because a phone joined. */
@@ -141,22 +150,23 @@ export function mountScorer(el, ses, { compact = false, onDirector = false } = {
       if (S.result && S.status !== 'tied') kids.push(h('div.notice.good', {}, h('h2', {}, resultText(snap))));
       else if (S.status === 'tied') kids.push(h('div.notice', {}, h('h2', {}, t('Match tied')), h('p', {}, t('Start a super over, or leave the match as a tie.'))));
       if (can && (S.status !== 'completed')) kids.push(startForm());
-      if (can) kids.push(h('div.row', {}, btn(t('Undo'), () => ses.undo(), 'ghost', { disabled: !ses.events.length }), btn(t('More'), more, 'ghost')));
+      if (can) kids.push(h('div.row.wrap', {}, btn(t('Undo'), () => ses.undo(), 'ghost', { disabled: !ses.events.length }), btn(t('More'), more, 'ghost'), I && I.closed && I.closeReason === 'overs' && S.status !== 'completed' ? oneMore() : null));
       put(el, kids); sig = JSON.stringify([can, S.status, S.issues.length, ses.events.length, ses.match.title, S.paused, sf?.key, S.innings.length]); return;
     } sig = '';
     const batter = (id, on) => id ? h('button.batter', { type: 'button', class: on ? 'on' : '', disabled: !can, onclick: () => { if (!on) ses.add({ type: 'strike', playerId: id }); } }, h('span.grow', {}, N(id), on ? h('span.vh', {}, ', ' + t('on strike') + ' ') : null), h('b.num', {}, I.bat[id].runs), h('small.num', {}, `(${I.bat[id].balls})`)) : h('div.batter.none', {}, '-');
     const bw = I.bowler && I.bowl[I.bowler];
-    kids.push(h('div.crease', {}, batter(I.striker, true), batter(I.nonStriker, false), h('div.bowler', {}, h('span.grow', {}, bw ? N(I.bowler) : '-'), h('span.num', {}, bw ? `${bw.wickets}-${bw.runs} (${oversText(bw.balls, S.rules.ballsPerOver)})` : ''))));
+    const [p1, p2] = I.pair?.some(Boolean) ? I.pair : [I.striker, I.nonStriker]; kids.push(h('div.crease', {}, batter(p1, !!p1 && p1 === I.striker), batter(p2, !!p2 && p2 === I.striker), h('div.bowler', {}, h('span.grow', {}, bw ? N(I.bowler) : '-'), h('span.num', {}, bw ? `${bw.wickets}-${bw.runs} (${oversText(bw.balls, S.rules.ballsPerOver)})` : ''))));
     kids.push(h('div.thisover', { 'aria-label': t('This over') }, I.over.length ? I.over.map(b => h('button', { type: 'button', disabled: !can, 'aria-label': `${b.label === '0' ? '•' : b.label}: ${t('Edit ball {o}', { o: b.overBall })}`, onclick: () => ballSheet({}, b) }, chip(b.label))) : h('small', {}, t('New over'))));
     if (held2) kids.push(held2, can ? h('div.row', {}, btn(t('Undo'), () => ses.undo(), 'ghost'), btn(t('More'), more, 'ghost')) : null);
     else if (can && I.vacancy) {
       const av = S.available(I); const list = [...av.yetToBat, ...av.canReturn];
       kids.push(h('div.prompt', {}, h('h2', {}, I.vacancy === 'striker' ? t('Next batter, on strike') : t('Next batter, non-striker')), h('div.list', {}, list.map(id => h('button.item', { type: 'button', onclick: () => { device.haptic(); ses.add({ type: 'batter', playerId: id }); } }, h('span.grow', {}, N(id)), av.canReturn.includes(id) ? h('small', {}, t('returning')) : null))),
         h('div.row', {}, btn(t('Undo'), () => ses.undo(), 'ghost'), btn(t('Timed out'), () => sheet(t('Timed out'), c => h('div.list', {}, av.yetToBat.map(id => h('button.item', { type: 'button', onclick: () => { c(); ses.add({ type: 'leave', kind: 'timedout', playerId: id }); } }, N(id))))), 'ghost'), btn(t('No batter left'), () => ses.add({ type: 'end', reason: 'allout' }), 'ghost'))));
-    } else if (can && I.needBowler) kids.push(h('div.prompt', {}, h('h2', {}, t('Who bowls over {n}?', { n: I.overNo + 1 })), bowlers(I, id => { device.haptic(); ses.add({ type: 'bowler', playerId: id }); }), h('div.row', {}, btn(t('Undo'), () => ses.undo(), 'ghost'), btn(t('More'), more, 'ghost'))));
+    } else if (can && I.needBowler) kids.push(h('div.prompt', {}, h('h2', {}, t('Who bowls over {n}?', { n: I.overNo + 1 })), bowlers(I, id => { device.haptic(); ses.add({ type: 'bowler', playerId: id }); }), h('div.row.wrap', {}, btn(t('Undo'), () => ses.undo(), 'ghost'), btn(t('More'), more, 'ghost'), oneMore())));
     else if (ext && can) kids.push(extraPad());
     else {
       const key = (label, cls, tap, hold, aria) => { const b = h('button.key', { type: 'button', class: cls, disabled: !can, 'aria-label': aria || (typeof label === 'string' ? label : null), 'data-k': label }, label); return longPress(b, tap, hold); };
+      const run = ses.began && Date.now() + ses.clock - ses.began < 90000; if (store.get('ballkey', true)) kids.push(h('button.ballkey', { type: 'button', class: run ? 'on' : '', disabled: !can, 'data-t': 'ballkey', 'aria-pressed': String(!!run), onclick: () => { if (run) { ses.began = 0; render(); return; } device.haptic(20); if (ses.coming()) render(); } }, h('b', {}, run ? t('BALL IS COMING') : t('BOWLER STARTS')), h('small', {}, run ? t('Score it when it is over') : t('Optional: clears the picture, the clip begins here'))));
       kids.push(h('div.pad', {},
         [0, 1, 2, 3, 4, 6].map(n => key(String(n), n >= 4 ? 'bound' : '', () => ball({ batRuns: n }), () => ballSheet({ r: n || 5 }))),
         nets() ? [['straight', 6, t('Straight net')], ['front', 4, t('Upper to front net')]].map(([net, n, l]) => { const b = key([h('b', {}, n), h('small', {}, l)], 'net', () => ball({ batRuns: n, net }), () => ballSheet({ r: n })); b.dataset.k = 'net' + n; return b; }) : null,

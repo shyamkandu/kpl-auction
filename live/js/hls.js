@@ -4,9 +4,11 @@ import { TsMuxer } from './ts.js';
 const SEG_US = 1.9e6, MAX_LISTED = 5, MAX_WAIT = 3, KEEP = 2;
 /** Accepts the full Stream URL from YouTube Studio, or only the stream key. */
 export function ingestUrl(s) { s = String(s || '').trim(); if (/^[a-z0-9]{4}(-[a-z0-9]{4}){3,5}$/i.test(s)) return `https://a.upload.youtube.com/http_upload_hls?cid=${s}&copy=0&file=`; let u; try { u = new URL(s); } catch { return null; } if (/^rtmps?:$/.test(u.protocol)) return null; const local = ['127.0.0.1', 'localhost'].includes(u.hostname); if (!local && (u.protocol !== 'https:' || !/(^|\.)youtube\.com$/.test(u.hostname))) return null; if (!/file=$/.test(s)) s = s.replace(/&?file=[^&]*$/, '') + (s.includes('?') ? '&' : '?') + 'file='; return s; }
+/** YouTube takes a second copy of the stream at another entrance. If one way fails, viewers get the other. */
+export function backupUrl(s) { const u = ingestUrl(s); if (!u) return null; const b = u.replace('//a.upload.youtube.com', '//b.upload.youtube.com').replace(/([?&])copy=0/, '$1copy=1'); return b === u ? null : b; }
 export class HlsSink {
   constructor(url, { seq = 0, onstate = () => {}, needKey = () => {}, timeout = 15000 } = {}) { Object.assign(this, { url, onstate, needKey, timeout, seq, run: Date.now().toString(36), mux: new TsMuxer(), v: [], a: [], listed: [], wait: [], active: 0, sent: 0, bytes: 0, dropped: 0, state: 'connecting', error: '', okAt: 0, startAt: Date.now(), marks: [], stopped: false, resumed: seq > 0 }); }
-  config(c, hevc) { this.mux.config(c, hevc); } audioConfig() {}
+  config(c, hevc) { if (this.v.length > 1 && this.mux.pps) this.cut(this.v.at(-1).us + 33333);   /* pictures made with the old settings go out with them */ this.mux.config(c, hevc); } audioConfig() {}
   video(d, key, us) { if (!this.mux.pps || this.stopped) return; if (!this.v.length && !key) { this.needKey(); return; } if (key && this.v.length && us - this.v[0].us >= SEG_US) this.cut(us); this.v.push({ d, key, us }); }
   audio(d, us) { if (this.v.length && !this.stopped) this.a.push({ d, us }); }
   cut(end) { const v = this.v, a = this.a; this.v = []; this.a = []; const s = { name: '', dur: Math.min(5, (end - v[0].us) / 1e6), data: this.mux.segment(v, a), ok: false, at: Date.now() }; this.wait.push(s); while (this.wait.length > MAX_WAIT) { this.wait.shift(); this.dropped++; this.gap = true; } this.pump(); }
@@ -25,7 +27,18 @@ export class HlsSink {
   async list() { if (this.listing) { this.again = true; return; } this.listing = true; do { this.again = false; try { await this.post(`k${this.run}.m3u8`, this.playlist()); this.okAt = Date.now(); this.error = ''; this.set('live'); } catch { this.error = 'network'; if (!this.stopped) { await new Promise(r => setTimeout(r, 600)); this.again = true; } } } while (this.again && !this.stopped); this.listing = false; }
   set(s) { if (s !== this.state && !this.stopped) { this.state = s; this.onstate(s); } }
   stats() { const n = Date.now(); this.marks = this.marks.filter(m => n - m[0] < 10000); const q = [...this.listed.filter(s => !s.ok), ...this.wait]; return { state: this.state, error: this.error, queueMs: Math.round(Math.max(0, q.reduce((a, s) => a + s.dur, 0) - 2) * 1000), kbps: Math.round(this.marks.reduce((a, m) => a + m[1], 0) * 8 / 1000 / Math.min(10, Math.max(2, (n - this.startAt) / 1000))), dropped: this.dropped, sent: this.sent, seq: this.seq }; }
+  /** Sends what is left, at most for some seconds. */
+  async drain(ms = 9000) { if (this.v.length > 5) this.cut(this.v.at(-1).us + 33333); const end = Date.now() + ms; while (!this.stopped && Date.now() < end && (this.wait.length || this.listed.some(s => !s.ok))) await new Promise(r => setTimeout(r, 120)); if (!this.stopped) await this.list(); }
   stop() { this.stopped = true; this.state = 'stopped'; }
 }
+/** The same stream to two entrances. The second one is let go first when the line is too slow, and never holds up the first. */
+export class TwinSink {
+  constructor(a, b, onlost = () => {}) { Object.assign(this, { a, b, onlost, bad: 0, off: false }); }
+  config(...x) { this.a.config(...x); this.b.config(...x); } audioConfig() {}
+  video(...x) { this.a.video(...x); if (!this.off) this.b.video(...x); } audio(...x) { this.a.audio(...x); if (!this.off) this.b.audio(...x); }
+  stats() { const a = this.a.stats(), b = this.off ? null : this.b.stats(); this.bad = a.queueMs > 4000 && b ? this.bad + 1 : 0; if (this.bad >= 3) { this.off = true; this.b.stop(); this.onlost(); } /* one way broken and the other fine: the stream is still on the air */ const up = a.state !== 'live' && b?.state === 'live'; return { ...a, ...(up ? { state: 'live', queueMs: b.queueMs, oneWay: true } : {}), kbps: a.kbps + (b?.kbps || 0), backup: this.off ? 'off' : b.state, seq: Math.max(a.seq, b?.seq || 0) }; }
+  async drain(ms) { await Promise.all([this.a.drain(ms), this.off ? 0 : this.b.drain(ms)]); }
+  stop() { this.a.stop(); this.b.stop(); }
+}
 /** Practice: takes the encoded stream like YouTube would and throws it away. */
-export class TestSink { constructor() { this.marks = []; this.state = 'live'; this.startAt = Date.now(); } config() {} audioConfig() {} video(d) { this.marks.push([Date.now(), d.length]); } audio(d) { this.marks.push([Date.now(), d.length]); } stats() { const n = Date.now(); this.marks = this.marks.filter(m => n - m[0] < 5000); return { state: this.state, error: '', queueMs: 0, kbps: Math.round(this.marks.reduce((a, m) => a + m[1], 0) * 8 / 1000 / Math.min(5, Math.max(1, (n - this.startAt) / 1000))), dropped: 0, sent: 0, seq: 0 }; } stop() { this.state = 'stopped'; } }
+export class TestSink { constructor() { this.marks = []; this.state = 'live'; this.startAt = Date.now(); } config() {} audioConfig() {} video(d) { this.marks.push([Date.now(), d.length]); } audio(d) { this.marks.push([Date.now(), d.length]); } stats() { const n = Date.now(); this.marks = this.marks.filter(m => n - m[0] < 5000); return { state: this.state, error: '', queueMs: 0, kbps: Math.round(this.marks.reduce((a, m) => a + m[1], 0) * 8 / 1000 / Math.min(5, Math.max(1, (n - this.startAt) / 1000))), dropped: 0, sent: 0, seq: 0 }; } async drain() {} stop() { this.state = 'stopped'; } }

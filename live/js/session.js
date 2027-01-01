@@ -46,11 +46,13 @@ export class ScoreSession extends EventTarget {
   /** Record one or more events. They show at once, are saved on this phone, and go to the Director when it is reachable. */
   add(...list) {
     if (!this.canScore) { this.emit('denied'); return false; }
-    const now = Date.now() + this.clock; const made = list.map(e => ({ eventId: uuid(), matchId: this.match.id, createdAt: now, ...e }));
+    const now = Date.now() + this.clock; const ran = this.began && now - this.began < 90000 ? this.began : 0, made = list.map(e => ({ eventId: uuid(), matchId: this.match.id, createdAt: now, ...(e.type === 'ball' && ran && !e.replacesEventId ? { startedAt: ran } : {}), ...e })); if (made.some(e => e.type === 'ball')) this.began = 0;
     this.pending.push(...made); this.savePending(); if (this.link.up) this.link.send({ t: 'ev', events: made }); this.changed('events', made); return true;
   }
   /** Try events without recording them. Returns the new problems they would cause. */
   preview(...list) { const before = this.S.issues.length; const s = fold(this.match, this.events.concat(list.map((e, i) => ({ eventId: 'try' + i, ...e })))); return { S: s, issues: s.issues.slice(before), more: s.issues.length - before }; }
+  /** The bowler starts to run. The control room clears the picture, and the next ball remembers when it began. */
+  coming() { if (!this.canScore) return false; this.began = Date.now() + this.clock; this.emit('coming'); if (this.me !== 'director') this.link.send({ t: 'to', m: { k: 'coming' } }); return true; }
   undo() { const e = undoEvent(this.events); return e ? this.add(e) : false; }
   effective() { return resolve(this.events); }
   player(id) { for (const t of this.match.teams) { const p = t.players.find(x => x.id === id); if (p) return p.name; } return ''; }

@@ -1,9 +1,9 @@
 // The ground for the shot map: a round field, or a rectangular turf inside nets. Marks are stored as x (to the right) and y (towards the bowler), 100 is the edge, so the same marks fit any size. SPDX-License-Identifier: GPL-3.0-only
 /** Where the match is played. l is the length along the pitch, w the width, bat how far the batter stands from the back net, all in feet. */
-export const TURF = { shape: 'rect', l: 100, w: 60, bat: 15 }, OVAL = { shape: 'round' };
+export const TURF = { shape: 'rect', l: 100, w: 60, bat: 15, h: 20 }, OVAL = { shape: 'round' };
 export const isRect = G => G?.shape === 'rect';
 /** Keeps only sensible numbers. Anything else becomes the round field. */
-export function groundOf(G) { if (!isRect(G)) return OVAL; const n = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, Math.round(+v))) : d, l = n(G.l, 40, 400, 100), w = n(G.w, 15, 400, 60); return { shape: 'rect', l, w, bat: Math.min(n(G.bat, 3, 200, 15), Math.floor(l * .4)) }; }
+export function groundOf(G) { if (!isRect(G)) return OVAL; const n = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, Math.round(+v))) : d, l = n(G.l, 40, 400, 100), w = n(G.w, 15, 400, 60); return { shape: 'rect', l, w, bat: Math.min(n(G.bat, 3, 200, 15), Math.floor(l * .4)), h: n(G.h, 6, 60, 20) }; }
 /** Names of the eight parts of the ground, as the bowler sees it, starting straight and going to the right. */
 export const PARTS = ['Straight', 'Straight right', 'Right', 'Behind right', 'Behind', 'Behind left', 'Left', 'Straight left'];
 /** Half width when the half length is 100, and the batter's place. */

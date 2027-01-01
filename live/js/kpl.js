@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { DEFAULT_RULES } from './engine.js'; import { TURF, groundOf } from './ground.js';
 
-/** KPL Season 3 playing conditions: 4 overs, 4 different bowlers, net-cricket extras. See js/rules.js for the published wording. */
-export const KPL_MATCH_RULES = { ...DEFAULT_RULES, overs: 4, maxOversPerBowler: 1, freeHit: false, powerplays: [], superOver: false, stumpedOffNoBall: true, wicketCountsBall: true, players: 10, nets: true };
+/** KPL Season 3 playing conditions: 4 overs, 4 different bowlers, net-cricket extras. See js/rules.js for the published wording. What the rules do not say (value of a wide and a no-ball, free hit, super over in the league) can be set for each match. */
+export const KPL_MATCH_RULES = { ...DEFAULT_RULES, overs: 4, maxOversPerBowler: 1, freeHit: false, powerplays: [], superOver: false, stumpedOffNoBall: true, wicketCountsBall: 'named', players: 10, nets: true };
 export const logoUrl = id => `../assets/logos/${id || 'KPL'}.webp`;
 const clean = (s, n = 60) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const colour = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#475569';
@@ -34,7 +34,7 @@ export const squadOf = (L, id) => L.players.filter(p => p.team === id).sort((a, 
 export function buildMatch(L, fx, ids, extra = {}) {
   const chosen = [fx.t1, fx.t2].map((t, i) => ids[i].map(id => L.players.find(p => p.id === id && p.team === t)).filter(Boolean)); const count = {}; chosen.flat().forEach(p => { count[p.name] = (count[p.name] || 0) + 1; });
   const seen = {}; const label = p => { let n = count[p.name] > 1 ? `${p.name} (${p.nick || p.id})` : p.name; if (seen[n]) n = `${p.name} (${p.id})`; seen[n] = 1; return n; };   // two players can share a name
-  const rules = { ...KPL_MATCH_RULES, overs: L.season.overs, superOver: !!fx.stage, ...(extra.rules || {}) }; rules.players = Math.max(chosen[0].length, chosen[1].length);
+  const rules = { ...KPL_MATCH_RULES, overs: L.season.overs, superOver: !!fx.stage, ...(extra.house || {}), ...(extra.rules || {}) }; rules.players = Math.max(chosen[0].length, chosen[1].length);
   return { id: extra.id, code: extra.code, createdAt: Date.now(), league: true, fixture: fx.no, stage: fx.stage || null, title: fx.label || `Match ${fx.no}`, venue: extra.venue || '', ballType: 'tennis', startsAt: Date.now(), listed: true, ground: groundOf(extra.ground || TURF), toss: null, rules,
     teams: chosen.map((ps, i) => { const t = teamOf(L, i ? fx.t2 : fx.t1); return { id: t.id, name: t.name, short: t.id, color: t.color, players: ps.map(p => ({ id: p.id, name: label(p), ...(p.role ? { role: p.role } : {}) })) }; }) };
 }

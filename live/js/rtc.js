@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Direct phone-to-phone media and data (WebRTC). On one Wi-Fi the video stays on that Wi-Fi. STUN only helps phones on different networks find each other.
-export const net = { ice: [] };   // filled from data/config.json
-const rtcConfig = () => ({ iceServers: net.ice.length ? [{ urls: net.ice }] : [], bundlePolicy: 'max-bundle' });
+export const net = { ice: [], turn: null };   // ice comes from data/config.json, turn from the organiser's settings
+const rtcConfig = () => ({ iceServers: [...(net.ice.length ? [{ urls: net.ice }] : []), ...(net.turn ? [net.turn] : [])], bundlePolicy: 'max-bundle' });
+/** A server that passes the video on when two networks do not let phones talk directly. Accepts what providers show: address, user name, password. */
+export function turnOf({ url, user, pass } = {}) { const l = String(url || '').split(/[\s,]+/).filter(Boolean).map(u => /^turns?:/i.test(u) ? u : 'turn:' + u).filter(u => /^turns?:[\w.[\]:-]+(\?transport=(udp|tcp))?$/i.test(u)).slice(0, 4); return l.length && user && pass ? { urls: l, username: String(user), credential: String(pass) } : null; }
+/** Asks that server for a place. Says how long it took, or null when it did not answer or refused the password. */
+export async function turnTest(s, ms = 9000) { const t0 = performance.now(), pc = new RTCPeerConnection({ iceServers: [s], iceTransportPolicy: 'relay' }); pc.createDataChannel('t'); try { return await new Promise(async ok => { setTimeout(() => ok(null), ms); pc.onicecandidate = e => { if (e.candidate && / typ relay /.test(e.candidate.candidate)) ok(Math.round(performance.now() - t0)); else if (!e.candidate) ok(null); }; await pc.setLocalDescription(await pc.createOffer()); }); } finally { pc.close(); } }
 const dataChannel = pc => pc.createDataChannel('c', { negotiated: true, id: 1 });
 export const SIZES = { 480: [854, 480], 720: [1280, 720], 1080: [1920, 1080], 1440: [2560, 1440], 2160: [3840, 2160] };
 /** Asks for a size and takes the closest one the camera offers. The real size is read from the track afterwards. */
@@ -9,9 +13,9 @@ export async function openCamera({ facing = 'environment', size = 1080, fps = 30
   const [width, height] = SIZES[size] || SIZES[720];
   return navigator.mediaDevices.getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: facing }), width: { ideal: width }, height: { ideal: height }, frameRate: { ideal: fps } }, audio: audio ? { echoCancellation: false, noiseSuppression: false, autoGainControl: true } : false });
 }
-export function caps(track) { const c = track.getCapabilities?.() || {}; return { zoom: c.zoom ? { min: c.zoom.min, max: c.zoom.max, step: c.zoom.step || .1 } : null, torch: !!c.torch, exposure: !!c.exposureMode?.includes('manual'), focus: !!c.focusMode?.includes('manual') }; }
+export function caps(track) { const c = track.getCapabilities?.() || {}; return { zoom: c.zoom ? { min: c.zoom.min, max: c.zoom.max, step: c.zoom.step || .1 } : null, torch: !!c.torch, exposure: !!c.exposureMode?.includes('manual'), focus: !!c.focusMode?.includes('manual'), ev: c.exposureCompensation?.max > c.exposureCompensation?.min ? { min: c.exposureCompensation.min, max: c.exposureCompensation.max, step: c.exposureCompensation.step || .1 } : null, wb: c.whiteBalanceMode?.includes('manual') && c.colorTemperature?.max > c.colorTemperature?.min ? { min: c.colorTemperature.min, max: c.colorTemperature.max, step: c.colorTemperature.step || 50 } : null }; }
 export async function control(track, k, v) {
-  const c = k === 'zoom' ? { zoom: v } : k === 'torch' ? { torch: v } : k === 'exposure' ? { exposureMode: v ? 'manual' : 'continuous' } : k === 'focus' ? { focusMode: v ? 'manual' : 'continuous' } : null; if (c) await track.applyConstraints({ advanced: [c] });
+  const c = k === 'zoom' ? { zoom: v } : k === 'torch' ? { torch: v } : k === 'exposure' ? { exposureMode: v ? 'manual' : 'continuous' } : k === 'focus' ? { focusMode: v ? 'manual' : 'continuous' } : k === 'ev' ? { exposureCompensation: +v } : k === 'wb' ? v ? { whiteBalanceMode: 'manual', colorTemperature: +v } : { whiteBalanceMode: 'continuous' } : null; if (c) await track.applyConstraints({ advanced: [c] });
 }
 const rank = c => ({ 'video/H265': 0, 'video/H264': 1, 'video/VP9': 2 })[c.mimeType] ?? 3;   // large pictures need the most efficient hardware codec
 /** Phone side: opens the direct link, with a camera stream when there is one. send() carries signalling to the control room. */

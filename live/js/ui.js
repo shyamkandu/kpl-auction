@@ -67,7 +67,7 @@ export function longPress(el, tap, hold) {
 }
 export const fmtClock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + p(Math.floor(s / 60) % 60) + ':' + p(s % 60); };
 /** Settings that must not lie in the open once a passcode is set. */
-export const SECRETS = ['github', 'ingest', 'ingest.now']; let safe = null, keep = null;
+export const SECRETS = ['github', 'ingest', 'ingest.now', 'ingest2.now', 'turn']; let safe = null, keep = null;
 export const strongbox = { use(map, save) { safe = map; keep = save; }, get map() { return safe; } };
 export const store = {
   drop(k) { try { localStorage.removeItem(keyOf(k)); } catch { /* nothing to remove */ } },

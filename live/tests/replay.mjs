@@ -23,7 +23,7 @@ export function convert(m) {
     if (!dl.length) return { skip: 'innings-without-balls' };
     const per = {}; dl.forEach(d => { if (d[16]) per[d[1]] = (per[d[1]] || 0) + 1; });
     const lastOver = dl.at(-1)[1];
-    if (Object.entries(per).some(([o, c]) => c > m.bpo || (c < m.bpo && +o !== lastOver))) return { skip: 'umpire-miscounted-over' };
+    /* overs with five or seven balls: the umpire's calls are added, and the bowler is credited with a whole over */ const odd = o => per[o] !== m.bpo && (per[o] > m.bpo || +o !== lastOver), nth = {}; for (const o of new Set(dl.map(d => d[1]))) if (odd(o)) { stat.miscounted = (stat.miscounted || 0) + 1; for (const b of new Set(dl.filter(d => d[1] === o).map(d => d[5]))) (m.odd ||= new Set()).add(no + b); }
     const t = team(bt);
     if (pre) add('penalty', { team: t, runs: pre });
     add('innings', { battingTeam: t, strikerId: dl[0][3], nonStrikerId: dl[0][4], bowlerId: dl[0][5] });
@@ -45,7 +45,7 @@ export function convert(m) {
       if (nonb) f.boundary = false;
       const nx = dl[k + 1];
       if (real) { f.wicketType = KIND[real[5]]; f.dismissedPlayerId = real[4]; f.fielderIds = []; if (nx && ['runout', 'obstruct'].includes(f.wicketType)) f.newBatterOnStrike = !crease.has(nx[3]) || nx[3] === real[4]; }
-      add('ball', f);
+      add('ball', f); if (odd(o)) { const id = ev.at(-1).eventId; if (d[16]) nth[o] = (nth[o] || 0) + 1; if (d[16] && per[o] > m.bpo && nth[o] >= m.bpo && nth[o] < per[o]) add('over', { ballId: id, call: 'more' }); else if ((per[o] || 0) < m.bpo && dl[k + 1]?.[1] !== o) add('over', { ballId: id, call: 'end' }); }
       if (real) crease.delete(real[4]);
       for (const l of leave) { if (!crease.has(l[4]) && l[5] !== 'timed out') add('batter', { playerId: l[4] }); add('leave', { kind: LEAVE[l[5]], playerId: l[4] }); crease.delete(l[4]); }
       if (nx) for (const id of [...crease]) if (id !== nx[3] && id !== nx[4]) { add('leave', { kind: 'hurt', playerId: id }); crease.delete(id); stat.inferredRetirements = (stat.inferredRetirements || 0) + 1; }
@@ -65,7 +65,7 @@ export function compare(m, S, names) {
     const I = S.innings[k]; if (!I) return errs.push(`innings ${i[0]} missing`);
     eq(I.runs, i[9], `inn${i[0]} runs`); eq(I.wickets, i[10], `inn${i[0]} wickets`);
     for (const [no, id, r, b, f, s] of m.bat) if (no === i[0]) { const x = I.bat[id] || {}; eq(x.runs, r, `${id} runs`); eq(x.balls, b, `${id} balls`); eq(x.fours, f, `${id} 4s`); eq(x.sixes, s, `${id} 6s`); }
-    for (const [no, id, r, b, w] of m.bowl) if (no === i[0]) { const x = I.bowl[id] || {}; eq(x.runs, r, `${id} conceded`); eq(x.balls, b, `${id} bowled`); eq(x.wickets, w, `${id} wkts`); eq(x.maidens, (m.mdn.find(z => z[0] === no && z[1] === id) || [0, 0, 0])[2], `${id} maidens`); }
+    for (const [no, id, r, b, w] of m.bowl) if (no === i[0]) { const x = I.bowl[id] || {}; eq(x.runs, r, `${id} conceded`); if (!m.odd?.has(no + id)) eq(x.balls, b, `${id} bowled`); eq(x.wickets, w, `${id} wkts`); if (!m.odd?.has(no + id)) eq(x.maidens, (m.mdn.find(z => z[0] === no && z[1] === id) || [0, 0, 0])[2], `${id} maidens`); }
   });
   const R = S.result || {};
   if (m.result === 'win' && m.method !== 'Awarded') { if (names[R.team] !== m.winner) errs.push(`winner ${names[R.team]} want ${m.winner}`); else if (m.mr) eq(R.by, m.mr, 'margin runs'); else if (m.mw) eq(R.by, m.mw, 'margin wkts'); }

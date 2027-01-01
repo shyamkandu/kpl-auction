@@ -29,3 +29,5 @@ export const signerId = async jwk => fingerprint(await rawPub(jwk));
 export async function signed(jwk, o) { const d = await pack(o), k = await S().importKey('jwk', { ...jwk, key_ops: ['sign'] }, EC, false, ['sign']); return utf8(JSON.stringify({ k: b64(await rawPub(jwk)), s: b64(await S().sign(SIG, k, d)), d: b64(d) })); }
 /** Returns the object only when it was signed by the expected key. */
 export async function verified(bytes, id) { if (bytes.length > 3e6) throw new Error('Too large'); const m = JSON.parse(text(bytes)), pub = unb64(m.k); if (await fingerprint(pub) !== id) throw new Error('Wrong signer'); const d = unb64(m.d); if (!await S().verify(SIG, await S().importKey('raw', pub, EC, false, ['verify']), unb64(m.s), d)) throw new Error('Bad signature'); return unpack(d); }
+/** Lets the page breathe. A timer would be slowed down in a background tab, a message is not. */
+export const turn = () => new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => { m.port1.close(); r(); }; m.port2.postMessage(0); });

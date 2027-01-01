@@ -1,5 +1,5 @@
 // League pages shared by the public site and the control room. Same markup as the auction site, so the same styles apply. SPDX-License-Identifier: GPL-3.0-only
-import { h, crest, teamTag, btn } from './ui.js'; import { t, getLang, setLang } from './i18n.js'; import { teamOf, squadOf } from './kpl.js'; import { leaders } from './league.js'; import { KPL_RULES } from './rules.js'; import { oversText } from './engine.js';
+import { h, crest, teamTag } from './ui.js'; import { t, getLang, setLang } from './i18n.js'; import { teamOf, squadOf } from './kpl.js'; import { leaders } from './league.js'; import { KPL_RULES } from './rules.js'; import { oversText } from './engine.js';
 const nrr = n => h('span.nrr', { class: n > 0 ? 'pos' : n < 0 ? 'neg' : '' }, (n > 0 ? '+' : '') + n.toFixed(3));
 export const sec = (title, first) => h('div.sec', { class: first ? 'first' : '' }, title);
 export function champion(L, st) { const p = st.playoffs; if (!p.champion) return null; return h('div.card.champ', {}, h('div.lbl', {}, t('{s} champions', { s: L.season.name })), h('div.champ-row', {}, crest(p.champion, 'lg'), h('span.disp', {}, teamOf(L, p.champion).name)), h('div.muted.small', {}, t('Runners-up: {t}', { t: teamOf(L, p.runnerUp).name }))); }

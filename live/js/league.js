@@ -14,8 +14,11 @@ export function toResult(snap) {
   if (r.type === 'won') { out.type = 'WIN'; out.winner = [a, b][r.team].id; } else if (r.type === 'tie') out.type = 'TIE'; else if (r.type === 'abandoned') out.type = 'ABANDONED';
   else if (r.type === 'manual') { out.type = r.kind === 'walkover' ? 'WALKOVER' : r.team == null ? 'NO_RESULT' : 'WIN'; out.winner = r.team == null ? null : [a, b][r.team].id; out.note = r.text; }
   if ((out.type === 'WIN' || out.type === 'TIE') && inn[0] && inn[1]) inn.forEach((i, k) => { const p = 't' + (k + 1); out[p + 'Runs'] = i.runs; out[p + 'Wkts'] = i.wickets; out[p + 'Overs'] = `${Math.floor(i.legal / bpo)}.${i.legal % bpo}`; out[p + 'AllOut'] = i.closeReason === 'allout'; });
+  if (out.t1Runs != null) out.nrr = nrrParts(snap, inn);
   else if (out.type === 'WIN') out.noScores = true; return out;
 }
+/** Runs and overs of both teams for the net run rate. A side that is all out is charged the overs it had in this match, which are fewer when the match was shortened. After a revised target the first side counts one run less than the target in the overs of the second. */
+function nrrParts(snap, inn) { const bpo = snap.rules.ballsPerOver, full = i => i.overs || snap.rules.overs, part = i => [i.runs, i.closeReason === 'allout' ? full(i) : i.legal / bpo], second = inn.find(i => i.no === 2), a = inn.map(part); if (second?.revised && second.target) a[inn.findIndex(i => i.no === 1)] = [second.target - 1, full(second)]; return a.map(([r, o]) => [r, Math.round(o * 1e4) / 1e4]); }
 const scored = r => (r.type === 'WIN' || r.type === 'TIE') && r.t1Runs != null && r.t2Runs != null;
 
 export function standings(teams, fixtures, quota, draw = []) {
@@ -23,7 +26,7 @@ export function standings(teams, fixtures, quota, draw = []) {
   for (const f of fixtures) {
     const r = f.result; if (!r) continue; const a = rows[f.t1], b = rows[f.t2]; if (!a || !b) continue; a.P++; b.P++;
     if ((r.type === 'WIN' || r.type === 'WALKOVER') && r.winner) { const w = r.winner === f.t1 ? a : b, l = w === a ? b : a; w.W++; w.Pts += 2; l.L++; } else if (r.type === 'TIE') { a.T++; b.T++; a.Pts++; b.Pts++; } else { a.NR++; b.NR++; a.Pts++; b.Pts++; }
-    if (scored(r)) { const o1 = r.t1AllOut || r.t1Wkts >= 10 ? quota : dec(r.t1Overs), o2 = r.t2AllOut || r.t2Wkts >= 10 ? quota : dec(r.t2Overs); a.rf += r.t1Runs; a.of += o1; a.ra += r.t2Runs; a.ob += o2; b.rf += r.t2Runs; b.of += o2; b.ra += r.t1Runs; b.ob += o1; }
+    if (scored(r) && r.nrr) { const [[r1, o1], [r2, o2]] = r.nrr; a.rf += r1; a.of += o1; a.ra += r2; a.ob += o2; b.rf += r2; b.of += o2; b.ra += r1; b.ob += o1; } else if (scored(r)) { const o1 = r.t1AllOut || r.t1Wkts >= 10 ? quota : dec(r.t1Overs), o2 = r.t2AllOut || r.t2Wkts >= 10 ? quota : dec(r.t2Overs); a.rf += r.t1Runs; a.of += o1; a.ra += r.t2Runs; a.ob += o2; b.rf += r.t2Runs; b.of += o2; b.ra += r.t1Runs; b.ob += o1; }
   }
   const list = Object.values(rows); for (const r of list) r.NRR = r.of > 0 && r.ob > 0 ? Math.round((r.rf / r.of - r.ra / r.ob) * 1000) / 1000 : 0;
   list.sort((x, y) => y.Pts - x.Pts || y.NRR - x.NRR || y.W - x.W || 0); const place = id => { const k = draw.indexOf(id); return k < 0 ? 999 : k; };
@@ -50,7 +53,7 @@ export function playoffs(teams, fixtures, results, quota, draw = []) {
 
 /** Everything the league pages need. own is { [match number]: result } from this app. A result entered in the auction app wins. */
 export function leagueState(L, own = {}, draw = []) {
-  const fixtures = L.fixtures.map(f => ({ ...f, result: f.result || own[f.no] || null })); const po = playoffs(L.teams, fixtures, { ...own, ...L.playoffResults }, L.season.overs, draw);
+  const same = (a, b) => ['t1Runs', 't2Runs'].every(k => a[k] === b[k]), fixtures = L.fixtures.map(f => { const o = own[f.no]; return { ...f, result: f.result ? o?.nrr && same(f.result, o) ? { ...f.result, nrr: o.nrr } : f.result : o || null }; });   /* the auction app does not know that a match was shortened, this one does */ const po = playoffs(L.teams, fixtures, { ...own, ...L.playoffResults }, L.season.overs, draw);
   return { fixtures, playoffs: po, table: po.table, played: fixtures.filter(f => f.result).length };
 }
 export const fixtureByNo = (L, st, no) => { const f = st.fixtures.find(x => x.no === no); if (f) return { ...f, label: `Match ${f.no}`, stage: null }; const p = st.playoffs.rows.find(x => x.no === no); return p ? { ...p, round: 0 } : null; };
@@ -67,5 +70,5 @@ export function playerStats(snaps) {
 }
 export const leaders = { runs: st => st.filter(r => r.runs).sort((a, b) => b.runs - a.runs || a.balls - b.balls), wickets: st => st.filter(r => r.wk).sort((a, b) => b.wk - a.wk || a.wr / Math.max(1, a.wb) - b.wr / Math.max(1, b.wb)), sixes: st => st.filter(r => r.f6).sort((a, b) => b.f6 - a.f6 || b.runs - a.runs), catches: st => st.filter(r => r.ct + r.st + r.ro).sort((a, b) => (b.ct + b.st + b.ro) - (a.ct + a.st + a.ro)) };
 
-/** The numbers to type into the auction app's Enter result form, where 10 wickets means all out. */
-export function forAuctionApp(fx, r) { const s = k => r['t' + k + 'Runs'] == null ? null : { runs: r['t' + k + 'Runs'], overs: r['t' + k + 'Overs'], wkts: r['t' + k + 'AllOut'] ? 10 : r['t' + k + 'Wkts'] }; return { type: r.type, winner: r.winner, superOver: r.superOver, t1: s(1), t2: s(2) }; }
+/** The numbers to type into the auction app's Enter result form, where 10 wickets means all out and costs the full overs of the season. In a shortened match a side that is all out is written with the overs it had and its real wickets: then the table of the auction app is right too. */
+export function forAuctionApp(fx, r, quota = 0) { const s = k => { if (r['t' + k + 'Runs'] == null) return null; const o = r.nrr?.[k - 1]?.[1], short = r['t' + k + 'AllOut'] && quota && o && o < quota; return { runs: r['t' + k + 'Runs'], overs: short ? `${Math.floor(o)}.${Math.round((o % 1) * 6)}` : r['t' + k + 'Overs'], wkts: short ? Math.min(9, r['t' + k + 'Wkts']) : r['t' + k + 'AllOut'] ? 10 : r['t' + k + 'Wkts'], short }; }; return { type: r.type, winner: r.winner, superOver: r.superOver, t1: s(1), t2: s(2) }; }

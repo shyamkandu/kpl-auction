@@ -16,7 +16,8 @@ export const DEFAULT_RULES = {
   superOver: true,
   players: 0,             // players per side; 0 = size of the listed squad
   stumpedOffNoBall: false, // KPL: a stumping off a no-ball is out
-  wicketCountsBall: false, // KPL: when a wicket falls on a wide or no-ball, that ball counts in the over
+  wicketCountsBall: false, // does a wide or no-ball count in the over when a wicket falls on it? false: never. true: always. 'named': only for a stumping on a wide and a run out or stumping on a no-ball, as the KPL rules say
+  reviews: false,          // teams may ask for a review. KPL: the umpire's decision is final
   nets: false,             // net cricket: straight net 6, upper net to front net 4
 };
 
@@ -31,6 +32,10 @@ export const uuid = () => (globalThis.crypto && crypto.randomUUID) ? crypto.rand
 
 export const oversText = (balls, bpo = 6) => `${Math.floor(balls / bpo)}.${balls % bpo}`;
 
+/** Does this delivery count as one of the over? The umpire can decide otherwise for a single ball: counts true or false. */
+export function countsInOver(rules, { extraType: x, wicketType: w, counts }) { if (counts === true || counts === false) return counts; if (x !== 'wd' && x !== 'nb') return true; if (w && (rules.wicketCountsBall === true || (rules.wicketCountsBall === 'named' && (w === 'stumped' || (x === 'nb' && w === 'runout'))))) return true; return x === 'wd' ? !rules.wideRebowl : !rules.noBallRebowl; }
+/** Which totals are worth a graphic. A match of a few overs has smaller milestones than a long one. */
+export const milestones = rules => rules.overs && rules.overs <= 8 ? { bat: [25, 50, 75, 100], stand: [25, 50, 75, 100], bowl: [3, 5] } : { bat: [50, 100, 150, 200], stand: [50, 100, 150, 200], bowl: [3, 5] };
 /** Wicket types that the laws allow for a delivery. */
 export function allowedWickets({ extraType, freeHit, rules }) {
   if (extraType === 'nb' && rules?.stumpedOffNoBall) return WICKETS.filter(w => ON_NOBALL.has(w) || w === 'stumped');
@@ -79,7 +84,7 @@ function newInnings(no, e, match, rules) {
     runs: 0, wickets: 0, legal: 0,
     extras: { wd: 0, nb: 0, b: 0, lb: 0, pen: 0, total: 0 },
     bat: {}, batOrder: [], bowl: {}, bowlOrder: [],
-    striker: null, nonStriker: null, bowler: null, lastOverBowler: null,
+    striker: null, nonStriker: null, pair: [null, null], bowler: null, lastOverBowler: null,
     overNo: 0, ballInOver: 0, over: [], overRuns: 0, overBowlerRuns: 0, overBowlers: [],
     overLog: [], freeHit: false, vacancy: null, needBowler: false,
     partnership: { runs: 0, balls: 0, a: null, b: null, byBatter: {} }, partnerships: [], fow: [],
@@ -166,8 +171,9 @@ export function fold(match, events) {
     const old = I.bat[id];
     if (old) old.status = 'batting';
     else { I.bat[id] = newBat(id, I.batOrder.length + 1); I.batOrder.push(id); }
-    I[slot] = id;
+    I[slot] = id; const k = I.pair.indexOf(null); if (k >= 0) I.pair[k] = id;   /* on screen a batter keeps his place until he is gone; only the mark for the striker moves */
   }
+  const unseat = (I, id) => { const k = I.pair.indexOf(id); if (k >= 0) I.pair[k] = null; };
   const empty = I => !I.striker ? 'striker' : !I.nonStriker ? 'nonStriker' : null;
   const swap = I => { const s = I.striker; I.striker = I.nonStriker; I.nonStriker = s; };
 
@@ -198,7 +204,7 @@ export function fold(match, events) {
     const b = I.bat[playerId];
     b.status = 'out';
     b.out = { kind, bowler: BOWLER_WICKETS.has(kind) ? bowlerId : null, fielders: fielders || [] };
-    I.wickets++;
+    I.wickets++; unseat(I, playerId);
     I.fow.push({ wicket: I.wickets, runs: I.runs, balls: I.legal, id: playerId });
     I.partnerships.push({ ...I.partnership });
   }
@@ -237,7 +243,7 @@ export function fold(match, events) {
       const pen = e.penaltyRuns | 0;
       if (wk && !allowedWickets({ extraType: x, freeHit: I.freeHit, rules }).includes(wk)) issue(e, 'wicket-not-allowed', { wicket: wk });
       if (wk && ['bowled', 'caught', 'lbw', 'stumped', 'hitwicket'].includes(wk) && batRuns) issue(e, 'runs-on-wicket');
-      const legal = (x === 'wd' || x === 'nb') && wk && rules.wicketCountsBall ? true : x === 'wd' ? !rules.wideRebowl : x === 'nb' ? !rules.noBallRebowl : true;
+      const legal = countsInOver(rules, e), call = calls.get(e.rootId || e.eventId), counted = legal && call !== 'more';   // the umpire lets one more ball be bowled: this one is not counted
       const S1 = I.bat[I.striker], W = I.bowl[I.bowler];
       const strikerId = I.striker, nonStrikerId = I.nonStriker, bowlerId = I.bowler;
       let total = 0, conceded = 0;
@@ -269,7 +275,7 @@ export function fold(match, events) {
       pb[strikerId] = (pb[strikerId] || 0) + batRuns;
       if (x !== 'wd') I.partnership.balls++;
       if (pen) addPenalty(I, pen);
-      if (legal) { I.legal++; I.ballInOver++; W.balls++; }
+      if (counted) { I.legal++; I.ballInOver++; W.balls++; }
 
       const wasFreeHit = I.freeHit;
       if (x === 'nb' && rules.freeHit) I.freeHit = true;
@@ -296,25 +302,25 @@ export function fold(match, events) {
         I.striker = null; I.nonStriker = survivor; I.vacancy = 'striker';
       } else W.streak = 0;
 
-      const overBall = `${I.overNo}.${legal ? I.ballInOver : I.ballInOver + 1}`;
+      const place = counted ? I.ballInOver : I.ballInOver + 1, overBall = `${I.overNo}.${place}`;
       const rec = {
-        eventId: e.eventId, rootId: e.rootId || e.eventId, over: I.overNo, ballInOver: legal ? I.ballInOver : I.ballInOver + 1, overBall,
+        eventId: e.eventId, rootId: e.rootId || e.eventId, over: I.overNo, ballInOver: place, overBall,
         strikerId, nonStrikerId, bowlerId, batRuns, extraType: x, extraRuns: xr, nbExtra: nbKind, penaltyRuns: pen, total, conceded,
         isLegal: legal, wicketType: wk, dismissedPlayerId: wk ? I.fow[I.fow.length - 1].id : null, fielderIds: e.fielderIds || [],
-        label: ballLabel, freeHit: wasFreeHit, boundary: boundary && batRuns >= 4, score: I.runs, wickets: I.wickets, innings: I.no, createdAt: e.createdAt, note: e.note || null, streamMs: e.streamMs,
+        label: ballLabel, freeHit: wasFreeHit, boundary: boundary && batRuns >= 4, score: I.runs, wickets: I.wickets, innings: I.no, createdAt: e.createdAt, note: e.note || null, streamMs: e.streamMs, ...(e.startedAt ? { startedAt: e.startedAt } : {}),
         ...(e.net ? { net: e.net === 'front' ? 'front' : 'straight', shot: [0, 100] } : {}),
       };
       I.balls.push(rec); I.over.push(rec); I.overRuns += total + pen;
       S.commentary.push({ kind: 'ball', ...rec });
 
-      const mark = kind => S.highlights.push({ eventId: rec.rootId, kind, innings: I.no, overBall, playerId: kind === 'WICKET' ? rec.dismissedPlayerId : strikerId, bowlerId, streamMs: e.streamMs, createdAt: e.createdAt });
+      const mark = kind => S.highlights.push({ eventId: rec.rootId, kind, innings: I.no, overBall, playerId: kind === 'WICKET' ? rec.dismissedPlayerId : strikerId, bowlerId, streamMs: e.streamMs, createdAt: e.createdAt, ...(e.startedAt ? { startedAt: e.startedAt } : {}) });
       if (rec.boundary) mark(batRuns === 6 ? 'SIX' : 'FOUR');
       if (wk) mark('WICKET');
-      if (hat) mark('HATTRICK');
-      const before = S1.runs - batRuns;
-      if (before < 100 && S1.runs >= 100) mark('100'); else if (before < 50 && S1.runs >= 50) mark('50');
+      const M = milestones(rules), past = (l, a, b) => l.filter(v => a < v && b >= v).at(-1), run = past(M.bat, S1.runs - batRuns, S1.runs), stand = past(M.stand, I.partnership.runs - total, I.partnership.runs), team = Math.floor(I.runs / 50) > Math.floor((I.runs - total - pen) / 50) ? Math.floor(I.runs / 50) * 50 : 0, haul = wk && BOWLER_WICKETS.has(wk) && M.bowl.includes(W.wickets) ? W.wickets : 0;
+      /* one ball, one milestone: the rarest */ const top = [hat && 'HATTRICK', run >= 100 && String(run), haul >= 5 && haul + 'W', run >= 50 && String(run), haul && haul + 'W', team >= 100 && 'T' + team, run && String(run), !wk && stand >= 50 && 'P' + stand, team && 'T' + team, !wk && stand && 'P' + stand].find(Boolean); if (top) mark(top);
 
       const asked = wk && ['runout', 'obstruct'].includes(wk) && e.newBatterOnStrike != null;
+      if (call === 'end' && I.ballInOver < bpo) { const n = bpo - I.ballInOver; I.legal += n; W.balls += n; I.ballInOver = bpo; }   /* the over as the umpire counted it stands */
       const overDone = I.ballInOver >= bpo;
       if (overDone) endOver(I);
       if (asked) { // absolute answer to "who faces the next ball", applied after any change of ends
@@ -355,7 +361,10 @@ export function fold(match, events) {
       else if (I.striker !== e.playerId) issue(e, 'strike-unknown', { playerId: e.playerId });
     },
 
-    // Leaves the crease without a delivery: retired hurt, retired out, timed out.
+    /** The umpire miscounted, or ended the over early. Law 17.5: the over as he counted it stands. ballId is the last ball before his call. */
+    over(e) { const I = S.innings.find(q => q.balls.some(b => b.rootId === e.ballId)); if (!I || !['end', 'more'].includes(e.call)) return issue(e, 'over-call'); S.commentary.push({ kind: 'umpire', call: e.call, innings: I.no, createdAt: e.createdAt }); },
+
+    // Leaves the crease without a delivery: retired hurt, retired out, timed out, or run out by the bowler before the ball (Law 38.3).
     leave(e) {
       const I = S.current;
       if (!I || I.closed) return issue(e, 'no-innings');
@@ -368,8 +377,10 @@ export function fold(match, events) {
       } else {
         const slot = I.striker === e.playerId ? 'striker' : I.nonStriker === e.playerId ? 'nonStriker' : null;
         if (!slot) return issue(e, 'not-at-crease');
-        if (e.kind === 'retiredout') dismiss(I, e, 'retiredout', e.playerId, null, []);
-        else { I.bat[e.playerId].status = 'hurt'; I.partnerships.push({ ...I.partnership, retired: true }); }
+        if (e.kind === 'early' && slot !== 'nonStriker') return issue(e, 'not-at-crease');
+        if (e.kind === 'early') { dismiss(I, e, 'runout', e.playerId, null, I.bowler ? [I.bowler] : []); I.bat[e.playerId].out.early = true; S.highlights.push({ eventId: e.rootId || e.eventId, kind: 'WICKET', innings: I.no, overBall: `${I.overNo}.${I.ballInOver + 1}`, playerId: e.playerId, bowlerId: I.bowler, createdAt: e.createdAt }); }
+        else if (e.kind === 'retiredout') dismiss(I, e, 'retiredout', e.playerId, null, []);
+        else { unseat(I, e.playerId); I.bat[e.playerId].status = 'hurt'; I.partnerships.push({ ...I.partnership, retired: true }); }
         I[slot] = null; I.vacancy = empty(I);
       }
       S.commentary.push({ kind: 'leave', innings: I.no, playerId: e.playerId, how: e.kind });
@@ -435,7 +446,7 @@ export function fold(match, events) {
     else closeInnings(I, 'allout');
   }
 
-  for (const e of resolve(events)) {
+  const log = resolve(events), calls = new Map(log.filter(e => e.type === 'over').map(e => [e.ballId, e.call])); for (const e of log) {
     if (e.createdAt > (S.lastAt || 0)) S.lastAt = e.createdAt;
     const h = H[e.type];
     if (h) h(e); else issue(e, 'unknown-type');
@@ -488,11 +499,11 @@ export function snapshot(match, S, extra = {}) {
     v: 1, id: match.id, code: match.code, updatedAt: S.lastAt || match.createdAt || 0,
     title: match.title, venue: match.venue, startsAt: match.startsAt, ballType: match.ballType, toss: match.toss,
     fixture: match.fixture || null, stage: match.stage || null, potm: match.potm || null, teams: match.teams.map(t => ({ id: t.id || null, name: t.name, short: t.short, color: t.color, players: t.players.map(p => ({ id: p.id, name: p.name, ...(p.role ? { role: p.role } : {}), ...(p.wk ? { wk: true } : {}) })) })),
-    rules: S.rules, status: S.status, result: S.result, ...(S.paused ? { paused: S.paused } : {}), ...(match.ground ? { ground: match.ground } : {}), ...(match.hidden ? { hidden: true } : {}), videoId: extra.videoId || match.videoId || null, streamStart: extra.streamStart || match.streamStart || null,
+    rules: S.rules, status: S.status, result: S.result, ...(S.paused ? { paused: S.paused } : {}), ...(match.ground ? { ground: match.ground } : {}), ...(match.hidden ? { hidden: true } : {}), ...(extra.delay ? { delay: extra.delay } : {}), videoId: extra.videoId || match.videoId || null, streamStart: extra.streamStart || match.streamStart || null,
     innings: S.innings.map(I => ({
       no: I.no, batting: I.batting, isSuper: I.isSuper, runs: I.runs, wickets: I.wickets, legal: I.legal, overs: I.revisedOvers != null ? I.revisedOvers : I.overs,
       extras: I.extras, bat: I.batOrder.map(id => I.bat[id]), bowl: I.bowlOrder.map(id => { const { overNos, streak, ...b } = I.bowl[id]; return b; }),
-      striker: I.striker, nonStriker: I.nonStriker, bowler: I.bowler, fow: I.fow, partnership: I.partnership, partnerships: I.partnerships,
+      striker: I.striker, nonStriker: I.nonStriker, pair: I.pair, bowler: I.bowler, fow: I.fow, partnership: I.partnership, partnerships: I.partnerships,
       overLog: I.overLog.map(o => ({ over: o.over + 1, runs: o.runs, score: o.score, wickets: o.wickets, bowlers: o.bowlers, balls: o.balls.map(b => b.label) })),
       thisOver: I.over.map(b => b.label), target: I.target, revised: I.revised != null, closed: I.closed, closeReason: I.closeReason, freeHit: I.freeHit, shots: I.balls.filter(b => b.shot).map(b => [b.strikerId, b.batRuns, ...b.shot, b.wicketType ? 1 : 0]), powerplay: inPowerplay(S, I), rates: rates(S, I),
     })),

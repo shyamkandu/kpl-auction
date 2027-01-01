@@ -1,7 +1,7 @@
 // The control room's match server, running inside the browser tab: event log, who may score, join codes and message routing. SPDX-License-Identifier: GPL-3.0-only
 import { Emitter, randomId, pairCode } from './util.js'; import { Channel } from './channel.js';
 export const DIRECTOR = 'director'; const canScore = p => p.role === 'scorer' || p.role === DIRECTOR, blind = p => p.role === 'camera' || p.role === 'screen';   // blind: gets no ball log
-const ROLES = ['camera', 'scorer', 'mic', 'standby', 'screen'];
+const ROLES = ['camera', 'scorer', 'mic', 'standby', 'screen', 'gfx', 'replay'];
 export class Hub extends Emitter {
   constructor(db, bus) { super(); Object.assign(this, { db, bus, match: null, events: [], ids: new Set(), tokens: {}, lease: { holder: DIRECTOR, n: 1 }, session: {}, peers: new Map(), ends: new Map(), q: Promise.resolve() }); this.timer = setInterval(() => this.sweep(), 3000); }
   /** Screens on this device use the hub through this object, exactly like a phone uses its link. */
@@ -10,7 +10,7 @@ export class Hub extends Emitter {
   async open(id) { const m = await this.db.match(id); if (!m) throw new Error('Match not found'); if (!this.loaded) { this.loaded = true; const T = await this.db.get('tokens', {}), n = Date.now(); for (const [k, v] of Object.entries(T)) if (v.dev ? n - (v.seen || n) > 60 * 864e5 : v.expires < n) delete T[k]; this.tokens = { ...T, ...this.tokens }; } const [events, lease, session] = await Promise.all([this.db.events(id), this.db.get('lease:' + id, { holder: DIRECTOR, n: 1 }), this.db.get('session:' + id, {})]); Object.assign(this, { match: m, events, lease, session }); this.ids = new Set(events.map(e => e.eventId)); for (const tid of Object.keys(this.tokens)) this.listen(tid); const s = [...this.peers.values()].find(p => p.role === 'scorer'); if (s && this.lease.holder === DIRECTOR && !this.lease.manual && !this.lease.auto) { this.lease = { holder: s.id, n: this.lease.n + 1, manual: false, auto: true }; this.db.set('lease:' + id, this.lease).catch(() => this.fault()); } for (const p of this.peers.values()) p.send({ ...this.state(p.id), keep: true }); }
   async create(m) { await this.db.putMatch(m); await this.open(m.id); }
   devices() { return [...this.peers.values()].map(p => ({ id: p.id, role: p.role, name: p.name })); }
-  state(id) { const p = this.peers.get(id), cam = !!p && blind(p); return { t: 'state', now: Date.now(), id, role: p?.role, match: cam ? null : this.match, events: cam ? null : this.events, lease: this.lease, devices: this.devices(), session: id === DIRECTOR ? this.session : null }; }
+  state(id) { const p = this.peers.get(id), cam = !!p && blind(p); return { t: 'state', now: Date.now(), id, role: p?.role, match: cam ? null : this.match, events: cam ? null : this.events, lease: this.lease, devices: this.devices(), session: id === DIRECTOR ? this.session : null, ...(this.turn && id !== DIRECTOR ? { turn: this.turn } : {}) }; }
   tell(id, m) { this.peers.get(id)?.send(m); }
   cast(m, except, scoring) { for (const p of this.peers.values()) if (p.id !== except && (!scoring || !blind(p))) p.send(m); }
 

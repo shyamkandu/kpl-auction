@@ -1,16 +1,23 @@
-# Status, version 1.4.0 (31 December 2026)
+# Status, version 1.5.0 (1 January 2027)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
 | What | Result |
 |---|---|
-| Scoring, KPL rules, table, playoffs, stream format, relays, encryption, downloads | 88 automated tests pass |
+| Scoring, KPL rules, table, playoffs, stream format, delay, relays, encryption, downloads | 106 automated tests pass |
+| 6,800 real T20 matches (1.57 million balls, Cricsheet) through the scoring engine, with 132 overs in which the umpire miscounted | 6,745 end with the same scorecard and result. Of the other 55, 43 were decided by DLS, which the app does not calculate. In 12 the source data does not fit together |
 | Match day: control room, 2 cameras, scorer, commentator, viewer, projector | Pass |
-| Tap on the scorer phone to graphic in the picture | under 0.45 s on a small test computer that also runs all the phones |
-| Tap to the public page | about 0.4 s without video delay |
+| Tap on the scorer phone to graphic in the picture | 0.2 s on a small test computer that also runs all the phones |
+| Tap to the public page | 0.5 to 1 s without video delay |
 | Live camera disappears | next camera in 1.1 s |
 | Scorer offline, relays down, upload down, control room reloaded while live | recovers, no ball lost or doubled |
-| 3 minutes of streaming (8 minutes with 1.3) | 30 frames per second, no gap, sound and picture stay together, memory flat |
+| 5 minutes of streaming (8 minutes with 1.3) | 30 frames per second, no gap, sound and picture stay together, memory flat |
+| Stream with 5 s safety delay and a cut | 688 pictures in order, no gap, exactly those 5 s replaced by the break picture, and the seconds that are still waiting go out at the end |
+| Video encoder stops answering or fails during the stream | a new one runs after about 10 s (stuck) or 2 s (fails), the stream goes on |
+| Graphics card is reset while 3D runs | flat graphics at once, 3D comes back by itself |
+| Every graphic, flat and in 3D, at every moment of two whole matches, English and Hindi | No fault. 1,480 pictures of the 3D scenes, 181 charts |
+| A graphic fails on purpose during the stream | Only that graphic disappears. Camera and stream go on |
+| 3D graphics in the mixer: six, bar chart, shot map, break screen, toss, result | Seen by eye. Drawn without a graphics card, so at slowed time. Speed on a real card is not measured |
 | Control room tab in the background while YouTube Studio is open | stream keeps 30 frames per second |
 | Next match on the same day | joined phones stay connected, no new QR code |
 | 4K | 3840 x 2160 camera picture in, 3840 x 2160 H.264 stream out. HEVC 4K stream file decodes cleanly |
@@ -34,8 +41,33 @@
 | Black screen on a camera phone keeps filming | Pass with a browser standing in for the phone |
 | Passcode: secrets encrypted, page opens only with it, stream goes on while locked | Pass |
 | Excel, CSV, PDF and JSON files opened by other programs, totals equal to the scorecard | Pass |
-| About 20,000 random button presses on every page | no error left |
+| Recovery key: new passcode, old key used up, wrong keys refused, passcodes of 1.4 get a key | Pass |
+| Practice reset: again, with new toss, all matches, everything | Pass, real matches untouched |
+| Operators: graphics at once, replay after a yes, nothing else possible with their code | Pass |
+| Loudness | voices about -16 LUFS from quiet to loud, ground alone -19 to -23, break music about -21 |
+| About 20,000 random button presses on every page (4,000 with 1.5) | no error left |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.5.0
+
+Fixed:
+- LIVE was shown although nobody knew whether YouTube had the picture. Now SENDING until it is seen.
+- Net run rate in a shortened match: an all-out side was charged the full four overs.
+- Five-ball and seven-ball overs could not be entered. The umpire can now call over early or let one more ball be bowled.
+- A non-striker run out before the ball counted as a ball.
+- The two batters changed places in the score bar after every single. They now keep their side.
+- In "Phone" size the score bar hid the bowler, the target and the first balls of the over.
+- Graphics covered up to half of the picture for up to 5.8 s, also when the next ball was bowled. They are smaller and shorter, and leave when the bowler starts.
+- 60 pictures per second were kept as 30 for replays.
+- "Low" data use was below YouTube's minimum for the size.
+- The start of the mixer could fail when a microphone joined in the same moment.
+- A stuck video encoder was not noticed.
+
+New: 3D graphics, backup copy to YouTube's second entrance, safety delay with CUT OUT, clips, film and music on air, graphics and replay operators, camera colours, 25 and 50 pictures per second, a delay for each microphone, loudness meter, even ground sound, recovery key, practice reset, new downloads with pictures to share, TURN server, trimmed clips, more short-format moments.
+
+Was a guess, now a setting or labelled: rules of a match, points for the best performers, public score delay (measured), shot map ("Placed by the scorer"), clip length (starts when the bowler starts), height of the nets and size of the turf. The review graphic is off, because KPL has no reviews.
+
+Left out on purpose: player photos, jersey numbers, a second scorer.
 
 ## Changed in 1.4.0
 
@@ -99,7 +131,11 @@ New: highlights with reel and chapters, replay from every camera, talkback and m
 
 ## Not tested yet
 
-- A real broadcast to YouTube. The upload was checked against a strict stand-in built from YouTube's HLS rules.
+- A real broadcast to YouTube. The upload, the backup copy and the delay were checked against a strict stand-in built from YouTube's HLS rules.
+- The automatic proof through the YouTube player. YouTube refused the test browser, so confirm the picture by hand with "Yes, I see the picture".
+- 3D graphics on a real graphics card: speed, heat, and how long the first start takes.
+- How the break music sounds to people. Only its loudness was measured.
+- A real TURN server. Exposure and white balance on real phones.
 - The public relays (EMQX, HiveMQ, Mosquitto). All relay tests ran against local MQTT brokers. Check that the control room shows Online.
 - Real phones, Android or iPhone: camera, heat, battery, 4K speed, sound, earphones for talkback.
 - The moving graphics at 1080p or 4K on a real laptop.
@@ -110,11 +146,11 @@ New: highlights with reel and chapters, replay from every camera, talkback and m
 - Replay from every camera on a real laptop with four or more phones. If the laptop falls behind it keeps fewer angles by itself.
 - Sound encoding for YouTube. The test computer's browser has no AAC encoder, so its stream was silent.
 - iPhone camera to control room video. The WebKit build used here has no WebRTC.
-- Phones on different mobile networks. There is no TURN server.
+- Phones on different mobile networks.
 - A real Google sign-in and a real GitHub token. Both were checked against stand-ins.
 
 Do one full trial with an unlisted stream before a match that matters.
 
 ## Assumptions
 
-Ten players a side, no free hit, wide and no-ball 1 run each, super over in playoffs only.
+Ten players a side. Turf 100 x 60 feet, nets 20 feet high, until you change them under Ground. Where the KPL rules page is silent: wide and no-ball 1 run each and bowled again, no free hit, super over in playoffs only, a wicket on any other wide or no-ball does not count as a ball. All of this can be changed under Rules. The auction app was not changed.
