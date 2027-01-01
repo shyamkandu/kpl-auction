@@ -219,15 +219,23 @@ docs/                   guides and pictures
 
 ## Author
 
-**Shyam Kandu**, creator and owner of KPL Auction and KPL Live. GitHub: [@shyamkandu](https://github.com/shyamkandu)
+<div align="center">
+
+<a href="https://github.com/shyamkandu"><img src="https://github.com/shyamkandu.png?size=240" alt="Shyam Kandu" width="120"></a>
+
+### Shyam Kandu
+
+**Creator and owner of KPL Auction and KPL Live**
+
+I built KPL to give our local cricket league an auction, a league table and a live broadcast of its own, using only phones, a laptop and a browser.
+
+[GitHub profile](https://github.com/shyamkandu) · [Watch a demo match](https://shyamkandu.github.io/kpl-auction/live/?practice)
 
 Found a problem or have an idea? [Open an issue](https://github.com/shyamkandu/kpl-auction/issues/new).
 
 ---
 
-<div align="center">
-
-**Made with love in India, for India, by [Shyam Kandu](https://github.com/shyamkandu)**
+**Made with love in India <img src="docs/images/india-flag.svg" alt="Flag of India" height="16">, for India <img src="docs/images/india-flag.svg" alt="Flag of India" height="16">, by [Shyam Kandu](https://github.com/shyamkandu)**
 
 © 2027 Shyam Kandu
 
