@@ -1,7 +1,7 @@
 // What operators for graphics and replays may do from their own phone or laptop. The control room carries it out. SPDX-License-Identifier: GPL-3.0-only
 import { db } from './db.js'; import { t } from './i18n.js';
 /** Graphics that play once, and cards that stay until they are closed. Shared by the Studio and the operators. */
-export const SHOWS = [['striker', 'Batter on strike'], ['nonstriker', 'Other batter'], ['bowler', 'Bowler'], ['over', 'Last over'], ['chase', 'The chase'], ['toss', 'Toss: captains and coin'], ['versus', 'Match opener'], ['innings', 'Innings start'], ['break', 'Score and target'], ['result', 'Result']];
+export const SHOWS = [['striker', 'Batter on strike'], ['nonstriker', 'Other batter'], ['bowler', 'Bowler'], ['over', 'Last over'], ['chase', 'The chase'], ['toss', 'Toss: captains and coin'], ['versus', 'Match opener'], ['innings', 'Innings start'], ['break', 'Score and target'], ['result', 'Result'], ['mbat', 'Best batsman of the match'], ['mbowl', 'Best bowler of the match']];
 export const CARDS = [['batting', 'Batting card'], ['bowling', 'Bowling card'], ['partnership', 'Partnership'], ['fow', 'Fall of wickets'], ['manhattan', 'Over bars'], ['worm', 'Run worm'], ['shots', 'Shot map: batter'], ['shotsall', 'Shot map: innings'], ['toss', 'Toss card'], ['xi0', ''], ['xi1', ''], ['points', 'Points table'], ['leaders', 'Season leaders'], ['next', 'Next matches'], ['summary', 'Summary']];
 const has = (l, k) => l.some(x => x[0] === k), str = (s, n) => typeof s === 'string' ? s.trim().slice(0, n) : '';
 /** Runs one order. Says true when something changed on the air. Anything unknown is ignored. */

@@ -37,6 +37,7 @@ Practice keeps its own storage. It never touches real matches, saved results or 
 | BOWLER STARTS | The scorer presses it when the bowler runs in. All graphics leave the picture, and the clip begins there. It can be hidden |
 | Safety delay and CUT OUT | Go live, Safety delay: the stream waits 5, 10 or 20 seconds. CUT OUT then replaces what viewers have not seen yet with the break picture |
 | Graphics operator, replay operator | Match desk: two more people with their own phone. Each sees only their own buttons. You choose whether they act at once or ask you first |
+| Awards | Awards: Man of the Series, best batsman, bowler, fielder, owner and catch, most sixes, highest score, best figures, strike rate and economy, emerging player, fair play team, champions. The app suggests winners from matches scored here, you decide. Then start the ceremony. Best batsman and bowler of a match: Studio, Graphics |
 | Highlights film | After the result a film is made from the clips: opener, best moments, scorecard, winner. 1, 3 or 5 minutes, wide for YouTube or tall for WhatsApp and Reels. Under Highlights it can be switched off or made again |
 | Toss | When the toss is saved, both captains walk to the pitch, the coin has a team logo on each side, and the winner fills the screen. Also under Graphics |
 | Pause | Scoring, PAUSE. Rain, drinks and bad light bring the break screen by themselves. Injury and lost ball keep the picture and show the reason. The board and the public page show it too |
@@ -148,6 +149,7 @@ node tests/extra.mjs                # results without play, backup, GitHub, YouT
 node tests/new14.mjs                # next match, pause, film, big screen, passcode, downloads, toss
 node tests/new15.mjs                # LIVE proof, delay, cut out, operators, music, umpire calls, recovery key, practice reset
 node tests/scenes3d.mjs             # every 3D scene at every moment, and the charts after every ball, with a software renderer
+node tests/awards.mjs                # awards: decisions, ceremony, public page, pictures, PDF
 node tests/replay.mjs matches.jsonl # real matches from Cricsheet through the scoring engine
 node tests/webkit.mjs               # the iPhone browser engine (needs webkit2gtk-driver and xvfb)
 MIN=8 node tests/soak.mjs           # long run

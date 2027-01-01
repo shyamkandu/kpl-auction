@@ -498,7 +498,7 @@ export function snapshot(match, S, extra = {}) {
   return {
     v: 1, id: match.id, code: match.code, updatedAt: S.lastAt || match.createdAt || 0,
     title: match.title, venue: match.venue, startsAt: match.startsAt, ballType: match.ballType, toss: match.toss,
-    fixture: match.fixture || null, stage: match.stage || null, potm: match.potm || null, teams: match.teams.map(t => ({ id: t.id || null, name: t.name, short: t.short, color: t.color, players: t.players.map(p => ({ id: p.id, name: p.name, ...(p.role ? { role: p.role } : {}), ...(p.wk ? { wk: true } : {}) })) })),
+    fixture: match.fixture || null, stage: match.stage || null, potm: match.potm || null, ...(match.best ? { best: match.best } : {}), teams: match.teams.map(t => ({ id: t.id || null, name: t.name, short: t.short, color: t.color, players: t.players.map(p => ({ id: p.id, name: p.name, ...(p.role ? { role: p.role } : {}), ...(p.wk ? { wk: true } : {}) })) })),
     rules: S.rules, status: S.status, result: S.result, ...(S.paused ? { paused: S.paused } : {}), ...(match.ground ? { ground: match.ground } : {}), ...(match.hidden ? { hidden: true } : {}), ...(extra.delay ? { delay: extra.delay } : {}), videoId: extra.videoId || match.videoId || null, streamStart: extra.streamStart || match.streamStart || null,
     innings: S.innings.map(I => ({
       no: I.no, batting: I.batting, isSuper: I.isSuper, runs: I.runs, wickets: I.wickets, legal: I.legal, overs: I.revisedOvers != null ? I.revisedOvers : I.overs,

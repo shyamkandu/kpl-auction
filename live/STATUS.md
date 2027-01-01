@@ -1,4 +1,4 @@
-# Status, version 1.5.4 (1 January 2027)
+# Status, version 1.6.0 (1 January 2027)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
@@ -47,6 +47,12 @@
 | Loudness | voices about -16 LUFS from quiet to loud, ground alone -19 to -23, break music about -21 |
 | About 20,000 random button presses on every page (4,000 with 1.5) | no error left |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.6.0
+
+- Awards page: 15 season awards with suggestions from the numbers, sponsor and prize, a ceremony on the stream, pictures, a PDF list and a switch for the public page. Tested in the browser with practice players. The 3D version was drawn without a graphics card.
+- Best batsman and best bowler of a match. The leading run scorer and wicket taker get a gold plate beside their name.
+- Fixed: a page of the control room could miss an update when two changes came in the same moment.
 
 ## Changed in 1.5.4
 
