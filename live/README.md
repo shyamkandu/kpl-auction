@@ -1,5 +1,7 @@
 # KPL Live
 
+Created by [Shyam Kandu](https://github.com/shyamkandu). Back to the [project page](../README.md).
+
 Live cricket for KPL inside the auction site. Static files only: no server, no build step, works on GitHub Pages.
 
 | Page | For |
