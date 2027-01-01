@@ -90,6 +90,7 @@ Open a link and use it straight away. Nothing to install, and practice data neve
 
 ## Start here
 
+- **The logic in brief:** [How it works](docs/how-it-works.md): bidding rules, purse limits, points table, playoffs, scoring, stream and awards
 - **Running an auction:** [Auction guide](docs/auction-guide.md)
 - **Covering a match:** [KPL Live guide](live/README.md)
 - **What is tested and what is not:** [Status](live/STATUS.md). A full broadcast with real phones and YouTube has not been tested yet
@@ -101,7 +102,7 @@ index.html, view.html   auction admin app, and the public auction page
 live/                   KPL Live: pages, code, tests, guide and status
 assets/                 logos, fonts and PDF tools
 data/                   data published by the auction app, do not edit by hand
-docs/                   auction guide and the pictures on this page
+docs/                   how it works, auction guide and the pictures on this page
 ```
 
 | Branch | Use |
