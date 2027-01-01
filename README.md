@@ -21,7 +21,7 @@ There is no server to rent and no app to install. Everything runs in the browser
 | **[KPL Auction](#kpl-auction)** | Player auction, purses, squads, fixtures, points table | Organiser, team owners |
 | **[KPL Live](#kpl-live)** | Scoring, cameras, graphics, YouTube stream, scoreboard, awards | Organiser, scorer, camera crew, viewers |
 
-**Contents:** [KPL Auction](#kpl-auction) · [KPL Live](#kpl-live) · [How it works](#how-it-works) · [Try it now](#try-it-now) · [What you need](#what-you-need) · [Guides](#guides) · [Tested](#tested-and-not-yet-tested) · [For developers](#for-developers) · [Author](#author)
+**Contents:** [KPL Auction](#kpl-auction) · [KPL Live](#kpl-live) · [How it works](#how-it-works) · [Try it now](#try-it-now) · [What you need](#what-you-need) · [Guides](#guides) · [Testing](#testing) · [For developers](#for-developers) · [Author](#author)
 
 ---
 
@@ -187,13 +187,15 @@ Practice pages are safe to play with. They never touch the real season.
 | [How it works](docs/how-it-works.md) | Rules, formulas and flowcharts of both products |
 | [Auction guide](docs/auction-guide.md) | Set-up, auction day, exports, corrections |
 | [KPL Live guide](live/README.md) | Match day, YouTube set-up, every control room part |
-| [Status](live/STATUS.md) | What was tested, what was not, assumptions |
+| [Status](live/STATUS.md) | Test results, what is still to be confirmed, assumptions |
 
-## Tested, and not yet tested
+## Testing
 
-KPL Live has 110 automated tests. Its scoring engine was also checked with 6,800 real T20 matches: 6,745 gave the same scorecard and result, and [Status](live/STATUS.md) explains the other 55.
+**On real phones:** tested by Shyam Kandu with 3 mobile devices, and it worked well.
 
-**Not tested yet:** a real YouTube broadcast, real phones as cameras, and the public relays that carry the live score. Do one full trial with an unlisted stream before a match that matters.
+**Automatic checks:** KPL Live has 110 automated tests. Its scoring engine was also checked with 6,800 real T20 matches: 6,745 gave the same scorecard and result, and [Status](live/STATUS.md) explains the other 55.
+
+**Before a big match:** do one full trial with an unlisted YouTube stream. [Status](live/STATUS.md) lists what is still to be confirmed.
 
 ## For developers
 
@@ -218,3 +220,15 @@ docs/                   guides and pictures
 ## Author
 
 **Shyam Kandu**, creator and owner of KPL Auction and KPL Live. GitHub: [@shyamkandu](https://github.com/shyamkandu)
+
+Found a problem or have an idea? [Open an issue](https://github.com/shyamkandu/kpl-auction/issues/new).
+
+---
+
+<div align="center">
+
+**Made with love in India, for India, by [Shyam Kandu](https://github.com/shyamkandu)**
+
+© 2027 Shyam Kandu
+
+</div>

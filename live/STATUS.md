@@ -152,6 +152,10 @@ New: highlights with reel and chapters, replay from every camera, talkback and m
 - A camera joining during a 4K stream stayed at 1080p.
 - Only YouTube addresses are accepted for the stream.
 
+## Tested on real phones
+
+Shyam Kandu tested KPL Live with 3 mobile devices. It worked well.
+
 ## Not tested yet
 
 - A real broadcast to YouTube. The upload, the backup copy and the delay were checked against a strict stand-in built from YouTube's HLS rules.
@@ -160,7 +164,7 @@ New: highlights with reel and chapters, replay from every camera, talkback and m
 - How the break music sounds to people. Only its loudness was measured.
 - A real TURN server. Exposure and white balance on real phones.
 - The public relays (EMQX, HiveMQ, Mosquitto). All relay tests ran against local MQTT brokers. Check that the control room shows Online.
-- Real phones, Android or iPhone: camera, heat, battery, 4K speed, sound, earphones for talkback.
+- On real phones, in detail: heat, battery, 4K speed, sound, earphones for talkback.
 - The moving graphics at 1080p or 4K on a real laptop.
 - The highlights film, the toss and the live board picture on a real laptop and a real projector. The film took about as long as it runs on a computer without a graphics chip.
 - How much battery the black screen saves. It depends on the phone.
