@@ -13,7 +13,12 @@ export function h(tag, attrs, ...kids) {
   for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
   return e;
 }
-export const put = (el, ...kids) => { el.replaceChildren(...kids.flat(Infinity).filter(c => c != null && c !== false)); return el; };
+const FOCUS = 'a[href],button,input,select,textarea,[tabindex]', sign = e => e.tagName + (Object.keys(e.dataset).length ? JSON.stringify(e.dataset) : e.getAttribute('aria-label') || e.name || e.placeholder || e.textContent);
+/** Fills an element. Who works with the keyboard keeps his place when the same button is drawn again. Text fields are left out, or a phone would open its keyboard again. */
+export const put = (el, ...kids) => {
+  const a = document.activeElement, s = a && a !== el && el.contains(a) && a.matches('a:focus-visible,button:focus-visible,[tabindex]:focus-visible') ? sign(a) : null, same = () => [...el.querySelectorAll(FOCUS)].filter(e => sign(e) === s), k = s ? same().indexOf(a) : 0; el.replaceChildren(...kids.flat(Infinity).filter(c => c != null && c !== false));
+  if (s && !a.isConnected) { const l = same(); (l[k] || l[0])?.focus({ preventScroll: true }); } return el;
+};
 export const btn = (label, onclick, cls = '', attrs = {}) => h('button.btn', { type: 'button', class: cls, onclick, ...attrs }, label);
 
 let lockSentinel = null, wantLock = false; const relock = async () => { if (!wantLock || lockSentinel || document.hidden || !navigator.wakeLock) return; try { lockSentinel = await navigator.wakeLock.request('screen'); lockSentinel.onrelease = () => { lockSentinel = null; }; } catch { /* not allowed now */ } };

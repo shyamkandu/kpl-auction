@@ -74,7 +74,7 @@ Set up the next match while one is running: it is only saved, and nothing change
 
 ## Downloads
 
-Downloads asks "What do you need?" first: season, match, team, player or everything. Then it shows a picture to share (square, tall or wide), Excel, PDF and, for a match, its clips and film, each with one tap. CSV, JSON and the backup are one step further down. The Download buttons on the public page open the same screen for that match, team or player. Visitors get only what the page shows, and the organiser can switch their downloads off.
+Three steps. 1, What do you need: a picture to share (square, tall or wide, for WhatsApp, Instagram and status), paper (PDF), numbers (Excel or CSV, every ball too), videos, or everything in one zip and the backup. 2, Of what: match, team, player, round or season. 3, one Download button. The Download buttons on the public page open the same screen for that match, team or player. Visitors get only what the page shows, and the organiser can switch their downloads off.
 
 ## Security
 
