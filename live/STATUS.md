@@ -1,4 +1,4 @@
-# Status, version 1.5.3 (1 January 2027)
+# Status, version 1.5.4 (1 January 2027)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
@@ -47,6 +47,10 @@
 | Loudness | voices about -16 LUFS from quiet to loud, ground alone -19 to -23, break music about -21 |
 | About 20,000 random button presses on every page (4,000 with 1.5) | no error left |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.5.4
+
+- When 3D does not start, the Graphics panel says why.
 
 ## Changed in 1.5.3
 

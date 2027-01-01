@@ -1,5 +1,5 @@
 // Practice mode (?practice): its own matches, keys, settings and signature. Nothing in it can reach the real scores or the site's files. Same idea as the auction app's practice data. SPDX-License-Identifier: GPL-3.0-only
-export const VERSION = '1.5.3';
+export const VERSION = '1.5.4';
 export const PRACTICE = /[?&]practice\b/.test(globalThis.location?.search || '');
 export const NS = PRACTICE ? 'kplive-practice' : 'kplive', Q = PRACTICE ? '?practice' : '';
 const SHARED = ['relays', 'googleClientId'];   // settings of the device, not of a match
