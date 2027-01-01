@@ -8,7 +8,7 @@
 
 Created by **[Shyam Kandu](https://github.com/shyamkandu)**
 
-[Live score](https://shyamkandu.github.io/kpl-auction/live/) · [Auction and teams](https://shyamkandu.github.io/kpl-auction/view.html) · [Scoreboard](https://shyamkandu.github.io/kpl-auction/live/board.html) · [Try a demo match](https://shyamkandu.github.io/kpl-auction/live/?practice)
+[Live score](https://shyamkandu.github.io/kpl-auction/live/) · [Auction and teams](https://shyamkandu.github.io/kpl-auction/view.html) · [Scoreboard](https://shyamkandu.github.io/kpl-auction/live/board.html) · [Try it in practice mode](#try-it-now)
 
 <img src="docs/images/auction-board.webp" alt="Projector board of the KPL Season 3 auction with the seven team logos" width="900">
 
@@ -68,17 +68,25 @@ KPL Live reads teams and fixtures from the auction and never changes them.
 - Squads and captains as Excel and PDF
 - Practice mode that never touches the real season
 
-## Links
+## Try it now
+
+Open a link and use it straight away. Nothing to install, and practice data never touches the real season.
+
+| Practice page | What you can do |
+|---|---|
+| [Demo match](https://shyamkandu.github.io/kpl-auction/live/?practice) | Watch a match that plays by itself |
+| [Practice control room](https://shyamkandu.github.io/kpl-auction/live/control.html?practice) | Score, add demo cameras and play the graphics |
+| [Practice scoreboard](https://shyamkandu.github.io/kpl-auction/live/board.html?practice) | See the board for a projector or TV |
+| [Practice auction](https://shyamkandu.github.io/kpl-auction/?ns=practice) | Run a trial auction |
+| [Practice owners' page](https://shyamkandu.github.io/kpl-auction/view.html?practice) | See the page team owners use |
+
+## Public pages
 
 | Page | For |
 |---|---|
 | [Live cricket](https://shyamkandu.github.io/kpl-auction/live/) | Everyone: score, video, scorecards, table, stats |
 | [Auction and teams](https://shyamkandu.github.io/kpl-auction/view.html) | Team owners and the public |
 | [Scoreboard](https://shyamkandu.github.io/kpl-auction/live/board.html) | Projector or TV during a match |
-| [Demo match](https://shyamkandu.github.io/kpl-auction/live/?practice) | A match that plays by itself |
-| [Auction admin](https://shyamkandu.github.io/kpl-auction/) | Organiser, on the auction laptop |
-| [Match control room](https://shyamkandu.github.io/kpl-auction/live/control.html) | Organiser, on match day |
-| [Practice control room](https://shyamkandu.github.io/kpl-auction/live/control.html?practice) | Organiser, for training |
 
 ## Start here
 
