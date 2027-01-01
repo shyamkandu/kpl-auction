@@ -154,16 +154,20 @@ New: highlights with reel and chapters, replay from every camera, talkback and m
 
 ## Tested on real phones
 
-Shyam Kandu tested KPL Live with 3 mobile devices. It worked well.
+Shyam Kandu tested KPL Live with 3 mobile devices, both iPhone and Android. He confirmed on 2 January 2027 that these worked well:
+
+- Real phones with the control room
+- A real stream to YouTube
+- The live score on the public page of another phone, which travels over the public relays
 
 ## Not tested yet
 
-- A real broadcast to YouTube. The upload, the backup copy and the delay were checked against a strict stand-in built from YouTube's HLS rules.
+- The backup copy and the safety delay on YouTube itself. They were checked against a strict stand-in built from YouTube's HLS rules.
 - The automatic proof through the YouTube player. YouTube refused the test browser, so confirm the picture by hand with "Yes, I see the picture".
 - 3D graphics on a real graphics card: speed, heat, and how long the first start takes.
 - How the break music sounds to people. Only its loudness was measured.
 - A real TURN server. Exposure and white balance on real phones.
-- The public relays (EMQX, HiveMQ, Mosquitto). All relay tests ran against local MQTT brokers. Check that the control room shows Online.
+- Each public relay (EMQX, HiveMQ, Mosquitto) on its own. One working relay is enough. Check that the control room shows Online.
 - On real phones, in detail: heat, battery, 4K speed, sound, earphones for talkback.
 - The moving graphics at 1080p or 4K on a real laptop.
 - The highlights film, the toss and the live board picture on a real laptop and a real projector. The film took about as long as it runs on a computer without a graphics chip.
