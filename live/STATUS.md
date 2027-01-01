@@ -1,4 +1,4 @@
-# Status, version 1.6.0 (1 January 2027)
+# Status, version 1.6.1 (1 January 2027)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
