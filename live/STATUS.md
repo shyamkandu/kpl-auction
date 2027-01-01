@@ -159,6 +159,9 @@ Shyam Kandu tested KPL Live with 3 mobile devices, both iPhone and Android. He c
 - Real phones with the control room
 - A real stream to YouTube
 - The live score on the public page of another phone, which travels over the public relays
+- An iPhone as a camera, with its picture in the control room
+- Phones on mobile data, not all on the same Wi-Fi
+- A full match: phone heat and battery
 
 ## Not tested yet
 
@@ -168,7 +171,7 @@ Shyam Kandu tested KPL Live with 3 mobile devices, both iPhone and Android. He c
 - How the break music sounds to people. Only its loudness was measured.
 - A real TURN server. Exposure and white balance on real phones.
 - Each public relay (EMQX, HiveMQ, Mosquitto) on its own. One working relay is enough. Check that the control room shows Online.
-- On real phones, in detail: heat, battery, 4K speed, sound, earphones for talkback.
+- On real phones, in detail: 4K speed, sound, earphones for talkback.
 - The moving graphics at 1080p or 4K on a real laptop.
 - The highlights film, the toss and the live board picture on a real laptop and a real projector. The film took about as long as it runs on a computer without a graphics chip.
 - How much battery the black screen saves. It depends on the phone.
@@ -176,8 +179,6 @@ Shyam Kandu tested KPL Live with 3 mobile devices, both iPhone and Android. He c
 - Standby with two real laptops and a real YouTube stream.
 - Replay from every camera on a real laptop with four or more phones. If the laptop falls behind it keeps fewer angles by itself.
 - Sound encoding for YouTube. The test computer's browser has no AAC encoder, so its stream was silent.
-- iPhone camera to control room video. The WebKit build used here has no WebRTC.
-- Phones on different mobile networks.
 - A real Google sign-in and a real GitHub token. Both were checked against stand-ins.
 
 Do one full trial with an unlisted stream before a match that matters.

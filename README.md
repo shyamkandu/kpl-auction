@@ -191,7 +191,7 @@ Practice pages are safe to play with. They never touch the real season.
 
 ## Testing
 
-**On real phones:** tested by Shyam Kandu with 3 mobile devices, both iPhone and Android, including the stream to YouTube and the live score on the public page. It worked well.
+**On real phones:** tested by Shyam Kandu with 3 mobile devices, both iPhone and Android, through a full match: iPhone as a camera, phones on mobile data, the stream to YouTube and the live score on the public page. It worked well.
 
 **Automatic checks:** KPL Live has 110 automated tests. Its scoring engine was also checked with 6,800 real T20 matches: 6,745 gave the same scorecard and result, and [Status](live/STATUS.md) explains the other 55.
 
