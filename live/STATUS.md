@@ -1,4 +1,4 @@
-# Status, version 1.5.0 (1 January 2027)
+# Status, version 1.5.1 (1 January 2027)
 
 ## Tested, on a computer, with separate browsers standing in for phones
 
@@ -47,6 +47,10 @@
 | Loudness | voices about -16 LUFS from quiet to loud, ground alone -19 to -23, break music about -21 |
 | About 20,000 random button presses on every page (4,000 with 1.5) | no error left |
 | Auction data after wipe, restore and publish | unchanged |
+
+## Changed in 1.5.1
+
+- Windows: slim scroll bars in the colours of the page. The Graphics panel of the Studio no longer scrolls sideways, and the tables on the Stats page are no longer cut off.
 
 ## Changed in 1.5.0
 
