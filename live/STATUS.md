@@ -4,7 +4,7 @@
 
 | What | Result |
 |---|---|
-| Scoring, KPL rules, table, playoffs, stream format, delay, relays, encryption, downloads | 106 automated tests pass |
+| Scoring, KPL rules, table, playoffs, stream format, delay, relays, encryption, downloads | 110 automated tests pass |
 | 6,800 real T20 matches (1.57 million balls, Cricsheet) through the scoring engine, with 132 overs in which the umpire miscounted | 6,745 end with the same scorecard and result. Of the other 55, 43 were decided by DLS, which the app does not calculate. In 12 the source data does not fit together |
 | Match day: control room, 2 cameras, scorer, commentator, viewer, projector | Pass |
 | Tap on the scorer phone to graphic in the picture | 0.2 s on a small test computer that also runs all the phones |
